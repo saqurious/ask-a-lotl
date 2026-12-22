@@ -1,8 +1,11 @@
 # Ask-a-Lotl Curiosity Explorer: Decision Log
 
 **Date:** 22 December 2026
+
 **Source:** Design interview based on the Ask-a-Lotl Curiosity Explorer BRD and FRD (Beta v1.0)
+
 **Related document:** ask-a-lotl-technical-design.md
+
 **Revised:** 22 December 2026, after review of all three documents
 
 **Status key**
