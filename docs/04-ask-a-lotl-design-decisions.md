@@ -1,0 +1,109 @@
+# Ask-a-Lotl Curiosity Explorer: Decision Log
+
+**Date:** 22 December 2026
+**Source:** Design interview based on the Ask-a-Lotl Curiosity Explorer BRD and FRD (Beta v1.0)
+**Related document:** ask-a-lotl-technical-design.md
+**Revised:** 22 December 2026, after review of all three documents
+
+**Status key**
+- **Decided:** agreed explicitly during the interview
+- **Decided (implied):** following from an agreed direction, with the detail confirmed later in the design document; flagged for your review
+- **Open:** still to be settled
+- **Proposed:** added by the review; confirm before build
+
+---
+
+## 1. Decisions
+
+| ID | Topic | Decision | Rationale | Status |
+|---|---|---|---|---|
+| D1 | Grounding of clusters and gaps | Literature-grounded generation. Papers are retrieved first, then the LLM builds clusters and gaps from them. Each gap links to its source papers | Prevents suggesting gaps that have already been published, which would undermine the product's core promise for students | Decided |
+| D2 | Gap verification | Topic-pair count across OpenAlex plus embedding similarity against the retrieved pool. Matches get a plain notice (no score) rather than being removed | Checks beyond the 60 retrieved works without an extra LLM call | Proposed (revised) |
+| D3 | Retrieval source | OpenAlex | Covers all disciplines, has abstracts and topic tags, and needs only a free API key | Decided |
+| D4 | Concept graph | GraphRAG-style graph with OpenAlex topics as nodes, not LLM-extracted entities | Fast and free to build; topic tags come with the metadata already fetched. Coarser than LLM extraction, which is accepted for the beta | Decided |
+| D5 | Persistence | Accounts with server-side storage in PostgreSQL | Users come back across sessions and need work on more than one device | Decided |
+| D6 | Sign-in methods | Email, Google, and Microsoft for the beta. Institutional SSO deferred | Covers most users now; SSO can be added later through federation in the same tenant | Decided |
+| D7 | Identity provider | Microsoft Entra External ID | Free up to 50,000 monthly active users; fits the Azure hosting choice; Azure AD B2C is not an option for new customers | Decided (implied) |
+| D8 | Saved explorations | Snapshot plus generation timestamp. The map regenerates only when the user clicks `Generate New Sparks`. Candidates reference stable gap IDs | Fast reopening, reliable candidates, and the user controls when the map changes | Decided |
+| D9 | Unsaved work | Maps are kept as server drafts; `Save Exploration` marks them saved. Typed input and unsent edits are cached in browser storage | Removes the clash between automatic saving and the save button | Proposed (revised) |
+| D10 | LLM provider | Hosted Claude API for the beta, with streaming | Best output quality and reliable structured output for the beta; cost tracked per generation | Decided |
+| D11 | Cluster map timing | Clusters stream first; full map target 6–10 seconds | Accepted over the BRD's 3–5 seconds. At risk: see D20 and O12 | Decided (unverified) |
+| D12 | Hosting platform | Microsoft Azure, not Vercel | Showcasing Azure is a portfolio goal, and Entra sign-in fits the Azure stack. Vercel would be simpler to deploy, but the difference in cost is small | Decided |
+| D13 | Azure region | An EU region, either Belgium Central or West Europe | Keeps stored user data in the EU. Claude processing is not confined to the EU. Testers in India will see a small added delay | Decided (exact region open) |
+| D14 | API hosting | Azure App Service for the beta | Simplest to set up for the portfolio build | Decided |
+| D15 | Container Apps | Evaluate for v2 | Scale-to-zero would cut idle cost. Not needed for the beta | Decided |
+| D16 | Vector search | No Azure AI Search in the beta. The similarity check runs in memory over the retrieved pool | About $70 a month for an index with no user-facing benefit at this pool size. Revisit in v2 if a shared paper cache is added | Decided |
+| D17 | Portfolio focus | AI and operations/monitoring are the showcase areas | Matches the product's real AI pipeline and makes latency and cost measurable | Decided |
+| D18 | Beta scope | The beta is mainly a portfolio project to showcase Azure knowledge | Shapes the hosting, service, and documentation choices | Decided |
+| D19 | Retrieval queries | Search each term and each pair of terms (at most 4 terms), then merge to 60 works | A single combined query may miss the intersection | Proposed |
+| D20 | Generation stages | One call for clusters, then parallel gap calls per cluster, with short output | The single 2,500-token call would take about 25–40 seconds | Proposed |
+| D21 | Candidate details | Generate problem statement, scope, key question, focus summary and questions when a gap is added | Compare and Prospectus need these fields | Proposed |
+| D22 | Versions | Versioned snapshots; candidates keep a copy of gap text and sources | Regeneration must not orphan candidates | Proposed |
+| D23 | App Service tier | Premium v3 P0v3, to keep staging slots | Basic has no slots; P0v3 is priced at or below Standard S1 | Proposed |
+| D24 | Coral contrast | Dark text on coral | White on coral is about 2.6:1, below WCAG AA | Proposed |
+| D25 | Source papers | Links on each gap card and in the prospectus | Makes grounding visible; no citation management | Proposed |
+| D26 | New Sparks | Pass earlier gaps as items to avoid | The same cached pool would otherwise repeat results | Proposed |
+| D27 | Product KPIs | Track the four BRD KPIs as Application Insights events | They were not instrumented | Proposed |
+| D28 | Cost protection | Hard daily LLM cap (start at $10) and a generation cache | Alerts alone do not stop spending | Proposed |
+| D29 | Missing pieces | Static Web Apps for the frontend; `.docx`/`.pdf` export; cross-exploration candidates endpoint; pre-generated preview maps | Required by the FRD or for deployment | Proposed |
+| D30 | Claude access | Direct Claude API; disclose processing outside the EU. Embeddings use an EU deployment type | Foundry has no EU option for Claude | Proposed |
+
+---
+
+## 2. Options Considered and Not Chosen
+
+| Topic | Options not chosen | Reason |
+|---|---|---|
+| Grounding | LLM-only generation; hybrid with per-gap LLM verification | LLM-only risks suggesting published work. Per-gap LLM verification added several seconds and cost |
+| Persistence | Browser storage only; anonymous start with optional account | Work would be lost across devices and browser resets; the user needs sessions and SSO |
+| Saved explorations | Store inputs and regenerate on each open; full snapshot without regeneration control | Regeneration on open makes candidates unreliable; a snapshot with no regeneration control leaves the map stale |
+| Scholarly index | Semantic Scholar (tight unauthenticated limits, thinner humanities coverage); arXiv (preprints only) | OpenAlex covers more disciplines for the target audience |
+| LLM | Self-hosted open-weight model; split model architecture | Operational overhead for the beta. The split can be considered later for cost |
+| Sign-in | Self-built auth; managed providers such as Clerk or WorkOS | Entra External ID keeps identity inside the Azure stack |
+| Hosting | Vercel for the frontend, Azure for the rest (hybrid) | Cross-cloud requests add latency and complexity |
+| Verification | Silent removal of duplicate gaps | The user should see why a gap was flagged |
+
+---
+
+## 3. Open Items
+
+| ID | Item | Notes | Owner / next step |
+|---|---|---|---|
+| O1 | Exact Azure region | Belgium Central or West Europe | Choose before infrastructure work |
+| O2 | Claude through Microsoft Foundry | Closed for now: no EU deployment option (D30) | Re-check before build |
+| O3 | Model choice for clusters and gaps | Single model in the beta, with a possible split later | Revisit after evaluation results |
+| O4 | Minimum retrieval pool size | Design uses 15 works as the threshold for building the graph | Tune during evaluation |
+| O5 | Works without abstracts from OpenAlex | Drop them from the pool, or keep title-only | Decide with the evaluation set |
+| O6 | Data retention for inactive accounts | Needs a policy and legal input | Before public launch |
+| O7 | Privacy notice | Must state that terms go to OpenAlex, terms and abstracts go to the Claude API, and processing may be outside the EU | Before any external testers use the app |
+| O8 | Azure cost figures | Estimates are from pricing pages and general knowledge; the Azure calculator wasn't readable | Confirm in the Azure pricing calculator |
+| O9 | BRD latency target | Closed: BRD updated to 6–10 seconds, pending O12 | None |
+| O10 | Institutional SSO | Deferred past the beta | Plan after the beta |
+| O11 | Graph granularity | OpenAlex topics are coarser than LLM-extracted concepts | Revisit in v2 |
+| O12 | Latency test | Two-stage estimate is about 9–13 seconds, possibly above target | Before build |
+| O13 | Similar-work thresholds | Broad topics may weaken the topic-pair count | Tune during evaluation |
+| O14 | Daily spending cap value | $10 is a starting placeholder | Confirm before testers join |
+| O15 | Retention of unsaved drafts | Needs a rule alongside O6 | Before public launch |
+| O16 | Regional availability | Confirm P0v3 and the embedding deployment in the chosen region | With O1 |
+
+---
+
+## 4. Cost Summary (Estimates, USD per month)
+
+| Scenario | Estimate | Notes |
+|---|---|---|
+| Idle, no users | ~$80–100 | App Service P0v3, PostgreSQL, monitoring |
+| 500 monthly active users, 4 generations each | ~$215–245 | Claude API is about $135 of this |
+| 5,000 monthly active users | Roughly $1,350 for the LLM alone | A daily cap must be raised to match; OpenAlex would need prepaid usage |
+
+Assumptions: about 21k input and 1.2k output tokens per map, plus one candidate per map. Confirm Azure prices in the pricing calculator and Claude rates on the current pricing page.
+
+---
+
+## 5. Next Steps
+
+1. Review the Proposed items (D2, D9, D19–D30).
+2. Run the latency test (O12).
+3. Confirm the Azure region and service availability (O1, O16).
+4. Set up the repository and infrastructure as code for identity, database, App Service, Static Web Apps, Key Vault, and monitoring.
+5. Build the retrieval, graph, and generation pipeline with its evaluation set.
