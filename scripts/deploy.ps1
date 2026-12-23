@@ -5,11 +5,17 @@
 .DESCRIPTION
   Safe to run again. Needs the Azure CLI (az), signed in with 'az login', uv and Node.js.
   Your account needs Owner, or Contributor plus User Access Administrator, because
-  the script gives the app permission to read Key Vault.
+  the script gives the app permission to read Key Vault. For Microsoft sign-in it also needs
+  to register applications and invite guests in your Microsoft Entra tenant.
 .PARAMETER AlertEmail
   Where alerts and budget warnings are sent. Needed unless -CodeOnly is used.
+.PARAMETER Users
+  Email addresses of the other people who may sign in, separated by commas. Turns Microsoft
+  sign-in on; you are always included. People outside your tenant are invited by email. Only
+  needed the first time and to add people: sign-in stays on in later runs.
 .PARAMETER AllowedIp
-  The only address that may call the API. Default: this machine's public address.
+  The only address that gets in without sign-in, and while a deployment runs with it.
+  Default: this machine's public address.
 .PARAMETER Sku
   App Service plan size. Default: F1 (free), or B1 if the plan is already B1.
 .PARAMETER Database
@@ -32,11 +38,14 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com
 .EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com -Users ann@example.com,ben@example.com
+.EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -CodeOnly
 #>
 [CmdletBinding()]
 param(
     [string]$AlertEmail,
+    [string[]]$Users,
     [string]$AllowedIp,
     [string]$ResourceGroup = 'rg-ask-a-lotl-staging',
     [string]$Sku,
@@ -68,6 +77,125 @@ function Get-AzJson([string[]]$Arguments) {
     ($text -join "`n") | ConvertFrom-Json
 }
 
+# The HTTP status of an anonymous request, without following redirects. 0: no answer.
+function Get-Status([string]$Address) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $request = [System.Net.WebRequest]::Create($Address)
+    $request.AllowAutoRedirect = $false
+    $request.Timeout = 60000
+    try { $response = $request.GetResponse() }
+    catch {
+        $failure = $_.Exception
+        while ($failure -and -not ($failure -is [System.Net.WebException])) { $failure = $failure.InnerException }
+        if (-not $failure -or -not $failure.Response) { return 0 }
+        $response = $failure.Response
+    }
+    try { return [int]$response.StatusCode } finally { $response.Close() }
+}
+
+# Entra can take a minute to see something it has just made.
+function Invoke-AzAgain([string[]]$Arguments) {
+    for ($try = 1; ; $try++) {
+        try { Invoke-Az $Arguments; return }
+        catch {
+            if ($try -ge 6) { throw }
+            Write-Host 'Waiting for Microsoft Entra...'
+            Start-Sleep -Seconds 10
+        }
+    }
+}
+
+# A request to Microsoft Graph. The body goes through a file, because az.cmd mangles quotes.
+function Send-Graph([string]$Path, [hashtable]$Body) {
+    $file = [IO.Path]::GetTempFileName()
+    try {
+        [IO.File]::WriteAllText($file, ($Body | ConvertTo-Json))
+        Get-AzJson @('rest', '--method', 'post', '--url', "https://graph.microsoft.com/v1.0/$Path",
+                     '--headers', 'Content-Type=application/json', '--body', "@$file")
+    } finally {
+        Remove-Item -LiteralPath $file -Force
+    }
+}
+
+# Finishes the sign-in setup that needs the deployed app: where Entra returns to, how the app
+# proves who it is, and who may sign in. Safe to run again.
+function Set-SignIn([string]$ClientId, [string]$Url, [string]$IdentityId, [string]$TenantId, [string[]]$Emails) {
+    Invoke-AzAgain @('ad', 'app', 'update', '--id', $ClientId,
+                     '--web-redirect-uris', "$Url/.auth/login/aad/callback", '-o', 'none')
+
+    $principal = @((Get-AzJson @('ad', 'sp', 'list', '--filter', "appId eq '$ClientId'")) | Where-Object { $_.id })
+    if ($principal.Count -eq 0) {
+        Invoke-AzAgain @('ad', 'sp', 'create', '--id', $ClientId, '-o', 'none')
+        $principal = @((Get-AzJson @('ad', 'sp', 'list', '--filter', "appId eq '$ClientId'")) | Where-Object { $_.id })
+    }
+    if ($principal.Count -eq 0) { throw 'Entra does not list the new application yet. Run the script again.' }
+    $principalId = $principal[0].id
+    # Only assigned people may sign in. Set before anyone can.
+    Invoke-AzAgain @('ad', 'sp', 'update', '--id', $ClientId, '--set', 'appRoleAssignmentRequired=true')
+    # Assigned people cannot consent for themselves, so consent once for them.
+    Invoke-AzAgain @('ad', 'app', 'permission', 'grant', '--id', $ClientId,
+                     '--api', '00000003-0000-0000-c000-000000000000',
+                     '--scope', 'openid', 'profile', 'email', 'User.Read', '-o', 'none')
+
+    $trusted = @((Get-AzJson @('ad', 'app', 'federated-credential', 'list', '--id', $ClientId)) |
+        Where-Object { $_.name })
+    if (-not ($trusted | Where-Object { $_.subject -eq $IdentityId })) {
+        if ($trusted | Where-Object { $_.name -eq 'app-service' }) {
+            Invoke-Az @('ad', 'app', 'federated-credential', 'delete', '--id', $ClientId,
+                        '--federated-credential-id', 'app-service')
+        }
+        $file = [IO.Path]::GetTempFileName()
+        try {
+            [IO.File]::WriteAllText($file, (@{
+                name = 'app-service'
+                issuer = "https://login.microsoftonline.com/$TenantId/v2.0"
+                subject = $IdentityId
+                audiences = @('api://AzureADTokenExchange')
+            } | ConvertTo-Json))
+            Invoke-AzAgain @('ad', 'app', 'federated-credential', 'create', '--id', $ClientId,
+                             '--parameters', "@$file", '-o', 'none')
+        } finally {
+            Remove-Item -LiteralPath $file -Force
+        }
+    }
+
+    $me = "$(Invoke-Az @('ad', 'signed-in-user', 'show', '--query', 'id', '-o', 'tsv'))".Trim()
+    $people = @(@{ Id = $me; Name = 'you' })
+    foreach ($email in $Emails) {
+        $found = @((Get-AzJson @('ad', 'user', 'list', '--filter',
+            "mail eq '$email' or userPrincipalName eq '$email'")) | Where-Object { $_.id })
+        if ($found.Count -gt 0) {
+            $people += @{ Id = $found[0].id; Name = $email }
+        } else {
+            $invited = Send-Graph 'invitations' @{
+                invitedUserEmailAddress = $email
+                inviteRedirectUrl = $Url
+                sendInvitationMessage = $true
+            }
+            Write-Host "Invited $email. They must accept the email from Microsoft."
+            $people += @{ Id = $invited.invitedUser.id; Name = $email }
+        }
+    }
+
+    $list = "https://graph.microsoft.com/v1.0/servicePrincipals/$principalId/appRoleAssignedTo"
+    $assigned = @((Get-AzJson @('rest', '--method', 'get', '--url', $list)).value | Where-Object { $_.id })
+    $ids = @($assigned | ForEach-Object { $_.principalId })
+    foreach ($person in $people) {
+        if ($ids -contains $person.Id) { continue }
+        Send-Graph "servicePrincipals/$principalId/appRoleAssignedTo" @{
+            principalId = $person.Id
+            resourceId = $principalId
+            appRoleId = '00000000-0000-0000-0000-000000000000'
+        } | Out-Null
+        $ids += $person.Id
+        Write-Host "May sign in: $($person.Name)"
+    }
+    $count = @($ids | Select-Object -Unique).Count
+    Write-Host "$count can sign in. To remove someone: Entra admin center, Enterprise applications,"
+    Write-Host "Ask-a-Lotl, Users and groups."
+    if ($count -gt 3) { Write-Warning 'The plan is for three users. Check that list.' }
+}
+
 foreach ($tool in 'az', 'uv', 'npm') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
         throw ("'$tool' was not found. Install it, then open a new terminal. Azure CLI: winget install " +
@@ -75,6 +203,16 @@ foreach ($tool in 'az', 'uv', 'npm') {
     }
 }
 if (-not $CodeOnly -and -not $AlertEmail) { throw 'Pass -AlertEmail so alerts and budget warnings reach you.' }
+# With 'powershell -File', a comma-separated list arrives as one string.
+$emails = @($Users | ForEach-Object { "$_" -split '[,; ]+' } | Where-Object { $_ })
+foreach ($email in $emails) {
+    if ($email -notmatch '^[^@\s''"&|<>^()%]+@[^@\s''"&|<>^()%]+\.[A-Za-z]{2,}$') {
+        throw "'$email' does not look like an email address."
+    }
+}
+if ($CodeOnly -and $emails.Count -gt 0) { throw '-Users changes the setup. Run without -CodeOnly.' }
+$signInClientId = ''
+$signInName = "Ask-a-Lotl $ResourceGroup"
 
 $account = Get-AzJson @('account', 'show')
 Write-Host "Subscription: $($account.name) ($($account.id))"
@@ -165,10 +303,27 @@ if (-not $CodeOnly) {
         'B1' { 'about $13 a month' }
         default { 'check the price before you continue' }
     }
+    # An application registered before means sign-in stays on.
+    $registered = @((Get-AzJson @('ad', 'app', 'list', '--display-name', $signInName)) |
+        Where-Object { $_.displayName -eq $signInName })
+    if ($registered.Count -gt 1) {
+        throw "Two applications are named '$signInName'. Delete one in the Entra admin center."
+    }
+    $signIn = $registered.Count -eq 1 -or $emails.Count -gt 0
+
     Write-Host "Resource group: $ResourceGroup in $LocationName"
-    Write-Host "Only $AllowedIp will be able to call the API."
+    if ($signIn) {
+        Write-Host "Microsoft sign-in: only you and the people you name can get in. Until it is checked,"
+        Write-Host "and while deploying, also only from $AllowedIp. The limit is then lifted."
+    } else {
+        Write-Host "Only $AllowedIp will get in. To add Microsoft sign-in, pass -Users."
+    }
     Write-Host "This creates or changes:"
     Write-Host "  App Service plan ${Sku}: $planCost."
+    if ($signIn) {
+        $named = if ($emails.Count -gt 0) { "you and $($emails -join ', ')" } else { 'you and those added before' }
+        Write-Host "  Microsoft Entra: an application for sign-in, free. May sign in: $named."
+    }
     if ($Database -eq 'azuresql') {
         Write-Host "  Azure SQL in ${SqlLocation}: free offer. It pauses when idle, and until next month"
         Write-Host "  if the free allowance is used up. It does not charge."
@@ -189,6 +344,20 @@ if (-not $CodeOnly) {
     if (-not $Yes -and (Read-Host 'Continue? (y/n)') -ne 'y') { return }
 
     Invoke-Az @('group', 'create', '--name', $ResourceGroup, '--location', $Location, '-o', 'none')
+
+    if ($signIn) {
+        if ($registered.Count -eq 1) {
+            $signInClientId = $registered[0].appId
+        } else {
+            try {
+                $signInClientId = (Get-AzJson @('ad', 'app', 'create', '--display-name', $signInName,
+                    '--sign-in-audience', 'AzureADMyOrg', '--enable-id-token-issuance', 'true')).appId
+            } catch {
+                throw ('Could not register the application for sign-in. Your account may not be allowed ' +
+                       'to in this Microsoft Entra tenant; its administrator can allow it.')
+            }
+        }
+    }
 
     # A budget's start date cannot change. A new one starts this month; an existing one keeps
     # its date and only gets the new amount, after the deployment.
@@ -215,6 +384,7 @@ if (-not $CodeOnly) {
     if ($DatabaseSku) { $env:LOTL_DB_SKU = $DatabaseSku }
     $env:LOTL_BUDGET = "$Budget"
     $env:LOTL_ALLOWED_IP = $AllowedIp
+    $env:LOTL_SIGNIN_CLIENT_ID = $signInClientId
     $env:LOTL_ALERT_EMAIL = $AlertEmail
     $env:LOTL_BUDGET_START = $budgetStart
     $env:LOTL_DEPLOYER_ID = (Invoke-Az @('ad', 'signed-in-user', 'show', '--query', 'id', '-o', 'tsv'))
@@ -255,6 +425,11 @@ $outputs = Get-AzJson @('deployment', 'group', 'show', '--resource-group', $Reso
 $app = $outputs.appName.value
 $url = $outputs.url.value
 $vault = $outputs.keyVaultName.value
+
+if ($signInClientId) {
+    Write-Host 'Setting up sign-in...'
+    Set-SignIn $signInClientId $url $outputs.signInPrincipalId.value $account.tenantId $emails
+}
 
 if (-not $CodeOnly -or $UpdateSecrets) {
     # A new permission can take a few minutes to start working.
@@ -337,27 +512,70 @@ try {
     }
 } catch { Write-Warning 'Could not check the Key Vault references.' }
 
-# /healthz does not touch the database, so read something that does. A paused or new free
-# database takes a minute or two to answer.
-Write-Host 'Checking the database...'
-$stored = $false
-for ($try = 1; $try -le 4 -and -not $stored; $try++) {
-    try { Invoke-RestMethod -Uri "$url/v1/explorations" -TimeoutSec 180 | Out-Null; $stored = $true }
-    catch { Start-Sleep -Seconds 20 }
+# With sign-in, anonymous requests are sent to Microsoft (302) or refused (401). Only then is
+# the app safe to open beyond one address.
+$status = 0
+for ($try = 1; $try -le 20; $try++) {
+    $status = Get-Status "$url/v1/me"
+    if (-not $signInClientId -or $status -in 302, 401) { break }
+    Start-Sleep -Seconds 15
 }
-if ($stored) { Write-Host 'The database answers.' }
-else {
-    Write-Warning "The API runs but cannot use its database. Open $url/v1/explorations in a few minutes."
-    Write-Warning "If it still fails, see docs\runbooks\database.md, and:"
-    Write-Warning "az webapp log tail --resource-group $ResourceGroup --name $app"
+$signedIn = $status -in 302, 401
+
+if ($signInClientId -and -not $signedIn) {
+    Write-Warning "$url answered an anonymous request with $status, so sign-in is not working yet."
+    Write-Warning "It stays limited to $AllowedIp. Run this script again in a few minutes."
+    exit 1
+}
+if ($signInClientId) {
+    Write-Host 'Sign-in works. Removing the IP address limit...'
+    $file = [IO.Path]::GetTempFileName()
+    try {
+        [IO.File]::WriteAllText($file, (@{ properties = @{
+            ipSecurityRestrictions = @(@{ ipAddress = 'Any'; action = 'Allow'; priority = 2147483647
+                                          name = 'Allow all' })
+            ipSecurityRestrictionsDefaultAction = 'Allow'
+        } } | ConvertTo-Json -Depth 4))
+        Invoke-Az @('rest', '--method', 'patch', '--url', "$site/config/web?api-version=2023-12-01",
+                    '--headers', 'Content-Type=application/json', '--body', "@$file", '-o', 'none')
+    } finally {
+        Remove-Item -LiteralPath $file -Force
+    }
+    $config = Get-AzJson @('rest', '--method', 'get', '--url', "$site/config/web?api-version=2023-12-01")
+    if (@($config.properties.ipSecurityRestrictions | Where-Object { $_.name -eq 'developer' }).Count -gt 0) {
+        Write-Warning 'The IP address limit is still there, so others cannot get in yet. Remove it in the'
+        Write-Warning 'portal: the web app, Networking, Access restrictions.'
+    }
 }
 
-try {
-    $page = (Invoke-WebRequest -Uri "$url/" -UseBasicParsing -TimeoutSec 60).Content
-    if ($page -notmatch 'Ask-a-Lotl') { throw 'unexpected page' }
-} catch { Write-Warning "The web app did not load from $url. The API may still work: $url/docs" }
+if (-not $signedIn) {
+    # /healthz does not touch the database, so read something that does. A paused or new free
+    # database takes a minute or two to answer.
+    Write-Host 'Checking the database...'
+    $stored = $false
+    for ($try = 1; $try -le 4 -and -not $stored; $try++) {
+        try { Invoke-RestMethod -Uri "$url/v1/explorations" -TimeoutSec 180 | Out-Null; $stored = $true }
+        catch { Start-Sleep -Seconds 20 }
+    }
+    if ($stored) { Write-Host 'The database answers.' }
+    else {
+        Write-Warning "The API runs but cannot use its database. Open $url/v1/explorations in a few minutes."
+        Write-Warning "If it still fails, see docs\runbooks\database.md, and:"
+        Write-Warning "az webapp log tail --resource-group $ResourceGroup --name $app"
+    }
+
+    try {
+        $page = (Invoke-WebRequest -Uri "$url/" -UseBasicParsing -TimeoutSec 60).Content
+        if ($page -notmatch 'Ask-a-Lotl') { throw 'unexpected page' }
+    } catch { Write-Warning "The web app did not load from $url. The API may still work: $url/docs" }
+}
 
 Write-Host ''
 Write-Host "Running at $url" -ForegroundColor Green
-Write-Host "Open it in your browser. Only your current IP address gets in."
-Write-Host "Try it: uv run --project api python eval\try_api.py --url $url --interests `"sleep, social media`""
+if ($signedIn) {
+    Write-Host 'Open it and sign in with Microsoft. Then open Saved topics: if it lists without an'
+    Write-Host 'error, the database works. The first time can take a minute or two.'
+} else {
+    Write-Host "Open it in your browser. Only your current IP address gets in."
+    Write-Host "Try it: uv run --project api python eval\try_api.py --url $url --interests `"sleep, social media`""
+}

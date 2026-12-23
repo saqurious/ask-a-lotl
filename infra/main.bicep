@@ -1,11 +1,11 @@
 // The API, its database, secrets, monitoring and a budget alert.
-// Deploy with scripts/deploy.ps1. Sign-in and the web app come later.
+// Deploy with scripts/deploy.ps1.
 targetScope = 'resourceGroup'
 
 param location string
 @allowed([ 'staging', 'prod' ])
 param environmentName string
-@description('The only address that may call the API, without /32.')
+@description('The only address that gets in, without /32. With sign-in, the script lifts this afterwards.')
 param allowedIp string
 @description('Object ID of the person deploying, who needs to write the secrets.')
 param deployerObjectId string
@@ -26,6 +26,8 @@ param budgetAmount int
 @description('Empty skips the budget, which cannot be redeployed with a new start date.')
 param budgetStartDate string = ''
 param alertEmail string
+@description('Client ID of the Entra app registration people sign in to. Empty: no sign-in.')
+param signInClientId string = ''
 @description('Email a warning when the model uses more tokens than this in a day.')
 param tokenAlertPerDay int = 1000000
 
@@ -94,6 +96,8 @@ module api 'modules/app-service.bicep' = {
     subnetId: usePostgres ? network!.outputs.appSubnetId : ''
     databaseUrl: databaseUrl
     dailySpendCapUsd: dailySpendCapUsd
+    signInClientId: signInClientId
+    signInIdentityName: 'id-lotl-signin-${environmentName}'
     sku: appServiceSku
     allowedIp: allowedIp
     keyVaultName: keyVault.outputs.name
@@ -155,3 +159,4 @@ module budget 'modules/budget.bicep' = if (!empty(budgetStartDate)) {
 output appName string = api.outputs.name
 output url string = api.outputs.url
 output keyVaultName string = keyVault.outputs.name
+output signInPrincipalId string = api.outputs.signInPrincipalId

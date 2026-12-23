@@ -32,7 +32,7 @@ export function stream(text: string) {
 }
 
 export function fakeApi(options: { run?: () => string } = {}) {
-  const server = { items: new Map<string, Stored>(), posts: [] as string[], failSave: false };
+  const server = { items: new Map<string, Stored>(), posts: [] as string[], failSave: false, name: null as string | null };
   let made = 0;
   let versions = 0;
 
@@ -60,6 +60,7 @@ export function fakeApi(options: { run?: () => string } = {}) {
     const body = init?.body ? JSON.parse(init.body as string) : {};
     const [, , kind, id, action] = url.split("/");
     if (url === "/healthz") return json({ status: "ok" });
+    if (url === "/v1/me") return json({ name: server.name });
     if (method === "POST" && (url === "/v1/explorations" || action === "regenerate")) return generate(url, body.interests);
     if (url === "/v1/explorations") return json([...server.items.values()].filter((s) => s.saved_at));
     if (kind === "candidates") {

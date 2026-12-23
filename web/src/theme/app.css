@@ -45,6 +45,8 @@ a { color: var(--teal-deep); }
 .status .quiet { color: #cfe7f3; width: 100%; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #5fe3a1; }
 .dot.is-off { background: var(--coral); }
+.account { display: flex; flex-direction: column; margin: 0; overflow-wrap: anywhere; color: #cfe7f3; }
+.account a { align-self: flex-start; color: #fff; }
 
 .sidebar .primary { padding: 10px 8px; }
 .primary { background: var(--coral); border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 700; color: var(--ink); }
@@ -161,6 +163,7 @@ h1 { font-size: 1.6rem; line-height: 1.3; }
   .nav-item { font-size: 0.9rem; padding: 4px 10px; }
   .status { margin: 0; width: 100%; }
   .status .quiet { width: auto; }
+  .account { flex-direction: row; justify-content: space-between; gap: 12px; width: 100%; }
   main { padding: 16px 14px 40px; }
   header { grid-template-columns: 1fr; }
   .title { font-size: 1.25rem; }

@@ -15,6 +15,8 @@ param llmReasoningEffort = 'none'
 param budgetAmount = int(readEnvironmentVariable('LOTL_BUDGET', '10')) // billing currency, a month
 
 param allowedIp = readEnvironmentVariable('LOTL_ALLOWED_IP')
+param signInClientId = readEnvironmentVariable('LOTL_SIGNIN_CLIENT_ID', '') // empty: no sign-in
+
 param deployerObjectId = readEnvironmentVariable('LOTL_DEPLOYER_ID')
 param alertEmail = readEnvironmentVariable('LOTL_ALERT_EMAIL')
 param budgetStartDate = readEnvironmentVariable('LOTL_BUDGET_START', '')

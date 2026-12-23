@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
 
+/** Drop what this browser remembers, so the next person to sign in does not see it. */
+export function forgetStored() {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("lotl."))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Blocked storage holds nothing to forget.
+  }
+}
+
 /** State that survives a refresh. Stands in for the database, which is not built yet. */
 export function useStored<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {

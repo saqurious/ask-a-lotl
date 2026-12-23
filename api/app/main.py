@@ -2,7 +2,8 @@
 
     uv run --project api uvicorn app.main:app --app-dir api
 
-There is no sign-in yet, so keep it on this machine, or limited to one address as in Azure.
+Sign-in is off by default (AUTH_MODE, see app/auth/current_user.py), so keep it on this machine.
+In Azure, App Service signs people in.
 """
 import logging
 from contextlib import asynccontextmanager
@@ -25,7 +26,7 @@ from app.db.engine import DatabaseProvider
 from app.db.repository import NotFound
 from app.pipeline.generate import Model
 from app.pipeline.retrieve import FileCache
-from app.routes import candidates, explorations, health
+from app.routes import candidates, explorations, health, me
 from app.schemas.api import Problem
 from app.telemetry import tracing
 
@@ -106,6 +107,7 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
     app.include_router(health.router)
     app.include_router(explorations.router)
     app.include_router(candidates.router)
+    app.include_router(me.router)
 
     @app.exception_handler(NotFound)
     async def not_found(request: Request, exc: NotFound) -> JSONResponse:

@@ -287,7 +287,7 @@ daily_spend
 
 ### Built so far (23 December)
 
-These run locally. There is no sign-in or rate limit yet, so every request is one local developer and the API must not be reachable by others. While the API runs, `http://127.0.0.1:8000/docs` lists the request and response shapes.
+Locally there is no sign-in (`AUTH_MODE=none`), so every request is one local developer and the API must not be reachable by others. In Azure, App Service sign-in applies (section 7). There is no rate limit yet. While the API runs, `http://127.0.0.1:8000/docs` lists the request and response shapes.
 
 | Method | Path | Notes |
 |---|---|---|
@@ -325,6 +325,10 @@ The response is a stream of server-sent events:
 
 ## 7. Authentication and Authorization
 
+**Built for the beta (D53).** App Service's built-in authentication signs people in with Microsoft Entra before a request reaches the app, using a single-tenant application that requires assignment, so only the invited accounts get in. The app has no client secret: it proves itself with a user-assigned managed identity. The API reads the person's object ID from the headers App Service adds, keeps each person's explorations separate, and refuses everything if sign-in is off. The web app holds no tokens; the session is a cookie that App Service manages. See `docs/runbooks/sign-in.md`.
+
+**Original design, for later (more users, or email and Google sign-in):**
+
 - **Provider:** Microsoft Entra External ID tenant, with email one-time-code sign-in, Google as a social identity provider, and Microsoft account sign-in.
 - **Frontend:** OpenID Connect Authorization Code flow with PKCE. Tokens are never stored in `localStorage`.
 - **API:** validates the access token signature against the tenant JWKS, checks issuer, audience, and expiry, then maps the `sub` claim to a `users` row. The row is created on first sign-in.
@@ -353,7 +357,7 @@ The discovery screen runs locally: interest input and seed chips, the streamed c
 - Saves made before the database, in browser storage, are not shown. They are not deleted.
 - Below 640 px of map width the themes are listed without branches.
 - `Generate new sparks` runs the same interests again; it does not yet exclude earlier gaps.
-- **Not yet:** sign-in, preview maps, `How It Works`, compare view, candidate details, prospectus export, similar-work notice, browser telemetry, hosting on Static Web Apps.
+- **Not yet:** preview maps, `How It Works`, compare view, candidate details, prospectus export, similar-work notice, browser telemetry.
 
 ---
 
@@ -506,14 +510,14 @@ Estimates from published list prices, which vary by source and region. Confirm t
 
 ### First deployment (23 December)
 
-`infra/main.bicep` and `scripts/deploy.ps1` create one `staging` environment in Belgium Central and deploy the API to it:
+`infra/main.bicep` and `scripts/deploy.ps1` create one `staging` environment in Belgium Central and deploy the API and web app to it:
 
 - **Resources:** Linux App Service plan (F1) and web app (Python 3.12), Key Vault, Application Insights with a Log Analytics workspace (30-day retention, 1 GB a day at most), a monthly budget with email warnings, alert rules and the operations workbook.
 - **Secrets:** the script asks for the two API keys and stores them in Key Vault. The app reads them with its managed identity.
-- **Access:** only the developer's IP address can call the API or the deployment site. Publishing passwords are off.
+- **Access:** Microsoft sign-in for the invited accounts (`deploy.ps1 -Users`); without it, only the developer's IP address. Publishing passwords are off.
 - **Deploy:** `scripts/package_api.py` zips the app with a `requirements.txt` from the lock file; App Service installs it during deployment.
 - **Model:** OpenAI API (`gpt-6-luna`, reasoning effort `none`).
-- **Not yet:** deployment slots, a `prod` environment, sign-in, a private network for Key Vault, the web app's frontend and GitHub Actions.
+- **Not yet:** deployment slots, a `prod` environment, a private network for Key Vault and GitHub Actions.
 
 ### Database (23 December)
 

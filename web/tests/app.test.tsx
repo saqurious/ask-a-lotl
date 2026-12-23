@@ -53,6 +53,28 @@ async function shortlisted() {
   await screen.findByText("My topic candidates (1)");
 }
 
+describe("sign-in", () => {
+  it("says so when the session has ended", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ type: "opaqueredirect", status: 0, ok: false, body: null }) as unknown as Response));
+    const seen: ExplorationEvent[] = [];
+    await explore("reefs", (e) => seen.push(e), new AbortController().signal);
+    expect(seen).toMatchObject([{ name: "error", data: { title: "You are signed out" } }]);
+  });
+
+  it("shows who is signed in, and forgets them on signing out", async () => {
+    const server = fakeApi();
+    server.name = "ann@example.com";
+    render(<App />);
+    expect(await screen.findByText("ann@example.com")).toBeTruthy();
+    localStorage.setItem("lotl.interests", '"reefs"');
+    const link = screen.getByRole("link", { name: "Sign out" });
+    expect(link.getAttribute("href")).toBe("/.auth/logout");
+    link.addEventListener("click", (e) => e.preventDefault()); // jsdom cannot leave the page
+    fireEvent.click(link);
+    expect(localStorage.getItem("lotl.interests")).toBeNull();
+  });
+});
+
 describe("the screen", () => {
   it("brings the map and shortlist back after a refresh", async () => {
     fakeApi();

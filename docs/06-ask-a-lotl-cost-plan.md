@@ -1,6 +1,6 @@
 # Ask-a-Lotl: low-cost plan (3 users)
 
-23 December 2026. Status: step 1 done; step 2 ready to deploy. Prices are list-price estimates in USD (mostly East US); Belgium Central was not confirmed.
+23 December 2026. Status: step 1 done; steps 2 and 3 ready to deploy. Prices are list-price estimates in USD (mostly East US); Belgium Central was not confirmed.
 
 ## Cost
 
@@ -52,11 +52,16 @@ Local development stays on SQLite.
 
 ## Step 3: let the three users in
 
-- App Service built-in sign-in with Microsoft Entra, limited to three invited accounts.
-- Saved topics kept per signed-in person.
-- Remove the single-IP restriction once sign-in works.
+Run the step 2 command once with the other two people's addresses:
 
-This replaces Entra External ID in the design for the beta.
+    powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com -Users a@example.com,b@example.com
+
+- App Service built-in sign-in with Microsoft Entra, limited to assigned accounts: you and those named. No client secret. $0.
+- Saved topics are kept per signed-in person.
+- The single-IP restriction is removed once sign-in is seen to work.
+- Details and problems: `docs/runbooks/sign-in.md`.
+
+This replaces Entra External ID in the design for the beta. Sign-in has not run on Azure yet.
 
 ## What we give up
 

@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # "entra": sign in to PostgreSQL with the app's Azure identity instead of a password.
     database_auth: Literal["url", "entra"] = "url"
 
+    # "appservice": only people App Service has signed in; "none": no sign-in, one local user.
+    auth_mode: Literal["none", "appservice"] = "none"
+
     # No new model calls once a day's cost (UTC) reaches the cap. 0 stops them all.
     daily_spend_cap_usd: float = 10.0
     llm_input_usd_per_mtok: float = 0.10  # gpt-6-luna list price; change with the model

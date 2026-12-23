@@ -81,6 +81,16 @@ const NOT_RUNNING: Problem = {
     : "Check your connection and try again in a minute.",
 };
 
+const SIGNED_OUT: Problem = {
+  title: "You are signed out",
+  status: 401,
+  detail: "Reload the page to sign in again.",
+};
+
+/** fetch, without following redirects: App Service sends one to the sign-in page when the session has ended. */
+const send = (path: string, init: RequestInit) => fetch(path, { ...init, redirect: "manual" });
+const signedOut = (response: Response) => response.type === "opaqueredirect" || response.status === 401;
+
 /** One block of the stream. Comment lines (keep-alive) give null. */
 export function parseBlock(block: string): ExplorationEvent | null {
   let name = "";
@@ -113,12 +123,13 @@ export async function explore(
 
   try {
     const path = explorationId ? `/v1/explorations/${explorationId}/regenerate` : "/v1/explorations";
-    const response = await fetch(path, {
+    const response = await send(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ interests }),
       signal,
     });
+    if (signedOut(response)) return fail(SIGNED_OUT);
     if (!response.ok || !response.body) {
       const problem = await response.json().catch(() => null);
       fail(problem?.detail ? (problem as Problem) : NOT_RUNNING);
@@ -152,13 +163,14 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, method = "GET", body?: object): Promise<T> {
-  const response = await fetch(path, {
+  const response = await send(path, {
     method,
     headers: body && { "Content-Type": "application/json" },
     body: body && JSON.stringify(body),
   }).catch(() => {
     throw new ApiError(NOT_RUNNING);
   });
+  if (signedOut(response)) throw new ApiError(SIGNED_OUT);
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
     throw new ApiError(problem?.detail ? (problem as Problem) : NOT_RUNNING);
@@ -167,6 +179,7 @@ async function call<T>(path: string, method = "GET", body?: object): Promise<T> 
 }
 
 export const api = {
+  me: () => call<{ name: string | null }>("/v1/me"), // no name: there is no sign-in
   saved: () => call<Stored[]>("/v1/explorations"),
   load: (id: string) => call<Stored>(`/v1/explorations/${id}`),
   save: (id: string, title: string | null) => call<Stored>(`/v1/explorations/${id}/save`, "POST", { title }),

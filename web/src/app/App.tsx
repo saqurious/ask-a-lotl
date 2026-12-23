@@ -10,7 +10,7 @@ import { ClusterMap } from "../features/cluster-map/ClusterMap";
 import { InterestInput } from "../features/interest-input/InterestInput";
 import { SavedTopics } from "../features/saved-topics/SavedTopics";
 import { useSaved } from "../features/saved-topics/useSaved";
-import { useStored } from "./storage";
+import { forgetStored, useStored } from "./storage";
 import { sameInterests, useExploration, type MapCluster } from "./useExploration";
 import { useHealth } from "./useHealth";
 
@@ -27,6 +27,7 @@ export function App() {
   const [toast, setToast] = useState("");
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const online = useHealth();
+  const [signedInAs, setSignedInAs] = useState<string | null>(null);
   const saved = useSaved();
   const input = useRef<HTMLInputElement>(null);
   const map = useRef<HTMLElement>(null);
@@ -64,6 +65,14 @@ export function App() {
       (error: ApiError) => error.status === 404 && point(null),
     );
   }, [online]); // eslint-disable-line -- only when the connection changes
+
+  useEffect(() => {
+    if (!online) return;
+    api.me().then(
+      (me) => setSignedInAs(me.name),
+      () => {}, // the screen works without the name
+    );
+  }, [online]);
 
   useEffect(() => {
     if (!toast) return;
@@ -210,6 +219,12 @@ export function App() {
           {status}
           <span className="quiet small">Beta v1.0</span>
         </p>
+        {signedInAs && (
+          <p className="account small">
+            <span>{signedInAs}</span>
+            <a href="/.auth/logout" onClick={forgetStored}>Sign out</a>
+          </p>
+        )}
       </nav>
 
       <main>
