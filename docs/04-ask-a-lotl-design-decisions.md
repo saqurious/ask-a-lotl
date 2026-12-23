@@ -61,6 +61,9 @@
 | D42 | Database before Azure | SQLite file for local development, PostgreSQL in Azure, one schema and one set of migrations | Nothing to install or pay for yet; the tests run on both | Proposed |
 | D43 | Spending cap settings | $10 a day (UTC), counted from token use at configured prices, `gpt-6-luna` list prices by default | Stops spending without waiting for an alert (D28) | Proposed |
 | D44 | Candidate identity | A gap is unique within a map version, not within an exploration | Gap IDs `g1` to `g4` repeat in every version | Proposed |
+| D45 | Database network | A virtual network with the server inside it (no public address), in place of a private endpoint | Same privacy without the private endpoint's charge | Proposed |
+| D46 | Database sign-in | Microsoft Entra only. The app's managed identity is the server's administrator | No password to store or rotate. The app needs rights to change its tables; narrow them before testers join | Proposed |
+| D47 | Database size | Burstable tier: B1ms where offered, otherwise B2ats_v2 | The cheapest sizes. Both have drawbacks (design R13) | Proposed |
 
 ---
 
@@ -108,7 +111,7 @@
 
 | Scenario | Estimate | Notes |
 |---|---|---|
-| Idle, no users | ~$80–100 | App Service P0v3, PostgreSQL, monitoring |
+| Idle, no users | ~$80–100 | App Service P0v3, PostgreSQL B1ms, monitoring. About $25 more with B2ats_v2 (D47) |
 | 500 monthly active users, 4 generations each | ~$80–105 plus LLM | LLM charges depend on the deployed endpoint |
 | 5,000 monthly active users | Depends on the LLM provider | OpenAlex would need prepaid usage |
 

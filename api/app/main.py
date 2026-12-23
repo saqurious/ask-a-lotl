@@ -17,7 +17,7 @@ from starlette.exceptions import HTTPException
 from app.clients.llm import LLMClient, LLMError
 from app.clients.openalex import OpenAlexClient, OpenAlexError
 from app.config import Settings, get_settings
-from app.db.engine import Database
+from app.db.engine import DatabaseProvider
 from app.db.repository import NotFound
 from app.pipeline.generate import Model
 from app.pipeline.retrieve import FileCache
@@ -56,11 +56,8 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         app.state.settings = config
         app.state.cache = FileCache(config.retrieval_cache_dir)
         app.state.config_problem = ""
-        app.state.db = None
-        try:  # start without it, so /healthz can answer
-            app.state.db = await Database.open(config.database_url)
-        except Exception:
-            log.exception("could not open the database")
+        app.state.databases = DatabaseProvider(config.database_url, config.database_auth)
+        await app.state.databases.get()  # starts without it, so /healthz can answer
         owned = []  # clients made here are closed here
         try:
             app.state.openalex = openalex
@@ -81,8 +78,7 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         finally:
             for client in owned:
                 await client.__aexit__(None, None, None)
-            if app.state.db:
-                await app.state.db.close()
+            await app.state.databases.close()
 
     tracing.configure((settings or get_settings()).applicationinsights_connection_string)
     # Looked up on the module because configuring replaces the class with a traced one.

@@ -1,4 +1,5 @@
 // The API on Linux App Service, reachable from one IP address only.
+// It reaches the database through the private network.
 param location string
 param planName string
 param appName string
@@ -10,6 +11,9 @@ param appInsightsConnectionString string
 param llmBaseUrl string
 param llmModel string
 param llmReasoningEffort string
+param subnetId string
+param databaseServerName string
+param databaseName string
 param tags object
 
 // Built-in role "Key Vault Secrets User".
@@ -44,6 +48,7 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    virtualNetworkSubnetId: subnetId
     siteConfig: {
       linuxFxVersion: 'PYTHON|3.12'
       appCommandLine: 'python -m uvicorn app.main:app --host 0.0.0.0 --port 8000'
@@ -73,6 +78,9 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'OTEL_SERVICE_NAME', value: 'ask-a-lotl-api' }
         { name: 'OTEL_PYTHON_FASTAPI_EXCLUDED_URLS', value: 'healthz' } // probes are not traffic
         { name: 'RETRIEVAL_CACHE_DIR', value: '/home/data/retrieval-cache' }
+        // The app signs in with its own identity, under the app's name. No password.
+        { name: 'DATABASE_URL', value: 'postgresql+asyncpg://${appName}@${databaseServerName}.postgres.database.azure.com:5432/${databaseName}' }
+        { name: 'DATABASE_AUTH', value: 'entra' }
       ]
     }
   }
@@ -106,4 +114,5 @@ resource appCanReadSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' 
 }
 
 output name string = app.name
+output principalId string = app.identity.principalId
 output url string = 'https://${app.properties.defaultHostName}'

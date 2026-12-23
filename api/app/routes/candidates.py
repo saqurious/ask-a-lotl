@@ -14,16 +14,16 @@ router = APIRouter(prefix="/v1", tags=["candidates"])
 async def add_candidate(exploration_id: uuid.UUID, body: CandidateRequest, request: Request,
                         user_id: UserId) -> CandidateOut:
     return await repository.add_candidate(
-        database(request), user_id, exploration_id, body.version_id, body.gap_id)
+        await database(request), user_id, exploration_id, body.version_id, body.gap_id)
 
 
 @router.patch("/candidates/{candidate_id}", summary="Set saved or lead")
 async def set_status(candidate_id: uuid.UUID, body: StatusChange, request: Request,
                      user_id: UserId) -> CandidateOut:
-    return await repository.set_status(database(request), user_id, candidate_id, body.status)
+    return await repository.set_status(await database(request), user_id, candidate_id, body.status)
 
 
 @router.delete("/candidates/{candidate_id}", status_code=204, summary="Remove")
 async def remove_candidate(candidate_id: uuid.UUID, request: Request,
                            user_id: UserId) -> None:
-    await repository.remove_candidate(database(request), user_id, candidate_id)
+    await repository.remove_candidate(await database(request), user_id, candidate_id)

@@ -5,6 +5,7 @@ using '../main.bicep'
 param environmentName = 'staging'
 param location = 'belgiumcentral'
 param appServiceSku = readEnvironmentVariable('LOTL_SKU', 'P0v3')
+param databaseSku = readEnvironmentVariable('LOTL_DB_SKU', 'Standard_B1ms')
 param llmBaseUrl = 'https://api.openai.com/v1'
 param llmModel = 'gpt-6-luna'
 param llmReasoningEffort = 'none'

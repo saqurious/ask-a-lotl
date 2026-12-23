@@ -1,6 +1,7 @@
 """Application settings, read from environment variables or the root .env file."""
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -25,6 +26,8 @@ class Settings(BaseSettings):
 
     # A file on this machine. Azure uses PostgreSQL: postgresql+asyncpg://...
     database_url: str = f"sqlite+aiosqlite:///{(REPO_ROOT / '.cache' / 'lotl.db').as_posix()}"
+    # "entra": sign in to PostgreSQL with the app's Azure identity instead of a password.
+    database_auth: Literal["url", "entra"] = "url"
 
     # No new model calls once a day's cost (UTC) reaches the cap. 0 stops them all.
     daily_spend_cap_usd: float = 10.0

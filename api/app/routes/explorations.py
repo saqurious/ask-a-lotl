@@ -78,7 +78,7 @@ async def _generate(request: Request, interests: str, user_id: uuid.UUID,
     state = request.app.state
     if state.config_problem:
         raise HTTPException(503, state.config_problem)
-    db = database(request)
+    db = await database(request)
     settings = state.settings
     ledger = Ledger(db, settings.daily_spend_cap_usd, settings.llm_input_usd_per_mtok,
                     settings.llm_output_usd_per_mtok)
@@ -120,36 +120,36 @@ async def create_exploration(body: ExplorationRequest, request: Request,
              summary="Generate a new version of an exploration", **_STREAM)
 async def regenerate(exploration_id: uuid.UUID, body: RegenerateRequest, request: Request,
                      user_id: UserId) -> Response:
-    terms = await repository.seed_terms(database(request), user_id, exploration_id)
+    terms = await repository.seed_terms(await database(request), user_id, exploration_id)
     return await _generate(request, body.interests or ", ".join(terms), user_id, exploration_id)
 
 
 @router.get("/explorations", summary="List saved explorations")
 async def list_explorations(request: Request, user_id: UserId) -> list[ExplorationOut]:
-    return await repository.list_saved(database(request), user_id)
+    return await repository.list_saved(await database(request), user_id)
 
 
 @router.get("/explorations/{exploration_id}", summary="Load an exploration")
 async def get_exploration(exploration_id: uuid.UUID, request: Request,
                           user_id: UserId) -> ExplorationOut:
-    return await repository.get_exploration(database(request), user_id, exploration_id)
+    return await repository.get_exploration(await database(request), user_id, exploration_id)
 
 
 @router.patch("/explorations/{exploration_id}", summary="Rename")
 async def rename(exploration_id: uuid.UUID, body: TitleChange, request: Request,
                  user_id: UserId) -> ExplorationOut:
     return await repository.change_exploration(
-        database(request), user_id, exploration_id, title=body.title)
+        await database(request), user_id, exploration_id, title=body.title)
 
 
 @router.post("/explorations/{exploration_id}/save", summary="Mark a draft as saved")
 async def save(exploration_id: uuid.UUID, body: SaveRequest, request: Request,
                user_id: UserId) -> ExplorationOut:
     return await repository.change_exploration(
-        database(request), user_id, exploration_id, title=body.title, save=True)
+        await database(request), user_id, exploration_id, title=body.title, save=True)
 
 
 @router.delete("/explorations/{exploration_id}", status_code=204, summary="Delete for good")
 async def delete_exploration(exploration_id: uuid.UUID, request: Request,
                              user_id: UserId) -> None:
-    await repository.delete_exploration(database(request), user_id, exploration_id)
+    await repository.delete_exploration(await database(request), user_id, exploration_id)

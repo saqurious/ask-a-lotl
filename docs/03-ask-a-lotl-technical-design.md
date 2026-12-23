@@ -255,7 +255,7 @@ daily_spend
 
 `users`, `explorations`, `exploration_versions`, `candidates` and `daily_spend` exist (`app/db/`, `api/migrations/`). Migrations run when the API starts.
 
-- **Locally** the database is a SQLite file, `.cache/lotl.db`, so nothing needs installing. **In Azure** it will be PostgreSQL: set `DATABASE_URL`. The same tests pass on both.
+- **Locally** the database is a SQLite file, `.cache/lotl.db`, so nothing needs installing. **In Azure** it is PostgreSQL 16 (section 13), which the app signs in to with its managed identity (`DATABASE_AUTH=entra`). The same tests pass on both.
 - The snapshot holds the terms, the paper references (no abstracts), warnings, hub, notice, and each cluster with its gap.
 - An empty exploration `title` means the map's hub is shown.
 - **Not yet:** the candidate detail columns, `papers`, `retrieval_cache` (still files) and `generation_cache`.
@@ -360,7 +360,7 @@ The discovery screen runs locally: interest input and seed chips, the streamed c
 ## 9. Security and Privacy
 
 - **Secrets:** LLM and OpenAlex keys in Key Vault, read through the App Service managed identity. No secrets in configuration files or the repository.
-- **Network:** PostgreSQL reached over a private endpoint. Key Vault restricted to the app's network where supported.
+- **Network:** PostgreSQL has no public address; the app reaches it through a virtual network. Key Vault restricted to the app's network where supported.
 - **Transport:** HTTPS only, with TLS 1.2 minimum.
 - **Personal data:** email address and exploration content only. No profile data beyond that.
 - **Data residency:** stored user data stays in the chosen EU region. Where model processing happens depends on the endpoint: a local server keeps it on that machine; for a hosted one, confirm the processing region.
@@ -449,14 +449,14 @@ Estimates from published list prices, which vary by source and region. Confirm t
 | LLM | Depends on provider | About 21k input and 1.2k output tokens per map, plus 4k and 500 per candidate |
 | App Service (Premium v3 P0v3, Linux) | ~$57–62 | Needed for deployment slots; check availability in the region |
 | Static Web Apps (Free) | $0 | Frontend |
-| PostgreSQL Flexible Server (Burstable B1ms) | ~$15–25 | Plus storage |
+| PostgreSQL Flexible Server (Burstable) | ~$15–25 (B1ms) or ~$40–50 (B2ats_v2) | B1ms is being retired (R13). The B2ats_v2 figure is estimated from West Europe prices; confirm for Belgium Central |
 | Entra External ID | $0 | Free up to 50,000 MAU |
 | Azure OpenAI embeddings | <$5 | Low volume |
 | Key Vault, Blob, App Insights | ~$5–15 | Depends on telemetry volume |
 | OpenAlex | $0 within free usage | $1 a day free |
 | **Total excluding LLM** | **~$80–105** | |
 
-**Idle baseline:** about $80–100 a month.
+**Idle baseline:** about $80–100 a month with B1ms, and about $25 more with B2ats_v2.
 
 **OpenAlex budget:** an uncached generation uses up to about $0.011 (10 searches plus topic-pair counts), so the free $1 covers about 90 a day. The average here is about 67 a day, so busy days may need prepaid usage or a limit.
 
@@ -513,7 +513,18 @@ Estimates from published list prices, which vary by source and region. Confirm t
 - **Access:** only the developer's IP address can call the API or the deployment site. Publishing passwords are off.
 - **Deploy:** `scripts/package_api.py` zips the app with a `requirements.txt` from the lock file; App Service installs it during deployment.
 - **Model:** OpenAI API (`gpt-6-luna`, reasoning effort `none`).
-- **Not yet:** deployment slots, a `prod` environment, database, sign-in, the daily spending cap, a private network for Key Vault, the web app's frontend and GitHub Actions.
+- **Not yet:** deployment slots, a `prod` environment, sign-in, a private network for Key Vault, the web app's frontend and GitHub Actions.
+
+### Database (23 December)
+
+`infra/modules/network.bicep` and `database.bicep` add PostgreSQL to the same environment.
+
+- **Server:** PostgreSQL 16 Flexible Server, Burstable, 32 GB that grows by itself, 7 days of backups, no high availability.
+- **Network:** no public address. A virtual network has one subnet for the app's outgoing traffic and one for the server, with a private DNS zone.
+- **Sign-in:** Microsoft Entra only, so there is no database password. The web app's managed identity is the server's administrator and requests a token for each new connection, over TLS with the certificate checked. The developer's laptop cannot connect.
+- **Schema:** the API runs the migrations when it starts. If the database is not ready, it tries again on the next request.
+- **Alerts:** server not answering, and storage more than 80% full (`docs/runbooks/database.md`).
+- **Size:** `deploy.ps1` keeps the size an existing database has. For a new one it takes `Standard_B1ms`, or `Standard_B2ats_v2` when only that is listed, shows the estimated cost and asks before creating anything. `-DatabaseSku` overrides it.
 
 ---
 
@@ -533,6 +544,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 | R10 | Sign-in for institutions beyond Microsoft and Google | Federate later in the same tenant | Post-beta |
 | R11 | Broad topics make the topic-pair notice too frequent or too weak | Tune threshold; drop the count if it adds no signal | Evaluation set |
 | R12 | Retention of unsaved drafts | To be defined with R9 | Before public launch |
+| R13 | Database size: Burstable B1ms is being moved to Basv2 from January 2027, new B1ms servers are refused in many regions, and Basv2 is in preview | Accept B2ats_v2 and its higher price; or look at a free or cheaper database | At the first database deployment |
 
 ---
 

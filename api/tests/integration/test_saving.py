@@ -16,6 +16,7 @@ from test_api import FakeModel, events, fake_openalex
 
 from app.config import Settings
 from app.db.engine import Database
+from app.db.entra import SCOPE, password_source
 from app.db.models import Base, Candidate, Exploration, ExplorationVersion, User
 from app.main import create_app
 
@@ -179,3 +180,33 @@ def test_migrations_match_the_models(settings):
         return found
 
     assert asyncio.run(differences()) == []
+
+
+def test_a_database_that_was_not_ready_is_tried_again(settings, tmp_path):
+    blocker = tmp_path / "blocker"
+    blocker.write_text("a file where the database folder should be")
+    later = settings.model_copy(update={
+        "database_url": f"sqlite+aiosqlite:///{blocker.as_posix()}/t.db"})
+    with client_for(later) as client:
+        assert client.get("/healthz").status_code == 200
+        assert client.get("/v1/explorations").status_code == 503
+        blocker.unlink()
+        assert client.get("/v1/explorations").status_code == 200
+
+
+def test_the_azure_password_is_a_fresh_token_for_postgresql():
+    class Token:
+        token = "from-azure"
+
+    class Credential:
+        def __init__(self):
+            self.asked = []
+
+        def get_token(self, scope):
+            self.asked.append(scope)
+            return Token()
+
+    credential = Credential()
+    password = password_source(credential)
+    assert asyncio.run(password()) == "from-azure"
+    assert credential.asked == [SCOPE]

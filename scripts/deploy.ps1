@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Creates the Azure resources for Ask-a-Lotl and deploys the API.
+  Creates the Azure resources for Ask-a-Lotl, with its database, and deploys the API.
 .DESCRIPTION
   Safe to run again. Needs the Azure CLI (az), signed in with 'az login', and uv.
   Your account needs Owner, or Contributor plus User Access Administrator, because
@@ -11,6 +11,9 @@
   The only address that may call the API. Default: this machine's public address.
 .PARAMETER Sku
   App Service plan size. P0v3 as designed. B1 is cheaper but has no deployment slots.
+.PARAMETER DatabaseSku
+  PostgreSQL size, for example Standard_B1ms or Standard_B2ats_v2. Default: the size the
+  database already has, or the cheapest of those two that the region lists.
 .PARAMETER UpdateSecrets
   Ask for the API keys again.
 .PARAMETER CodeOnly
@@ -28,6 +31,7 @@ param(
     [string]$AllowedIp,
     [string]$ResourceGroup = 'rg-ask-a-lotl-staging',
     [string]$Sku = 'P0v3',
+    [string]$DatabaseSku,
     [switch]$UpdateSecrets,
     [switch]$CodeOnly,
     [switch]$Yes
@@ -77,9 +81,38 @@ if (-not $CodeOnly) {
         }
     } catch { Write-Warning "Could not check where $Sku is available. Continuing." }
 
+    if (-not $DatabaseSku) {
+        # Keep the size of a database that exists, so running again never resizes it.
+        if ("$(Invoke-Az @('group', 'exists', '--name', $ResourceGroup))".Trim() -eq 'true') {
+            try {
+                $DatabaseSku = "$(Invoke-Az @('postgres', 'flexible-server', 'list', '--resource-group',
+                    $ResourceGroup, '--query', '[0].sku.name', '-o', 'tsv'))".Trim()
+            } catch { Write-Warning 'Could not look for an existing database.' }
+        }
+    }
+    if (-not $DatabaseSku) {
+        $offered = ''
+        try {
+            $offered = (Invoke-Az @('postgres', 'flexible-server', 'list-skus', '--location', $Location,
+                                    '-o', 'json')) -join "`n"
+        } catch { Write-Warning "Could not check which database sizes $LocationName offers." }
+        $DatabaseSku = 'Standard_B1ms'
+        if ($offered -notmatch '"Standard_B1ms"' -and $offered -match '"Standard_B2ats_v2"') {
+            $DatabaseSku = 'Standard_B2ats_v2'
+        }
+    }
+    $databaseCost = switch ($DatabaseSku) {
+        'Standard_B1ms' { 'about $15-25 a month. Azure starts moving this size to a newer one in January 2027.' }
+        'Standard_B2ats_v2' { 'perhaps $40-50 a month (estimated from West Europe prices). This size is in preview.' }
+        default { 'check the price before you continue.' }
+    }
+
     Write-Host "Resource group: $ResourceGroup in $LocationName"
     Write-Host "Only $AllowedIp will be able to call the API."
-    Write-Host "This creates resources that cost money from now on, mostly the $Sku App Service plan."
+    Write-Host "This creates resources that cost money from now on:"
+    Write-Host "  App Service plan $Sku, the larger part."
+    Write-Host "  PostgreSQL $DatabaseSku, $databaseCost"
+    Write-Host "  Prices: https://azure.microsoft.com/pricing/details/postgresql/flexible-server/"
     if (-not $Yes -and (Read-Host 'Continue? (y/n)') -ne 'y') { return }
 
     Invoke-Az @('group', 'create', '--name', $ResourceGroup, '--location', $Location, '-o', 'none')
@@ -98,14 +131,20 @@ if (-not $CodeOnly) {
     }
 
     $env:LOTL_SKU = $Sku
+    $env:LOTL_DB_SKU = $DatabaseSku
     $env:LOTL_ALLOWED_IP = $AllowedIp
     $env:LOTL_ALERT_EMAIL = $AlertEmail
     $env:LOTL_BUDGET_START = $budgetStart
     $env:LOTL_DEPLOYER_ID = (Invoke-Az @('ad', 'signed-in-user', 'show', '--query', 'id', '-o', 'tsv'))
     try {
         $params = Join-Path $root 'infra\params\staging.bicepparam'
+        Write-Host 'Creating resources. A new database takes several minutes.'
         Invoke-Az @('deployment', 'group', 'create', '--resource-group', $ResourceGroup,
                     '--name', $Deployment, '--parameters', $params, '-o', 'none')
+    } catch {
+        Write-Warning "If the error is about the database size or capacity, delete any failed PostgreSQL"
+        Write-Warning "server in the portal, then run again with -DatabaseSku Standard_B2ats_v2 (or B1ms)."
+        throw
     } finally {
         Remove-Item Env:LOTL_* -ErrorAction SilentlyContinue
     }
@@ -191,6 +230,18 @@ try {
         }
     }
 } catch { Write-Warning 'Could not check the Key Vault references.' }
+
+# /healthz does not touch the database, so read something that does.
+$stored = $false
+for ($try = 1; $try -le 6 -and -not $stored; $try++) {
+    try { Invoke-RestMethod -Uri "$url/v1/explorations" -TimeoutSec 40 | Out-Null; $stored = $true }
+    catch { Start-Sleep -Seconds 20 }
+}
+if ($stored) { Write-Host 'The database answers.' }
+else {
+    Write-Warning "The API runs but cannot use its database. Open $url/v1/explorations in a few minutes."
+    Write-Warning "If it still fails: az webapp log tail --resource-group $ResourceGroup --name $app"
+}
 
 Write-Host ''
 Write-Host "Running at $url" -ForegroundColor Green

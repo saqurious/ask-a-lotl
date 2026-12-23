@@ -13,15 +13,16 @@ from app.db.engine import Database
 LOCAL_SUBJECT = "local-developer"
 
 
-def database(request: Request) -> Database:
-    db = request.app.state.db
+async def database(request: Request) -> Database:
+    db = await request.app.state.databases.get()
     if db is None:
         raise HTTPException(503, "The database could not be opened. The API log has the reason.")
     return db
 
 
 async def current_user(request: Request) -> uuid.UUID:
-    return await database(request).user_id(LOCAL_SUBJECT)
+    db = await database(request)
+    return await db.user_id(LOCAL_SUBJECT)
 
 
 UserId = Annotated[uuid.UUID, Depends(current_user)]

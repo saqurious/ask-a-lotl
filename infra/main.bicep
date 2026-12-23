@@ -1,5 +1,5 @@
-// First Azure deployment: the API, its secrets, monitoring and a budget alert.
-// Deploy with scripts/deploy.ps1. Database, sign-in and the web app come later.
+// The API, its database, secrets, monitoring and a budget alert.
+// Deploy with scripts/deploy.ps1. Sign-in and the web app come later.
 targetScope = 'resourceGroup'
 
 param location string
@@ -10,6 +10,8 @@ param allowedIp string
 @description('Object ID of the person deploying, who needs to write the secrets.')
 param deployerObjectId string
 param appServiceSku string = 'P0v3'
+@description('PostgreSQL compute size in the Burstable tier.')
+param databaseSku string
 param llmBaseUrl string
 param llmModel string
 param llmReasoningEffort string
@@ -21,6 +23,9 @@ param alertEmail string
 param tokenAlertPerDay int = 1000000
 
 var suffix = uniqueString(resourceGroup().id)
+var appName = 'app-lotl-${environmentName}-${suffix}'
+var databaseServerName = 'psql-lotl-${environmentName}-${suffix}'
+var databaseName = 'lotl'
 var tags = {
   app: 'ask-a-lotl'
   environment: environmentName
@@ -70,7 +75,10 @@ module api 'modules/app-service.bicep' = {
   params: {
     location: location
     planName: 'plan-lotl-${environmentName}'
-    appName: 'app-lotl-${environmentName}-${suffix}'
+    appName: appName
+    subnetId: network.outputs.appSubnetId
+    databaseServerName: databaseServerName
+    databaseName: databaseName
     sku: appServiceSku
     allowedIp: allowedIp
     keyVaultName: keyVault.outputs.name
@@ -78,6 +86,31 @@ module api 'modules/app-service.bicep' = {
     llmBaseUrl: llmBaseUrl
     llmModel: llmModel
     llmReasoningEffort: llmReasoningEffort
+    tags: tags
+  }
+}
+
+module network 'modules/network.bicep' = {
+  name: 'network'
+  params: {
+    location: location
+    name: 'lotl-${environmentName}'
+    tags: tags
+  }
+}
+
+module database 'modules/database.bicep' = {
+  name: 'database'
+  params: {
+    location: location
+    serverName: databaseServerName
+    databaseName: databaseName
+    sku: databaseSku
+    subnetId: network.outputs.databaseSubnetId
+    dnsZoneId: network.outputs.dnsZoneId
+    appName: appName
+    appPrincipalId: api.outputs.principalId
+    actionGroupId: alerts.outputs.actionGroupId
     tags: tags
   }
 }
