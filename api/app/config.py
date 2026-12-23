@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     openalex_base_url: str = "https://api.openalex.org"
     retrieval_cache_dir: Path = REPO_ROOT / ".cache" / "retrieval"
 
+    # The built web app, served by the API if the folder exists. scripts/package_api.py puts it
+    # there for Azure; on this machine Vite serves the web app and the folder is absent.
+    web_dir: Path = Path(__file__).resolve().parents[1] / "web"  # beside app/, here and on Azure
+
 
 @lru_cache
 def get_settings() -> Settings:

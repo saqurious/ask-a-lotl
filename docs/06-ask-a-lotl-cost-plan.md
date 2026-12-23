@@ -35,14 +35,16 @@ It lists what exists, asks before changing anything, creates the `lotl-health` a
 
 ## Step 2: Azure SQL and low-cost defaults
 
-Run from the project folder, signed in with `az login`:
+Run from the project folder, signed in with `az login` (needs uv and Node.js):
 
     powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com
 
-It shows what it will create and asks first. Then it creates the free database, deploys the code and checks that the database answers.
+It shows what it will create and asks first. Then it creates the free database, builds the web app, deploys it with the API and checks both.
+
+- The API serves the web app, so there is one free host and one address. Only the IP address allowed at deployment gets in.
 
 - Plan F1 (B1 is kept if already in use), no private network, budget 10 a month, model spending cap $0.50 a day.
-- If Azure cannot create the SQL server in Belgium Central, add `-SqlLocation francecentral`.
+- Belgium Central does not offer the free database to this subscription, so the script picks a nearby EU region for the SQL server. The app stays in Belgium Central. `-SqlLocation` overrides the choice.
 - If the build runs out of time on F1, run with `-Sku B1`, then `ramp-down.ps1`.
 - PostgreSQL only if asked for: `-Database postgresql -Sku B1`.
 
@@ -50,7 +52,6 @@ Local development stays on SQLite.
 
 ## Step 3: let the three users in
 
-- Build the web app and serve it from the API, so there is one free host and one address.
 - App Service built-in sign-in with Microsoft Entra, limited to three invited accounts.
 - Saved topics kept per signed-in person.
 - Remove the single-IP restriction once sign-in works.

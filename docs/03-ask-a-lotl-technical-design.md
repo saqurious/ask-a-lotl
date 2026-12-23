@@ -76,9 +76,9 @@ Observability: Application Insights (OpenTelemetry), Log Analytics, Azure Monito
 Delivery: GitHub Actions (OIDC to Azure), Bicep templates, staging and production slots
 ```
 
-**Frontend hosting:** the React app is served from Azure Static Web Apps (Free tier). The API accepts cross-origin requests from that origin only.
+**Frontend hosting (beta):** the API serves the built React app from the same App Service, so there is one address and no cross-origin requests. `scripts/package_api.py` builds it into the deployment package. Azure Static Web Apps (in the diagram's original design) is not used.
 
-**Azure services in scope:** Entra External ID, Static Web Apps, App Service, Azure SQL Database (free offer; PostgreSQL Flexible Server optional), Azure OpenAI (embeddings), Key Vault, Blob Storage, Application Insights, Log Analytics, Azure Monitor, Cost Management, GitHub Actions with OIDC federation.
+**Azure services in scope:** Entra External ID, App Service, Azure SQL Database (free offer; PostgreSQL Flexible Server optional), Azure OpenAI (embeddings), Key Vault, Blob Storage, Application Insights, Log Analytics, Azure Monitor, Cost Management, GitHub Actions with OIDC federation.
 
 **Hosting choice:** the beta uses App Service for the API, on a tier that supports deployment slots (Premium v3 P0v3; Basic does not support slots). Azure Container Apps, which can scale to zero, is evaluated in v2 (see R5).
 
@@ -520,6 +520,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 `infra/modules/sql.bicep` adds Azure SQL on the free offer to the same environment (D50).
 
 - **Server and database:** General Purpose serverless, up to 2 vCores, 32 GB. It pauses when idle. When the month's free allowance is used up it stays paused until the next month; it never charges.
+- **Region:** Belgium Central refused the free database (23 December), so the server is in a nearby EU region; `deploy.ps1` picks one that offers it, and keeps it on later runs. The app stays in Belgium Central.
 - **Network:** public address with firewall rules for the web app's outgoing addresses.
 - **Sign-in:** Microsoft Entra only, so there is no database password. The web app's managed identity is the server's administrator, identified by its client ID, and requests a token for each new connection. The developer's laptop cannot connect.
 - **Driver:** ODBC Driver 18, which the App Service Python image includes, through `aioodbc` (`app/db/azure_sql.py`).
@@ -546,7 +547,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 | R10 | Sign-in for institutions beyond Microsoft and Google | Federate later in the same tenant | Post-beta |
 | R11 | Broad topics make the topic-pair notice too frequent or too weak | Tune threshold; drop the count if it adds no signal | Evaluation set |
 | R12 | Retention of unsaved drafts | To be defined with R9 | Before public launch |
-| R13 | Azure SQL has not been tried: SQL Server could not be run where the code was written, and the free offer or a new SQL server may be refused in Belgium Central | First deployment is the test; `-SqlLocation` picks another region, and PostgreSQL remains an option | At the first database deployment |
+| R13 | Azure SQL has not run yet: SQL Server could not be run where the code was written. Belgium Central refused the free database | The server goes in another EU region; PostgreSQL remains an option | At the first database deployment |
 
 ---
 

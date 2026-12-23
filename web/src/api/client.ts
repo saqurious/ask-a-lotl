@@ -76,7 +76,9 @@ export type ExplorationEvent =
 const NOT_RUNNING: Problem = {
   title: "The API is not responding",
   status: 0,
-  detail: "Start it from the project root: uv run --project api uvicorn app.main:app --app-dir api",
+  detail: import.meta.env.DEV
+    ? "Start it from the project root: uv run --project api uvicorn app.main:app --app-dir api"
+    : "Check your connection and try again in a minute.",
 };
 
 /** One block of the stream. Comment lines (keep-alive) give null. */

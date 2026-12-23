@@ -1,8 +1,9 @@
 <#
 .SYNOPSIS
-  Creates the low-cost Azure resources for Ask-a-Lotl, with its database, and deploys the API.
+  Creates the low-cost Azure resources for Ask-a-Lotl, with its database, and deploys the API
+  and the web app.
 .DESCRIPTION
-  Safe to run again. Needs the Azure CLI (az), signed in with 'az login', and uv.
+  Safe to run again. Needs the Azure CLI (az), signed in with 'az login', uv and Node.js.
   Your account needs Owner, or Contributor plus User Access Administrator, because
   the script gives the app permission to read Key Vault.
 .PARAMETER AlertEmail
@@ -14,7 +15,9 @@
 .PARAMETER Database
   azuresql (default, Azure's free offer) or postgresql (costs money, needs -Sku B1 or larger).
 .PARAMETER SqlLocation
-  Region for the Azure SQL server, if Belgium Central cannot create one.
+  Region for the Azure SQL server. Default: where the database already is, else the first
+  nearby EU region that offers the free database to your subscription. Belgium Central,
+  where the app runs, may not offer it.
 .PARAMETER DatabaseSku
   PostgreSQL only: its size, for example Standard_B1ms or Standard_B2ats_v2. Default: the size
   the server already has, or the cheapest of those two that the region lists.
@@ -39,7 +42,7 @@ param(
     [string]$Sku,
     [ValidateSet('azuresql', 'postgresql')]
     [string]$Database = 'azuresql',
-    [string]$SqlLocation = 'belgiumcentral',
+    [string]$SqlLocation,
     [string]$DatabaseSku,
     [int]$Budget = 10,
     [switch]$UpdateSecrets,
@@ -65,9 +68,10 @@ function Get-AzJson([string[]]$Arguments) {
     ($text -join "`n") | ConvertFrom-Json
 }
 
-foreach ($tool in 'az', 'uv') {
+foreach ($tool in 'az', 'uv', 'npm') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        throw "'$tool' was not found. Azure CLI: winget install Microsoft.AzureCLI, then open a new terminal."
+        throw ("'$tool' was not found. Install it, then open a new terminal. Azure CLI: winget install " +
+               "Microsoft.AzureCLI. Node.js: winget install OpenJS.NodeJS.LTS")
     }
 }
 if (-not $CodeOnly -and -not $AlertEmail) { throw 'Pass -AlertEmail so alerts and budget warnings reach you.' }
@@ -129,6 +133,33 @@ if (-not $CodeOnly) {
         }
     }
 
+    if ($Database -eq 'azuresql' -and -not $SqlLocation -and $exists) {
+        # A database that exists stays where it is.
+        $databases = @((Get-AzJson @('resource', 'list', '--resource-group', $ResourceGroup,
+            '--resource-type', 'Microsoft.Sql/servers/databases')) | Where-Object { $_.name -like '*/lotl' })
+        if ($databases.Count -gt 0) { $SqlLocation = $databases[0].location }
+    }
+    if ($Database -eq 'azuresql' -and -not $SqlLocation) {
+        Write-Host 'Looking for a region that offers the free database to your subscription...'
+        $freeQuery = "supportedServerVersions[].supportedEditions[?name=='GeneralPurpose'][]" +
+            ".supportedServiceLevelObjectives[?name=='GP_S_Gen5_2'][]" +
+            ".supportedFreeLimitExhaustionBehaviors[?status!='Disabled'][].exhaustionBehaviorType"
+        foreach ($candidate in 'francecentral', 'germanywestcentral', 'swedencentral', 'northeurope', 'westeurope') {
+            $free = ''
+            try {
+                $free = "$(Invoke-Az @('rest', '--method', 'get', '--url',
+                    "https://management.azure.com/subscriptions/$($account.id)/providers/Microsoft.Sql/locations/$candidate/capabilities",
+                    '--url-parameters', 'api-version=2023-08-01', 'include=supportedEditions',
+                    '--query', $freeQuery, '-o', 'tsv'))".Trim()
+            } catch { Write-Warning "Could not ask what $candidate offers." }
+            if ($free) { $SqlLocation = $candidate; break }
+        }
+        if (-not $SqlLocation) {
+            $SqlLocation = 'francecentral'
+            Write-Warning 'Azure did not say which region offers it. Trying France Central.'
+        }
+    }
+
     $planCost = switch ($Sku) {
         'F1' { 'free' }
         'B1' { 'about $13 a month' }
@@ -180,7 +211,7 @@ if (-not $CodeOnly) {
 
     $env:LOTL_SKU = $Sku
     $env:LOTL_DATABASE = $Database
-    $env:LOTL_SQL_LOCATION = $SqlLocation
+    if ($SqlLocation) { $env:LOTL_SQL_LOCATION = $SqlLocation }
     if ($DatabaseSku) { $env:LOTL_DB_SKU = $DatabaseSku }
     $env:LOTL_BUDGET = "$Budget"
     $env:LOTL_ALLOWED_IP = $AllowedIp
@@ -194,8 +225,10 @@ if (-not $CodeOnly) {
                     '--name', $Deployment, '--parameters', $params, '-o', 'none')
     } catch {
         if ($Database -eq 'azuresql') {
-            Write-Warning "If the error says this region cannot create a SQL server or database, run again"
-            Write-Warning "with -SqlLocation francecentral (or westeurope)."
+            Write-Warning "If the error says this region cannot create a SQL server or free database, run"
+            $other = @('francecentral', 'germanywestcentral', 'swedencentral') |
+                Where-Object { $_ -ne $SqlLocation } | Select-Object -First 1
+            Write-Warning "again with another region, for example -SqlLocation $other."
         } else {
             Write-Warning "If the error is about the database size or capacity, delete any failed PostgreSQL"
             Write-Warning "server in the portal, then run again with -DatabaseSku Standard_B2ats_v2 (or B1ms)."
@@ -319,6 +352,12 @@ else {
     Write-Warning "az webapp log tail --resource-group $ResourceGroup --name $app"
 }
 
+try {
+    $page = (Invoke-WebRequest -Uri "$url/" -UseBasicParsing -TimeoutSec 60).Content
+    if ($page -notmatch 'Ask-a-Lotl') { throw 'unexpected page' }
+} catch { Write-Warning "The web app did not load from $url. The API may still work: $url/docs" }
+
 Write-Host ''
 Write-Host "Running at $url" -ForegroundColor Green
+Write-Host "Open it in your browser. Only your current IP address gets in."
 Write-Host "Try it: uv run --project api python eval\try_api.py --url $url --interests `"sleep, social media`""

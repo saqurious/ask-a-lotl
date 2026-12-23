@@ -2,18 +2,21 @@
 
     uv run --project api uvicorn app.main:app --app-dir api
 
-There is no sign-in yet, so keep it on this machine.
+There is no sign-in yet, so keep it on this machine, or limited to one address as in Azure.
 """
 import logging
 from contextlib import asynccontextmanager
 from http import HTTPStatus
+from pathlib import Path
 
 import fastapi
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.engine import make_url
 from starlette.exceptions import HTTPException
+from starlette.types import Scope
 
 from app.clients.llm import LLMClient, LLMError
 from app.clients.openalex import OpenAlexClient, OpenAlexError
@@ -44,6 +47,19 @@ def _configure_logging() -> None:
 def _problem(status: int, detail: str) -> JSONResponse:
     body = Problem(status=status, title=HTTPStatus(status).phrase, detail=detail)
     return JSONResponse(body.model_dump(), status, media_type="application/problem+json")
+
+
+class _WebFiles(StaticFiles):
+    """The built web app. Vite puts a hash in the names under assets/, so those never change;
+    the rest is checked each time, so that a new release shows at once.
+    """
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        hashed = Path(path).parts[:1] == ("assets",)
+        response.headers["Cache-Control"] = (
+            "public, max-age=31536000, immutable" if hashed else "no-cache")
+        return response
 
 
 def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None = None,
@@ -104,6 +120,10 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         first = exc.errors()[0]
         where = ".".join(str(part) for part in first["loc"][1:]) or "body"
         return _problem(422, f"{where}: {first['msg']}")
+
+    web = (settings or get_settings()).web_dir
+    if web.is_dir():  # last, so that the API's own paths come first
+        app.mount("/", _WebFiles(directory=web, html=True), name="web")
 
     return app
 

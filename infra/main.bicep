@@ -33,7 +33,9 @@ var suffix = uniqueString(resourceGroup().id)
 var appName = 'app-lotl-${environmentName}-${suffix}'
 var usePostgres = database == 'postgresql'
 var databaseServerName = 'psql-lotl-${environmentName}-${suffix}'
-var sqlServerName = 'sql-lotl-${environmentName}-${suffix}'
+// The region is part of the name: a server cannot move, and one may exist where the
+// database was refused.
+var sqlServerName = 'sql-lotl-${environmentName}-${uniqueString(resourceGroup().id, sqlLocation)}'
 var databaseName = 'lotl'
 // The app signs in with its own identity. No password in either address.
 var databaseUrl = usePostgres
