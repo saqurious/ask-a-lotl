@@ -1,0 +1,146 @@
+[
+  {
+    "input": "agentic ai, forward deployed engineering, enterprise ai",
+    "hub": "Enterprise Agentic AI Engineering",
+    "clusters": [
+      {
+        "id": "c1",
+        "label": "Agentic Deployment",
+        "summary": "Forward-deployed engineering practices can turn agentic AI prototypes into reliable, production-ready enterprise systems.",
+        "topics": [
+          "Artificial Intelligence Applications",
+          "Software Engineering Techniques and Practices",
+          "AI-based Problem Solving and Planning",
+          "Advanced Software Engineering Methodologies",
+          "Software System Performance and Reliability"
+        ],
+        "pair": [
+          "Advanced Software Engineering Methodologies",
+          "Artificial Intelligence Applications"
+        ],
+        "gap": {
+          "id": "g1",
+          "title": "Operationalizing FDE Requirements for Reliable Agents",
+          "text": "How can forward-deployed engineering capture and preserve evolving customer requirements and acceptance evidence, then connect them to verification, monitoring, and continuous improvement so agentic enterprise systems remain reliable as they move from prototype to production?",
+          "work_ids": [
+            "W7203745083",
+            "W7212072898",
+            "W7196937185"
+          ],
+          "topics": [
+            "Advanced Software Engineering Methodologies",
+            "Artificial Intelligence Applications"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c2",
+        "label": "Enterprise Governance",
+        "summary": "Governance and strategy align enterprise AI agents with organizational goals, risk controls, and measurable business value.",
+        "topics": [
+          "Impact of AI and Big Data on Business and Society",
+          "Information Technology Governance and Strategy",
+          "Ethics and Social Impacts of AI",
+          "Access Control and Trust",
+          "Digitalization, Law, and Regulation"
+        ],
+        "pair": [
+          "Access Control and Trust",
+          "Artificial Intelligence Applications"
+        ],
+        "gap": {
+          "id": "g2",
+          "title": "Operationalizing Agent Authorization in Enterprise Workflows",
+          "text": "How can forward-deployed engineering pipelines operationalize continuous, task-scoped authorization for enterprise agents while preserving business-workflow alignment and measuring effects on production reliability and value?",
+          "work_ids": [
+            "W7203745083",
+            "W7160651990",
+            "W7204148264"
+          ],
+          "topics": [
+            "Access Control and Trust",
+            "Artificial Intelligence Applications"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c3",
+        "label": "Agent Architectures",
+        "summary": "Planning, cognitive architectures, and multi-agent coordination shape how autonomous agents solve complex enterprise tasks.",
+        "topics": [
+          "AI-based Problem Solving and Planning",
+          "Cognitive Architectures and Artificial General Intelligence",
+          "Multi-Agent Systems and Negotiation"
+        ],
+        "pair": [
+          "AI-based Problem Solving and Planning",
+          "Information Technology Governance and Strategy"
+        ],
+        "gap": {
+          "id": "g3",
+          "title": "Planning Architectures Under Enterprise Governance",
+          "text": "How should enterprise agent architectures connect autonomous planning and multi-agent workflow orchestration to governance controls, and how do these design choices affect reliable production deployment and alignment with business strategy?",
+          "work_ids": [
+            "W7196937185",
+            "W7204148264",
+            "W7124897383"
+          ],
+          "topics": [
+            "AI-based Problem Solving and Planning",
+            "Information Technology Governance and Strategy"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c4",
+        "label": "Engineering Integration",
+        "summary": "Software engineering methods connect enterprise AI capabilities to business processes, deployment pipelines, and operational needs.",
+        "topics": [
+          "Impact of AI and Big Data on Business and Society",
+          "Information Technology Governance and Strategy",
+          "Software Engineering Techniques and Practices",
+          "Advanced Software Engineering Methodologies",
+          "Software Engineering Research"
+        ],
+        "pair": [
+          "Software Engineering Techniques and Practices",
+          "Information Technology Governance and Strategy"
+        ],
+        "gap": {
+          "id": "g4",
+          "title": "Operationalizing Governance in FDE",
+          "text": "How can forward-deployed engineering practices translate enterprise AI governance and strategy into durable requirements, verifiable deployment gates, and operational acceptance evidence for agentic systems?",
+          "work_ids": [
+            "W7203745083",
+            "W7204148264",
+            "W7212072898",
+            "W7124897383"
+          ],
+          "topics": [
+            "Software Engineering Techniques and Practices",
+            "Information Technology Governance and Strategy"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      }
+    ],
+    "model": "gpt-6-luna",
+    "prompt_version": "v1",
+    "clusters_seconds": 2.7360000999178737,
+    "total_seconds": 4.147782099898905,
+    "prompt_tokens": 13305,
+    "completion_tokens": 501,
+    "calls": 5
+  }
+]

@@ -1,12 +1,9 @@
 # Ask-a-Lotl Curiosity Explorer: Decision Log
 
 **Date:** 22 December 2026
-
 **Source:** Design interview based on the Ask-a-Lotl Curiosity Explorer BRD and FRD (Beta v1.0)
-
-**Related document:** ask-a-lotl-technical-design.md
-
-**Revised:** 22 December 2026, after review of all three documents
+**Related document:** 03-ask-a-lotl-technical-design.md
+**Revised:** 23 December 2026
 
 **Status key**
 - **Decided:** agreed explicitly during the interview
@@ -29,10 +26,10 @@
 | D7 | Identity provider | Microsoft Entra External ID | Free up to 50,000 monthly active users; fits the Azure hosting choice; Azure AD B2C is not an option for new customers | Decided (implied) |
 | D8 | Saved explorations | Snapshot plus generation timestamp. The map regenerates only when the user clicks `Generate New Sparks`. Candidates reference stable gap IDs | Fast reopening, reliable candidates, and the user controls when the map changes | Decided |
 | D9 | Unsaved work | Maps are kept as server drafts; `Save Exploration` marks them saved. Typed input and unsent edits are cached in browser storage | Removes the clash between automatic saving and the save button | Proposed (revised) |
-| D10 | LLM provider | Hosted Claude API for the beta, with streaming | Best output quality and reliable structured output for the beta; cost tracked per generation | Decided |
+| D10 | LLM provider | OpenAI-compatible API with a configurable base URL; a local endpoint for development; streaming | Developer's choice; provider can change without code changes | Decided (deployed endpoint open) |
 | D11 | Cluster map timing | Clusters stream first; full map target 6–10 seconds | Accepted over the BRD's 3–5 seconds. At risk: see D20 and O12 | Decided (unverified) |
 | D12 | Hosting platform | Microsoft Azure, not Vercel | Showcasing Azure is a portfolio goal, and Entra sign-in fits the Azure stack. Vercel would be simpler to deploy, but the difference in cost is small | Decided |
-| D13 | Azure region | An EU region, either Belgium Central or West Europe | Keeps stored user data in the EU. Claude processing is not confined to the EU. Testers in India will see a small added delay | Decided (exact region open) |
+| D13 | Azure region | An EU region, either Belgium Central or West Europe | Keeps stored user data in the EU. Model processing location depends on the LLM endpoint. Testers in India will see a small added delay | Decided (exact region open) |
 | D14 | API hosting | Azure App Service for the beta | Simplest to set up for the portfolio build | Decided |
 | D15 | Container Apps | Evaluate for v2 | Scale-to-zero would cut idle cost. Not needed for the beta | Decided |
 | D16 | Vector search | No Azure AI Search in the beta. The similarity check runs in memory over the retrieved pool | About $70 a month for an index with no user-facing benefit at this pool size. Revisit in v2 if a shared paper cache is added | Decided |
@@ -49,7 +46,14 @@
 | D27 | Product KPIs | Track the four BRD KPIs as Application Insights events | They were not instrumented | Proposed |
 | D28 | Cost protection | Hard daily LLM cap (start at $10) and a generation cache | Alerts alone do not stop spending | Proposed |
 | D29 | Missing pieces | Static Web Apps for the frontend; `.docx`/`.pdf` export; cross-exploration candidates endpoint; pre-generated preview maps | Required by the FRD or for deployment | Proposed |
-| D30 | Claude access | Direct Claude API; disclose processing outside the EU. Embeddings use an EU deployment type | Foundry has no EU option for Claude | Proposed |
+| D30 | Embeddings | Azure OpenAI with an EU deployment type when deployed; a local endpoint may be used in development. Replaces the earlier direct Claude API decision | Keeps deployed embedding calls in the EU | Proposed |
+| D31 | Python package management | uv, with a committed lock file | Developer's choice; repeatable installs | Decided |
+| D32 | Cluster map library | React Flow | HTML nodes make the FRD's keyboard access easier than a canvas library | Decided |
+| D33 | Topic link weights | Each work with both topics counts 1 | Topic scores for 2nd and 3rd topics are often near zero | Decided |
+| D34 | Gap candidate selection | Pairs crossing two search terms are listed first; a pair needs at least 1 expected shared paper | Matches the goal of finding intersections and drops chance absences | Proposed |
+| D35 | Search scope | Title and abstract search; retracted works, Zenodo and figshare uploads and records without a page excluded; optional minimum year, off by default | Keeps results on topic, drops unreviewed sources and dead ends, and keeps older work | Decided |
+| D36 | Gap citations | At least 2 papers from those supplied; the model may return no gap | Avoids invented sources and forced connections | Proposed |
+| D37 | Streaming | Server-sent events on the `POST` response; errors after the stream starts are `error` events | Shows clusters before gaps without a job queue | Proposed |
 
 ---
 
@@ -61,7 +65,7 @@
 | Persistence | Browser storage only; anonymous start with optional account | Work would be lost across devices and browser resets; the user needs sessions and SSO |
 | Saved explorations | Store inputs and regenerate on each open; full snapshot without regeneration control | Regeneration on open makes candidates unreliable; a snapshot with no regeneration control leaves the map stale |
 | Scholarly index | Semantic Scholar (tight unauthenticated limits, thinner humanities coverage); arXiv (preprints only) | OpenAlex covers more disciplines for the target audience |
-| LLM | Self-hosted open-weight model; split model architecture | Operational overhead for the beta. The split can be considered later for cost |
+| LLM | Split model architecture | Can be considered later |
 | Sign-in | Self-built auth; managed providers such as Clerk or WorkOS | Entra External ID keeps identity inside the Azure stack |
 | Hosting | Vercel for the frontend, Azure for the rest (hybrid) | Cross-cloud requests add latency and complexity |
 | Verification | Silent removal of duplicate gaps | The user should see why a gap was flagged |
@@ -73,21 +77,23 @@
 | ID | Item | Notes | Owner / next step |
 |---|---|---|---|
 | O1 | Exact Azure region | Belgium Central or West Europe | Choose before infrastructure work |
-| O2 | Claude through Microsoft Foundry | Closed for now: no EU deployment option (D30) | Re-check before build |
+| O2 | Claude through Microsoft Foundry | Closed: no longer applies (D10) | None |
 | O3 | Model choice for clusters and gaps | Single model in the beta, with a possible split later | Revisit after evaluation results |
 | O4 | Minimum retrieval pool size | Design uses 15 works as the threshold for building the graph | Tune during evaluation |
 | O5 | Works without abstracts from OpenAlex | Drop them from the pool, or keep title-only | Decide with the evaluation set |
 | O6 | Data retention for inactive accounts | Needs a policy and legal input | Before public launch |
-| O7 | Privacy notice | Must state that terms go to OpenAlex, terms and abstracts go to the Claude API, and processing may be outside the EU | Before any external testers use the app |
+| O7 | Privacy notice | Must state that terms go to OpenAlex, terms and abstracts go to the LLM provider, and where it processes them | Before any external testers use the app |
 | O8 | Azure cost figures | Estimates are from pricing pages and general knowledge; the Azure calculator wasn't readable | Confirm in the Azure pricing calculator |
 | O9 | BRD latency target | Closed: BRD updated to 6–10 seconds, pending O12 | None |
 | O10 | Institutional SSO | Deferred past the beta | Plan after the beta |
 | O11 | Graph granularity | OpenAlex topics are coarser than LLM-extracted concepts | Revisit in v2 |
-| O12 | Latency test | Two-stage estimate is about 9–13 seconds, possibly above target | Before build |
+| O12 | Latency test | First model check gives about 9 seconds with parallel gap calls (estimate); full pipeline not yet timed | Before build |
 | O13 | Similar-work thresholds | Broad topics may weaken the topic-pair count | Tune during evaluation |
 | O14 | Daily spending cap value | $10 is a starting placeholder | Confirm before testers join |
 | O15 | Retention of unsaved drafts | Needs a rule alongside O6 | Before public launch |
+| O17 | LLM endpoint for staging and production | A local URL is not reachable from App Service. Azure OpenAI is suggested | Before Phase 3 deployment |
 | O16 | Regional availability | Confirm P0v3 and the embedding deployment in the chosen region | With O1 |
+| O18 | Rank weighting of topic links | Parked; links count 1 each | Later version |
 
 ---
 
@@ -96,10 +102,10 @@
 | Scenario | Estimate | Notes |
 |---|---|---|
 | Idle, no users | ~$80–100 | App Service P0v3, PostgreSQL, monitoring |
-| 500 monthly active users, 4 generations each | ~$215–245 | Claude API is about $135 of this |
-| 5,000 monthly active users | Roughly $1,350 for the LLM alone | A daily cap must be raised to match; OpenAlex would need prepaid usage |
+| 500 monthly active users, 4 generations each | ~$80–105 plus LLM | LLM charges depend on the deployed endpoint |
+| 5,000 monthly active users | Depends on the LLM provider | OpenAlex would need prepaid usage |
 
-Assumptions: about 21k input and 1.2k output tokens per map, plus one candidate per map. Confirm Azure prices in the pricing calculator and Claude rates on the current pricing page.
+Assumptions: about 21k input and 1.2k output tokens per map, plus one candidate per map. Confirm prices with Azure and the chosen LLM provider.
 
 ---
 

@@ -19,15 +19,18 @@ from app.config import get_settings
 from app.pipeline.retrieve import FileCache, retrieve
 
 
-async def run(sets: list[str], refresh: bool) -> None:
+async def run(sets: list[str], refresh: bool, min_year: int | None) -> None:
     settings = get_settings()
+    if min_year is None:
+        min_year = settings.retrieval_min_year
+    print(f"Papers: {f'from {min_year}' if min_year else 'any year'}, Zenodo and figshare excluded")
     cache = FileCache(settings.retrieval_cache_dir)
     report = []
     async with OpenAlexClient(settings.openalex_api_key, settings.openalex_base_url) as client:
         for text in sets:
             started = time.perf_counter()
             try:
-                pool = await retrieve(text, client, cache, refresh)
+                pool = await retrieve(text, client, cache, refresh, min_year)
             except (OpenAlexError, ValueError) as err:
                 print(f"\n{text}\n  FAILED: {err}")
                 report.append({"input": text, "error": str(err)})
@@ -61,6 +64,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Try paper retrieval.")
     ap.add_argument("--terms", help="one interest set, comma separated")
     ap.add_argument("--refresh", action="store_true", help="ignore the cache")
+    ap.add_argument("--min-year", type=int,
+                    help="only papers from this year on (default: RETRIEVAL_MIN_YEAR, 0 = all)")
     args = ap.parse_args()
     if args.terms:
         sets = [args.terms]
@@ -72,7 +77,7 @@ def main() -> None:
         if not sets:
             sys.exit("eval/topics.yaml is empty.")
     try:
-        asyncio.run(run(sets, args.refresh))
+        asyncio.run(run(sets, args.refresh, args.min_year))
     except OpenAlexError as err:
         sys.exit(str(err))
 

@@ -1,0 +1,118 @@
+# Generated from the API code (app.openapi()). Covers what is built so far.
+openapi: 3.1.0
+info:
+  title: Ask-a-Lotl API
+  version: 0.1.0
+paths:
+  /healthz:
+    get:
+      tags:
+      - health
+      summary: Is the service running?
+      description: Checks the process only. It does not call OpenAlex or the model, which cost money.
+      operationId: healthz_healthz_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Healthz Healthz Get
+  /v1/explorations:
+    post:
+      tags:
+      - explorations
+      summary: Explore a set of interests
+      operationId: create_exploration_v1_explorations_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExplorationRequest'
+        required: true
+      responses:
+        '200':
+          description: |
+            Server-sent events, in this order:
+
+            * `status`: `{"step": "retrieving" | "generating"}`
+            * `papers`: `{terms, from_cache, stale, warnings, works[{id, title, authors, year, doi, url}]}`
+            * `clusters`: `{hub, notice, clusters[{id, label, summary, topics, pair}]}`
+            * `gap`, once per cluster, in the order they finish: `{cluster_id, note, gap}` where `gap` is
+              `null` or `{id, title, text, work_ids, topics, domain, one_sided}`
+            * `done`: `{model, prompt_version, gaps, seconds, tokens, llm_calls}`
+
+            `error` replaces whatever is left if the run fails: `{type, title, status, detail}`.
+          content:
+            text/event-stream: {}
+        '422':
+          description: The input cannot be used
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                    default: about:blank
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                type: object
+                required:
+                - title
+                - status
+                - detail
+                title: Problem
+                description: RFC 7807 problem details.
+        '503':
+          description: The API is not configured
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                    default: about:blank
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                type: object
+                required:
+                - title
+                - status
+                - detail
+                title: Problem
+                description: RFC 7807 problem details.
+components:
+  schemas:
+    ExplorationRequest:
+      properties:
+        interests:
+          type: string
+          maxLength: 500
+          minLength: 1
+          title: Interests
+          description: Interests separated by commas, semicolons or new lines. The first 4 are used.
+          examples:
+          - sleep, adolescent mental health, social media
+      type: object
+      required:
+      - interests
+      title: ExplorationRequest

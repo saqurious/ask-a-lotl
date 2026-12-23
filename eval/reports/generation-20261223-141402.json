@@ -1,0 +1,152 @@
+[
+  {
+    "input": "sleep, adolescent mental health, social media",
+    "hub": "Social media, sleep, and adolescent mental health",
+    "clusters": [
+      {
+        "id": "c1",
+        "label": "Social media and wellbeing",
+        "summary": "Reviews and cohort studies on how social media use relates to adolescent mental health, wellbeing, self-esteem, and body image.",
+        "topics": [
+          "Impact of Technology on Adolescents",
+          "Child Development and Digital Technology",
+          "Body Image and Dysmorphia Studies",
+          "Digital Media and Philosophy",
+          "Media and Digital Communication",
+          "Social Media in Health Education"
+        ],
+        "pair": [
+          "Sleep and related disorders",
+          "Body Image and Dysmorphia Studies"
+        ],
+        "gap": {
+          "id": "g1",
+          "title": "Sleep and Body Image as Joint Pathways",
+          "text": "Do sleep disturbance and body image dissatisfaction operate as parallel or sequential mediators linking social media use to adolescent depressive symptoms, and does this differ by gender? Studies have tested each pathway but rarely examined them together longitudinally with objective sleep measures.",
+          "work_ids": [
+            "W2908500884",
+            "W2782898231",
+            "W2806096932",
+            "W4387077177"
+          ],
+          "topics": [
+            "Sleep and related disorders",
+            "Body Image and Dysmorphia Studies"
+          ],
+          "domain": "Social Sciences",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c2",
+        "label": "Sleep as a pathway",
+        "summary": "Research on sleep disturbance, quality and trajectories, and how sleep explains or mediates links to adolescent mental health.",
+        "topics": [
+          "Sleep and related disorders",
+          "Sleep and Wakefulness Research",
+          "Circadian rhythm and melatonin",
+          "Coffee research and impacts"
+        ],
+        "pair": [
+          "Circadian rhythm and melatonin",
+          "Impact of Technology on Adolescents"
+        ],
+        "gap": {
+          "id": "g2",
+          "title": "Circadian Timing as Mediator of Technology-Sleep-Mental Health Links",
+          "text": "Do circadian measures (e.g., melatonin timing, delayed sleep phase) explain how evening social media use and social media stress affect adolescent sleep and mental health, given that sleep-focused circadian interventions improve mental health but technology studies rely on self-reported sleep?",
+          "work_ids": [
+            "W2806096932",
+            "W4410502039",
+            "W2782898231",
+            "W3094768807"
+          ],
+          "topics": [
+            "Circadian rhythm and melatonin",
+            "Impact of Technology on Adolescents"
+          ],
+          "domain": "Psychology",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c3",
+        "label": "Developmental and psychosocial context",
+        "summary": "Family, adversity, discrimination, stress, and peer factors that shape adolescent emotional development and mental health.",
+        "topics": [
+          "Child and Adolescent Psychosocial and Emotional Development",
+          "Child Abuse and Trauma",
+          "Psychosocial Factors Impacting Youth",
+          "Student Stress and Coping",
+          "Racial and Ethnic Identity Research",
+          "Adolescent Health and Behaviors",
+          "Psychology and Mental Health"
+        ],
+        "pair": [
+          "Child and Adolescent Psychosocial and Emotional Development",
+          "Body Image and Dysmorphia Studies"
+        ],
+        "gap": {
+          "id": "g3",
+          "title": "Sleep and body image as joint pathways",
+          "text": "Do sleep disruption and body image concerns operate jointly, as sequential or interacting pathways, linking social media use to adolescent mental health? Do these pathways differ by gender or by adversity such as discrimination or family chaos?",
+          "work_ids": [
+            "W2908500884",
+            "W4214892769",
+            "W2908513248",
+            "W4387077177"
+          ],
+          "topics": [
+            "Child and Adolescent Psychosocial and Emotional Development",
+            "Body Image and Dysmorphia Studies"
+          ],
+          "domain": "Social Sciences",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c4",
+        "label": "Pandemic and online risks",
+        "summary": "Mental health during COVID-19 and online risks like cyberstalking, aggression, and problematic internet use affecting sleep.",
+        "topics": [
+          "COVID-19 and Mental Health",
+          "Stalking, Cyberstalking, and Harassment",
+          "Bullying, Victimization, and Aggression",
+          "Sexuality, Behavior, and Technology"
+        ],
+        "pair": [
+          "COVID-19 and Mental Health",
+          "Child Development and Digital Technology"
+        ],
+        "gap": {
+          "id": "g4",
+          "title": "Social media, sleep, and mental health during pandemic restrictions",
+          "text": "Did the pandemic change how social media use and social media stress affect adolescents' sleep and mental health, for example by turning use from harmful to protective? Does sleep mediate that link longitudinally, given that directionality is still unclear?",
+          "work_ids": [
+            "W4391647435",
+            "W4392683057",
+            "W2782898231",
+            "W4399674776"
+          ],
+          "topics": [
+            "COVID-19 and Mental Health",
+            "Child Development and Digital Technology"
+          ],
+          "domain": "Social Sciences",
+          "one_sided": false
+        },
+        "note": ""
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1",
+    "clusters_seconds": 4.336967800045386,
+    "total_seconds": 7.331236700061709,
+    "prompt_tokens": 23415,
+    "completion_tokens": 976,
+    "calls": 5
+  }
+]

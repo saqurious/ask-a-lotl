@@ -1,0 +1,152 @@
+[
+  {
+    "input": "agentic ai, fde, enterprise ai",
+    "hub": "Agentic AI for Enterprise Deployment",
+    "clusters": [
+      {
+        "id": "c1",
+        "label": "Agentic Systems",
+        "summary": "Explore how reasoning, planning, and multi-agent coordination turn autonomous AI into reliable enterprise systems.",
+        "topics": [
+          "Artificial Intelligence Applications",
+          "AI-based Problem Solving and Planning",
+          "Logic, Reasoning, and Knowledge",
+          "Cognitive Architectures and Artificial General Intelligence",
+          "Multi-Agent Systems and Negotiation"
+        ],
+        "pair": [
+          "Logic, Reasoning, and Knowledge",
+          "Artificial Intelligence Applications"
+        ],
+        "gap": {
+          "id": "g1",
+          "title": "Paraconsistent Reasoning for Enterprise Agents",
+          "text": "How can FDE-based reasoning for inconsistent group knowledge be integrated with enterprise agent verification and multi-agent workflows, and does it improve reliability when agents encounter conflicting or incomplete business information?",
+          "work_ids": [
+            "W7203745083",
+            "W7204148264",
+            "W3187314221"
+          ],
+          "topics": [
+            "Logic, Reasoning, and Knowledge",
+            "Artificial Intelligence Applications"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c2",
+        "label": "Enterprise Governance",
+        "summary": "Study governance, strategy, and trust mechanisms that manage enterprise AI risks, access, and accountability.",
+        "topics": [
+          "Impact of AI and Big Data on Business and Society",
+          "Information Technology Governance and Strategy",
+          "Information and Cyber Security",
+          "Access Control and Trust",
+          "Digitalization, Law, and Regulation"
+        ],
+        "pair": [
+          "Logic, Reasoning, and Knowledge",
+          "Impact of AI and Big Data on Business and Society"
+        ],
+        "gap": {
+          "id": "g2",
+          "title": "Governance for Agentic Enterprise AI",
+          "text": "How can enterprises govern agentic AI\u2019s autonomous decisions when organizational knowledge is inconsistent or incomplete, while preserving accountability and managing business risks such as bias and data security?",
+          "work_ids": [
+            "W3187314221",
+            "W4414426443",
+            "W7225232123",
+            "W4410197190"
+          ],
+          "topics": [
+            "Logic, Reasoning, and Knowledge",
+            "Impact of AI and Big Data on Business and Society"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c3",
+        "label": "Forward Deployment",
+        "summary": "Connect AI applications with software engineering and service architectures to move agentic prototypes into production.",
+        "topics": [
+          "Artificial Intelligence Applications",
+          "AI in Service Interactions",
+          "Software Engineering Techniques and Practices",
+          "Advanced Software Engineering Methodologies",
+          "Service-Oriented Architecture and Web Services"
+        ],
+        "pair": [],
+        "gap": {
+          "id": "g3",
+          "title": "Evaluating Forward-Deployed Agent Architectures",
+          "text": "How can forward-deployed engineering practices and service-oriented integration be combined and evaluated to move enterprise agents from prototypes into reliable, governed production workflows? The papers describe FDE reliability practices and enterprise integration architectures, but do not establish how these approaches work together in deployment.",
+          "work_ids": [
+            "W7203745083",
+            "W7204148264",
+            "W7196937185"
+          ],
+          "topics": [
+            "Artificial Intelligence Applications",
+            "AI in Service Interactions",
+            "Software Engineering Techniques and Practices",
+            "Advanced Software Engineering Methodologies",
+            "Service-Oriented Architecture and Web Services"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c4",
+        "label": "Enterprise Adoption",
+        "summary": "Examine how organizations adopt AI, create business value, and manage data quality during digital transformation.",
+        "topics": [
+          "Impact of AI and Big Data on Business and Society",
+          "Innovation and Knowledge Management",
+          "Technology Adoption and User Behaviour",
+          "Digital Transformation in Industry",
+          "Data Quality and Management",
+          "Big Data and Business Intelligence",
+          "Digital Innovation in Industries"
+        ],
+        "pair": [],
+        "gap": {
+          "id": "g4",
+          "title": "Data Quality in Enterprise Agent Adoption",
+          "text": "How do enterprise data quality and management practices shape the breadth and depth of post-adoption use of agentic AI, and how does that use translate into business value during digital transformation?",
+          "work_ids": [
+            "W3087906258",
+            "W7242131080",
+            "W7213484271"
+          ],
+          "topics": [
+            "Impact of AI and Big Data on Business and Society",
+            "Innovation and Knowledge Management",
+            "Technology Adoption and User Behaviour",
+            "Digital Transformation in Industry",
+            "Data Quality and Management",
+            "Big Data and Business Intelligence",
+            "Digital Innovation in Industries"
+          ],
+          "domain": "Computer Science",
+          "one_sided": false
+        },
+        "note": ""
+      }
+    ],
+    "model": "gpt-6-luna",
+    "prompt_version": "v1",
+    "clusters_seconds": 2.785088400123641,
+    "total_seconds": 4.613973699975759,
+    "prompt_tokens": 12345,
+    "completion_tokens": 526,
+    "calls": 5
+  }
+]

@@ -1,0 +1,3725 @@
+[
+  {
+    "input": "sleep, adolescent mental health, social media",
+    "topics": {
+      "T10316": {
+        "id": "T10316",
+        "name": "Sleep and related disorders",
+        "subfield": "Experimental and Cognitive Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W2806096932",
+          "W3043692962",
+          "W2912253504",
+          "W4392575159",
+          "W2782898231",
+          "W4214892769",
+          "W2235566653",
+          "W4395669705",
+          "W4402219961",
+          "W3119489474",
+          "W4387429823",
+          "W4414007683",
+          "W2908513248",
+          "W7221790556",
+          "W4401872977",
+          "W4410502039",
+          "W7220421764",
+          "W3094768807",
+          "W3126529812",
+          "W4391647435",
+          "W7112544400",
+          "W3110734950",
+          "W7223146944",
+          "W3121805273",
+          "W4387504111",
+          "W7247969668",
+          "W2562852854",
+          "W2936385618",
+          "W3137336828",
+          "W2883926495",
+          "W4392683057",
+          "W4403967358",
+          "W7165878580",
+          "W7167211294"
+        ],
+        "lead_term": "sleep",
+        "community": 0,
+        "betweenness": 155.5
+      },
+      "T10342": {
+        "id": "T10342",
+        "name": "Circadian rhythm and melatonin",
+        "subfield": "Endocrine and Autonomic Systems",
+        "field_name": "Neuroscience",
+        "work_ids": [
+          "W2806096932",
+          "W4395669705",
+          "W3119489474",
+          "W4410502039",
+          "W3094768807"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10182": {
+        "id": "T10182",
+        "name": "Child and Adolescent Psychosocial and Emotional Development",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W2806096932",
+          "W3003498773",
+          "W2893049423",
+          "W4396694082",
+          "W4392575159",
+          "W4214892769",
+          "W4395669705",
+          "W2908513248",
+          "W2908500884",
+          "W4410502039",
+          "W3094768807",
+          "W7112544400",
+          "W7223146944",
+          "W4243489770",
+          "W7154953427",
+          "W2936385618",
+          "W4210420827",
+          "W4321004628",
+          "W7116325430",
+          "W4392683057",
+          "W4315480381",
+          "W3182555543",
+          "W2995976163",
+          "W7167211294"
+        ],
+        "lead_term": "adolescent mental health",
+        "community": 0,
+        "betweenness": 145.5
+      },
+      "T10355": {
+        "id": "T10355",
+        "name": "Impact of Technology on Adolescents",
+        "subfield": "Sociology and Political Science",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W3003498773",
+          "W3043692962",
+          "W4396694082",
+          "W2912253504",
+          "W4386982821",
+          "W2782898231",
+          "W4391114937",
+          "W2235566653",
+          "W3195706482",
+          "W4402219961",
+          "W4411315511",
+          "W4387429823",
+          "W4393176161",
+          "W4414007683",
+          "W2908500884",
+          "W4399674776",
+          "W4408996064",
+          "W4401872977",
+          "W4388913786",
+          "W7220421764",
+          "W4213053389",
+          "W3126529812",
+          "W4387077177",
+          "W4391647435",
+          "W3110734950",
+          "W4409765642",
+          "W3121805273",
+          "W4387504111",
+          "W7247969668",
+          "W7154953427",
+          "W2562852854",
+          "W4210420827",
+          "W3137336828",
+          "W4321004628",
+          "W7116325430",
+          "W2883926495",
+          "W4315480381",
+          "W4322495768",
+          "W2995976163",
+          "W4403967358",
+          "W7163512638",
+          "W4415469972",
+          "W7165878580"
+        ],
+        "lead_term": "social media",
+        "community": 1,
+        "betweenness": 216.5
+      },
+      "T12488": {
+        "id": "T12488",
+        "name": "Mental Health via Writing",
+        "subfield": "Social Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W3003498773",
+          "W4386982821",
+          "W4391114937",
+          "W3195706482",
+          "W4402219961",
+          "W4393176161",
+          "W4408996064",
+          "W4388913786",
+          "W4213053389",
+          "W4409765642",
+          "W7154953427",
+          "W4210420827",
+          "W7116325430",
+          "W4415469972"
+        ],
+        "lead_term": "social media",
+        "community": 1,
+        "betweenness": 0.5
+      },
+      "T14114": {
+        "id": "T14114",
+        "name": "Digital Media and Philosophy",
+        "subfield": "Communication",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W3043692962",
+          "W2912253504",
+          "W4414007683",
+          "W4399674776",
+          "W4403967358",
+          "W7165878580"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10426": {
+        "id": "T10426",
+        "name": "Child Abuse and Trauma",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W2893049423",
+          "W7112544400"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11380": {
+        "id": "T11380",
+        "name": "Child Welfare and Adoption",
+        "subfield": "Sociology and Political Science",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W2893049423"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12060": {
+        "id": "T12060",
+        "name": "Child Development and Digital Technology",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4396694082",
+          "W2782898231",
+          "W4411315511",
+          "W4393176161",
+          "W4401872977",
+          "W7220421764",
+          "W4391647435",
+          "W4387504111",
+          "W3137336828",
+          "W4321004628",
+          "W2883926495",
+          "W4315480381",
+          "W4322495768",
+          "W7163512638"
+        ],
+        "lead_term": "social media",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10985": {
+        "id": "T10985",
+        "name": "Sleep and Wakefulness Research",
+        "subfield": "Cognitive Neuroscience",
+        "field_name": "Neuroscience",
+        "work_ids": [
+          "W4392575159",
+          "W3119489474"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12663": {
+        "id": "T12663",
+        "name": "Body Image and Dysmorphia Studies",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W4386982821",
+          "W3195706482",
+          "W4411315511",
+          "W2908500884",
+          "W4408996064",
+          "W4388913786",
+          "W4387077177",
+          "W4415469972"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10652": {
+        "id": "T10652",
+        "name": "Racial and Ethnic Identity Research",
+        "subfield": "Sociology and Political Science",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4214892769"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12027": {
+        "id": "T12027",
+        "name": "Social Media in Health Education",
+        "subfield": "Health",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4391114937"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T11373": {
+        "id": "T11373",
+        "name": "Sleep and Work-Related Fatigue",
+        "subfield": "Experimental and Cognitive Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W2235566653",
+          "W2562852854"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13927": {
+        "id": "T13927",
+        "name": "Cyberloafing and Workplace Behavior",
+        "subfield": "Organizational Behavior and Human Resource Management",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W4387429823"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13521": {
+        "id": "T13521",
+        "name": "Psychosocial Factors Impacting Youth",
+        "subfield": "Developmental and Educational Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W2908513248",
+          "W2995976163"
+        ],
+        "lead_term": "adolescent mental health",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10168": {
+        "id": "T10168",
+        "name": "COVID-19 and Mental Health",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W4399674776",
+          "W3110734950",
+          "W4409765642",
+          "W4392683057",
+          "W3182555543"
+        ],
+        "lead_term": "sleep",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11264": {
+        "id": "T11264",
+        "name": "Coffee research and impacts",
+        "subfield": "Pharmacology (medical)",
+        "field_name": "Medicine",
+        "work_ids": [
+          "W7221790556"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10043": {
+        "id": "T10043",
+        "name": "Substance Abuse Treatment and Outcomes",
+        "subfield": "Epidemiology",
+        "field_name": "Medicine",
+        "work_ids": [
+          "W7221790556"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12831": {
+        "id": "T12831",
+        "name": "School Health and Nursing Education",
+        "subfield": "Public Health, Environmental and Occupational Health",
+        "field_name": "Medicine",
+        "work_ids": [
+          "W4213053389"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13582": {
+        "id": "T13582",
+        "name": "Stalking, Cyberstalking, and Harassment",
+        "subfield": "Sociology and Political Science",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W3126529812"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10263": {
+        "id": "T10263",
+        "name": "Eating Disorders and Behaviors",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W4387077177"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13805": {
+        "id": "T13805",
+        "name": "Adolescent Health and Behaviors",
+        "subfield": "Public Health, Environmental and Occupational Health",
+        "field_name": "Medicine",
+        "work_ids": [
+          "W7223146944"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T13745": {
+        "id": "T13745",
+        "name": "Media and Digital Communication",
+        "subfield": "Communication",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W3121805273"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10272": {
+        "id": "T10272",
+        "name": "Mental Health Treatment and Access",
+        "subfield": "Psychiatry and Mental health",
+        "field_name": "Medicine",
+        "work_ids": [
+          "W4243489770"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12844": {
+        "id": "T12844",
+        "name": "Psychology and Mental Health",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W4243489770",
+          "W2936385618"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12335": {
+        "id": "T12335",
+        "name": "Sexuality, Behavior, and Technology",
+        "subfield": "Clinical Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W7247969668",
+          "W7163512638"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10485": {
+        "id": "T10485",
+        "name": "Bullying, Victimization, and Aggression",
+        "subfield": "Social Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W4322495768"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T14085": {
+        "id": "T14085",
+        "name": "Student Stress and Coping",
+        "subfield": "Developmental and Educational Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W3182555543",
+          "W7167211294"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      }
+    },
+    "edges": [
+      [
+        "T10043",
+        "T10316",
+        1
+      ],
+      [
+        "T10043",
+        "T11264",
+        1
+      ],
+      [
+        "T10168",
+        "T10182",
+        2
+      ],
+      [
+        "T10168",
+        "T10316",
+        2
+      ],
+      [
+        "T10168",
+        "T10355",
+        3
+      ],
+      [
+        "T10168",
+        "T12488",
+        1
+      ],
+      [
+        "T10168",
+        "T14085",
+        1
+      ],
+      [
+        "T10168",
+        "T14114",
+        1
+      ],
+      [
+        "T10182",
+        "T10272",
+        1
+      ],
+      [
+        "T10182",
+        "T10316",
+        12
+      ],
+      [
+        "T10182",
+        "T10342",
+        4
+      ],
+      [
+        "T10182",
+        "T10355",
+        9
+      ],
+      [
+        "T10182",
+        "T10426",
+        2
+      ],
+      [
+        "T10182",
+        "T10652",
+        1
+      ],
+      [
+        "T10182",
+        "T10985",
+        1
+      ],
+      [
+        "T10182",
+        "T11380",
+        1
+      ],
+      [
+        "T10182",
+        "T12060",
+        3
+      ],
+      [
+        "T10182",
+        "T12488",
+        4
+      ],
+      [
+        "T10182",
+        "T12663",
+        1
+      ],
+      [
+        "T10182",
+        "T12844",
+        2
+      ],
+      [
+        "T10182",
+        "T13521",
+        2
+      ],
+      [
+        "T10182",
+        "T13805",
+        1
+      ],
+      [
+        "T10182",
+        "T14085",
+        2
+      ],
+      [
+        "T10263",
+        "T10355",
+        1
+      ],
+      [
+        "T10263",
+        "T12663",
+        1
+      ],
+      [
+        "T10272",
+        "T12844",
+        1
+      ],
+      [
+        "T10316",
+        "T10342",
+        5
+      ],
+      [
+        "T10316",
+        "T10355",
+        20
+      ],
+      [
+        "T10316",
+        "T10426",
+        1
+      ],
+      [
+        "T10316",
+        "T10652",
+        1
+      ],
+      [
+        "T10316",
+        "T10985",
+        2
+      ],
+      [
+        "T10316",
+        "T11264",
+        1
+      ],
+      [
+        "T10316",
+        "T11373",
+        2
+      ],
+      [
+        "T10316",
+        "T12060",
+        7
+      ],
+      [
+        "T10316",
+        "T12335",
+        1
+      ],
+      [
+        "T10316",
+        "T12488",
+        1
+      ],
+      [
+        "T10316",
+        "T12844",
+        1
+      ],
+      [
+        "T10316",
+        "T13521",
+        1
+      ],
+      [
+        "T10316",
+        "T13582",
+        1
+      ],
+      [
+        "T10316",
+        "T13745",
+        1
+      ],
+      [
+        "T10316",
+        "T13805",
+        1
+      ],
+      [
+        "T10316",
+        "T13927",
+        1
+      ],
+      [
+        "T10316",
+        "T14085",
+        1
+      ],
+      [
+        "T10316",
+        "T14114",
+        5
+      ],
+      [
+        "T10342",
+        "T10985",
+        1
+      ],
+      [
+        "T10355",
+        "T10485",
+        1
+      ],
+      [
+        "T10355",
+        "T11373",
+        2
+      ],
+      [
+        "T10355",
+        "T12027",
+        1
+      ],
+      [
+        "T10355",
+        "T12060",
+        14
+      ],
+      [
+        "T10355",
+        "T12335",
+        2
+      ],
+      [
+        "T10355",
+        "T12488",
+        14
+      ],
+      [
+        "T10355",
+        "T12663",
+        8
+      ],
+      [
+        "T10355",
+        "T12831",
+        1
+      ],
+      [
+        "T10355",
+        "T13521",
+        1
+      ],
+      [
+        "T10355",
+        "T13582",
+        1
+      ],
+      [
+        "T10355",
+        "T13745",
+        1
+      ],
+      [
+        "T10355",
+        "T13927",
+        1
+      ],
+      [
+        "T10355",
+        "T14114",
+        6
+      ],
+      [
+        "T10426",
+        "T11380",
+        1
+      ],
+      [
+        "T10485",
+        "T12060",
+        1
+      ],
+      [
+        "T12027",
+        "T12488",
+        1
+      ],
+      [
+        "T12060",
+        "T12335",
+        1
+      ],
+      [
+        "T12060",
+        "T12488",
+        1
+      ],
+      [
+        "T12060",
+        "T12663",
+        1
+      ],
+      [
+        "T12488",
+        "T12663",
+        5
+      ],
+      [
+        "T12488",
+        "T12831",
+        1
+      ]
+    ],
+    "communities": [
+      {
+        "id": 0,
+        "label": "Sleep and related disorders",
+        "topic_ids": [
+          "T10316",
+          "T10182",
+          "T14114",
+          "T10168",
+          "T10342",
+          "T10426",
+          "T10985",
+          "T12844",
+          "T13521",
+          "T14085",
+          "T10043",
+          "T10272",
+          "T10652",
+          "T11264",
+          "T11380",
+          "T13805"
+        ],
+        "work_count": 48
+      },
+      {
+        "id": 1,
+        "label": "Impact of Technology on Adolescents",
+        "topic_ids": [
+          "T10355",
+          "T12060",
+          "T12488",
+          "T12663",
+          "T11373",
+          "T12335",
+          "T10263",
+          "T10485",
+          "T12027",
+          "T12831",
+          "T13582",
+          "T13745",
+          "T13927"
+        ],
+        "work_count": 43
+      }
+    ],
+    "bridges": [
+      "T10355",
+      "T10316",
+      "T10182",
+      "T12488"
+    ],
+    "gaps": [
+      {
+        "topic_a": "T10316",
+        "topic_b": "T12488",
+        "together": 1,
+        "expected": 7.93,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10168",
+        "topic_b": "T12060",
+        "together": 0,
+        "expected": 1.17,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10168",
+        "topic_b": "T12488",
+        "together": 1,
+        "expected": 1.17,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10316",
+        "topic_b": "T12663",
+        "together": 0,
+        "expected": 4.53,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10342",
+        "topic_b": "T10355",
+        "together": 0,
+        "expected": 3.58,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10182",
+        "topic_b": "T12663",
+        "together": 1,
+        "expected": 3.2,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T12060",
+        "topic_b": "T14114",
+        "together": 0,
+        "expected": 1.4,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10182",
+        "topic_b": "T14114",
+        "together": 0,
+        "expected": 2.4,
+        "spans_terms": false,
+        "spans_communities": false
+      }
+    ],
+    "work_count": 60,
+    "notice": ""
+  },
+  {
+    "input": "PeopleSoft, oracle HCM, HR analytics",
+    "topics": {
+      "T10764": {
+        "id": "T10764",
+        "name": "Privacy-Preserving Technologies in Data",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W7165207812"
+        ],
+        "lead_term": null,
+        "community": 4,
+        "betweenness": 0.0
+      },
+      "T13812": {
+        "id": "T13812",
+        "name": "AI and HR Technologies",
+        "subfield": "Organizational Behavior and Human Resource Management",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W7165207812",
+          "W7106264373",
+          "W7217737787",
+          "W2554886781",
+          "W4402534316",
+          "W3043109987",
+          "W2943939183",
+          "W4402611033",
+          "W1969419899",
+          "W4402807558",
+          "W3109475127",
+          "W4402665251",
+          "W3000543607",
+          "W2528253708",
+          "W2571892770",
+          "W4414829879",
+          "W2959896752",
+          "W3039269141",
+          "W4414773892",
+          "W2987497356",
+          "W2618687695",
+          "W4411612560",
+          "W4384938842",
+          "W7106219505",
+          "W3147802544",
+          "W7171737570",
+          "W4230652702",
+          "W7217908432",
+          "W2440368766",
+          "W2968471090",
+          "W4409909875",
+          "W4409909887",
+          "W4411609560",
+          "W2901802621",
+          "W7216601194",
+          "W4244160637",
+          "W4411659404"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 210.5
+      },
+      "T11122": {
+        "id": "T11122",
+        "name": "Online Learning and Analytics",
+        "subfield": "Computer Science Applications",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W7165207812"
+        ],
+        "lead_term": null,
+        "community": 4,
+        "betweenness": 0.0
+      },
+      "T12415": {
+        "id": "T12415",
+        "name": "Employer Branding and e-HRM",
+        "subfield": "Organizational Behavior and Human Resource Management",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W7106264373",
+          "W7217737787",
+          "W2554886781",
+          "W4402534316",
+          "W3043109987",
+          "W4402611033",
+          "W1969419899",
+          "W4402807558",
+          "W3109475127",
+          "W4402665251",
+          "W2528253708",
+          "W2571892770",
+          "W2959896752",
+          "W4411611338",
+          "W3039269141",
+          "W2987497356",
+          "W4409982545",
+          "W2618687695",
+          "W4411612560",
+          "W4230652702",
+          "W7217908432",
+          "W4417272820",
+          "W2440368766",
+          "W2968471090",
+          "W4409909875",
+          "W4409909887",
+          "W4411609560",
+          "W2901802621",
+          "W7216601194",
+          "W4244160637",
+          "W4411659404",
+          "W7250246599"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 0,
+        "betweenness": 198.0
+      },
+      "T12843": {
+        "id": "T12843",
+        "name": "Human Resource and Talent Management",
+        "subfield": "Organizational Behavior and Human Resource Management",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W7106264373",
+          "W7217737787",
+          "W2554886781",
+          "W3043109987",
+          "W4402611033",
+          "W1969419899",
+          "W4402807558",
+          "W3109475127",
+          "W3000543607",
+          "W2571892770",
+          "W4414829879",
+          "W2987497356",
+          "W2618687695",
+          "W3147802544",
+          "W4230652702",
+          "W7217908432",
+          "W2968471090",
+          "W4409909875",
+          "W4409909887",
+          "W7216601194",
+          "W4411659404"
+        ],
+        "lead_term": "hr analytics",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11938": {
+        "id": "T11938",
+        "name": "ERP Systems Implementation and Impact",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W4402534316",
+          "W1004632006",
+          "W4243797203",
+          "W4238748644",
+          "W4402665251",
+          "W2199407917",
+          "W2528253708",
+          "W4414829879",
+          "W2300125275",
+          "W4411611338",
+          "W2981785732",
+          "W2981952316",
+          "W4409982545",
+          "W2224214466",
+          "W2982173928",
+          "W2981575239",
+          "W4417272820",
+          "W2440368766",
+          "W4414118438",
+          "W2336463697",
+          "W4411609560",
+          "W2476301675",
+          "W30368397",
+          "W7250246599"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 286.5
+      },
+      "T12127": {
+        "id": "T12127",
+        "name": "Software System Performance and Reliability",
+        "subfield": "Computer Networks and Communications",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W1004632006",
+          "W1542467606"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13681": {
+        "id": "T13681",
+        "name": "Engineering and Information Technology",
+        "subfield": "Software",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W1004632006",
+          "W4243797203",
+          "W2199407917",
+          "W2300125275",
+          "W2981952316",
+          "W2224214466",
+          "W2336463697",
+          "W2476301675"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 5.0
+      },
+      "T11800": {
+        "id": "T11800",
+        "name": "User Authentication and Security Systems",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4402607237"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T11614": {
+        "id": "T11614",
+        "name": "Cloud Data Security Solutions",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4402607237"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T10734": {
+        "id": "T10734",
+        "name": "Information and Cyber Security",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4402607237",
+          "W4256186782"
+        ],
+        "lead_term": null,
+        "community": 2,
+        "betweenness": 4.0
+      },
+      "T10317": {
+        "id": "T10317",
+        "name": "Advanced Database Systems and Queries",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4243797203",
+          "W1542467606",
+          "W2224214466"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10883": {
+        "id": "T10883",
+        "name": "Ethics and Social Impacts of AI",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W2943939183",
+          "W4414773892",
+          "W7171737570"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 0,
+        "betweenness": 0.5
+      },
+      "T11058": {
+        "id": "T11058",
+        "name": "Ethics in Business and Education",
+        "subfield": "Organizational Behavior and Human Resource Management",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W2943939183"
+        ],
+        "lead_term": "hr analytics",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10101": {
+        "id": "T10101",
+        "name": "Cloud Computing and Resource Management",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4238748644",
+          "W2981785732",
+          "W2981952316",
+          "W1542467606",
+          "W2982173928",
+          "W2981575239"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 1.5
+      },
+      "T14067": {
+        "id": "T14067",
+        "name": "Cloud Computing and Remote Desktop Technologies",
+        "subfield": "Hardware and Architecture",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4238748644",
+          "W2981785732",
+          "W2981575239"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12479": {
+        "id": "T12479",
+        "name": "Web Application Security Vulnerabilities",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4256186782"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T10927": {
+        "id": "T10927",
+        "name": "Access Control and Trust",
+        "subfield": "Computer Networks and Communications",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4256186782"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T11734": {
+        "id": "T11734",
+        "name": "Decision Support System Applications",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W2199407917",
+          "W30368397"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T11891": {
+        "id": "T11891",
+        "name": "Big Data and Business Intelligence",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W3000543607",
+          "W2959896752",
+          "W3039269141",
+          "W4384938842",
+          "W3147802544",
+          "W2901802621",
+          "W4244160637"
+        ],
+        "lead_term": "hr analytics",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10679": {
+        "id": "T10679",
+        "name": "Service-Oriented Architecture and Web Services",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W2300125275",
+          "W4411611338",
+          "W4409982545",
+          "W4417272820"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T14260": {
+        "id": "T14260",
+        "name": "Impact of AI and Big Data on Business and Society",
+        "subfield": "Management Science and Operations Research",
+        "field_name": "Decision Sciences",
+        "work_ids": [
+          "W4414773892",
+          "W4411612560",
+          "W7106219505"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11043": {
+        "id": "T11043",
+        "name": "Merger and Competition Analysis",
+        "subfield": "Economics and Econometrics",
+        "field_name": "Economics, Econometrics and Finance",
+        "work_ids": [
+          "W1502485989",
+          "W2902075332"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 3,
+        "betweenness": 54.0
+      },
+      "T11437": {
+        "id": "T11437",
+        "name": "Digital Platforms and Economics",
+        "subfield": "Strategy and Management",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W1502485989"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 3,
+        "betweenness": 0.0
+      },
+      "T13034": {
+        "id": "T13034",
+        "name": "Information Systems Education and Curriculum Development",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W1502485989",
+          "W2336463697",
+          "W2476301675"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 100.0
+      },
+      "T10068": {
+        "id": "T10068",
+        "name": "Technology Adoption and User Behaviour",
+        "subfield": "Information Systems and Management",
+        "field_name": "Decision Sciences",
+        "work_ids": [
+          "W4384938842"
+        ],
+        "lead_term": "hr analytics",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T13287": {
+        "id": "T13287",
+        "name": "Robotic Process Automation Applications",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W7106219505"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11047": {
+        "id": "T11047",
+        "name": "Gender Diversity and Inequality",
+        "subfield": "Gender Studies",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W7171737570"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10430": {
+        "id": "T10430",
+        "name": "Software Engineering Techniques and Practices",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W2982173928"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T11572": {
+        "id": "T11572",
+        "name": "Information Technology Governance and Strategy",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W4414118438"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12734": {
+        "id": "T12734",
+        "name": "Information Systems and Technology Applications",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W4414118438"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10703": {
+        "id": "T10703",
+        "name": "Business Process Modeling and Analysis",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W30368397"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10019": {
+        "id": "T10019",
+        "name": "Corporate Finance and Governance",
+        "subfield": "Finance",
+        "field_name": "Economics, Econometrics and Finance",
+        "work_ids": [
+          "W2902075332"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 3,
+        "betweenness": 0.0
+      },
+      "T11903": {
+        "id": "T11903",
+        "name": "Private Equity and Venture Capital",
+        "subfield": "Finance",
+        "field_name": "Economics, Econometrics and Finance",
+        "work_ids": [
+          "W2902075332"
+        ],
+        "lead_term": "peoplesoft",
+        "community": 3,
+        "betweenness": 0.0
+      },
+      "T11912": {
+        "id": "T11912",
+        "name": "Outsourcing and Supply Chain Management",
+        "subfield": "Management Information Systems",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W7250246599"
+        ],
+        "lead_term": "oracle hcm",
+        "community": 1,
+        "betweenness": 0.0
+      }
+    },
+    "edges": [
+      [
+        "T10019",
+        "T11043",
+        1
+      ],
+      [
+        "T10019",
+        "T11903",
+        1
+      ],
+      [
+        "T10068",
+        "T11891",
+        1
+      ],
+      [
+        "T10068",
+        "T13812",
+        1
+      ],
+      [
+        "T10101",
+        "T10317",
+        1
+      ],
+      [
+        "T10101",
+        "T10430",
+        1
+      ],
+      [
+        "T10101",
+        "T11938",
+        5
+      ],
+      [
+        "T10101",
+        "T12127",
+        1
+      ],
+      [
+        "T10101",
+        "T13681",
+        1
+      ],
+      [
+        "T10101",
+        "T14067",
+        3
+      ],
+      [
+        "T10317",
+        "T11938",
+        2
+      ],
+      [
+        "T10317",
+        "T12127",
+        1
+      ],
+      [
+        "T10317",
+        "T13681",
+        2
+      ],
+      [
+        "T10430",
+        "T11938",
+        1
+      ],
+      [
+        "T10679",
+        "T11938",
+        4
+      ],
+      [
+        "T10679",
+        "T12415",
+        3
+      ],
+      [
+        "T10679",
+        "T13681",
+        1
+      ],
+      [
+        "T10703",
+        "T11734",
+        1
+      ],
+      [
+        "T10703",
+        "T11938",
+        1
+      ],
+      [
+        "T10734",
+        "T10927",
+        1
+      ],
+      [
+        "T10734",
+        "T11614",
+        1
+      ],
+      [
+        "T10734",
+        "T11800",
+        1
+      ],
+      [
+        "T10734",
+        "T12479",
+        1
+      ],
+      [
+        "T10764",
+        "T11122",
+        1
+      ],
+      [
+        "T10764",
+        "T13812",
+        1
+      ],
+      [
+        "T10883",
+        "T11047",
+        1
+      ],
+      [
+        "T10883",
+        "T11058",
+        1
+      ],
+      [
+        "T10883",
+        "T13812",
+        3
+      ],
+      [
+        "T10883",
+        "T14260",
+        1
+      ],
+      [
+        "T10927",
+        "T12479",
+        1
+      ],
+      [
+        "T11043",
+        "T11437",
+        1
+      ],
+      [
+        "T11043",
+        "T11903",
+        1
+      ],
+      [
+        "T11043",
+        "T13034",
+        1
+      ],
+      [
+        "T11047",
+        "T13812",
+        1
+      ],
+      [
+        "T11058",
+        "T13812",
+        1
+      ],
+      [
+        "T11122",
+        "T13812",
+        1
+      ],
+      [
+        "T11437",
+        "T13034",
+        1
+      ],
+      [
+        "T11572",
+        "T11938",
+        1
+      ],
+      [
+        "T11572",
+        "T12734",
+        1
+      ],
+      [
+        "T11614",
+        "T11800",
+        1
+      ],
+      [
+        "T11734",
+        "T11938",
+        2
+      ],
+      [
+        "T11734",
+        "T13681",
+        1
+      ],
+      [
+        "T11891",
+        "T12415",
+        4
+      ],
+      [
+        "T11891",
+        "T12843",
+        2
+      ],
+      [
+        "T11891",
+        "T13812",
+        7
+      ],
+      [
+        "T11912",
+        "T11938",
+        1
+      ],
+      [
+        "T11912",
+        "T12415",
+        1
+      ],
+      [
+        "T11938",
+        "T12127",
+        1
+      ],
+      [
+        "T11938",
+        "T12415",
+        9
+      ],
+      [
+        "T11938",
+        "T12734",
+        1
+      ],
+      [
+        "T11938",
+        "T12843",
+        1
+      ],
+      [
+        "T11938",
+        "T13034",
+        2
+      ],
+      [
+        "T11938",
+        "T13681",
+        8
+      ],
+      [
+        "T11938",
+        "T13812",
+        6
+      ],
+      [
+        "T11938",
+        "T14067",
+        3
+      ],
+      [
+        "T12127",
+        "T13681",
+        1
+      ],
+      [
+        "T12415",
+        "T12843",
+        18
+      ],
+      [
+        "T12415",
+        "T13812",
+        28
+      ],
+      [
+        "T12415",
+        "T14260",
+        1
+      ],
+      [
+        "T12843",
+        "T13812",
+        21
+      ],
+      [
+        "T13034",
+        "T13681",
+        2
+      ],
+      [
+        "T13287",
+        "T13812",
+        1
+      ],
+      [
+        "T13287",
+        "T14260",
+        1
+      ],
+      [
+        "T13812",
+        "T14260",
+        3
+      ]
+    ],
+    "communities": [
+      {
+        "id": 0,
+        "label": "AI and HR Technologies",
+        "topic_ids": [
+          "T13812",
+          "T12415",
+          "T12843",
+          "T11891",
+          "T10883",
+          "T14260",
+          "T10068",
+          "T11047",
+          "T11058",
+          "T13287"
+        ],
+        "work_count": 41
+      },
+      {
+        "id": 1,
+        "label": "ERP Systems Implementation and Impact",
+        "topic_ids": [
+          "T11938",
+          "T13681",
+          "T10101",
+          "T10679",
+          "T10317",
+          "T13034",
+          "T14067",
+          "T11734",
+          "T12127",
+          "T10430",
+          "T10703",
+          "T11572",
+          "T11912",
+          "T12734"
+        ],
+        "work_count": 26
+      },
+      {
+        "id": 2,
+        "label": "Information and Cyber Security",
+        "topic_ids": [
+          "T10734",
+          "T10927",
+          "T11614",
+          "T11800",
+          "T12479"
+        ],
+        "work_count": 2
+      },
+      {
+        "id": 3,
+        "label": "Merger and Competition Analysis",
+        "topic_ids": [
+          "T11043",
+          "T10019",
+          "T11437",
+          "T11903"
+        ],
+        "work_count": 2
+      },
+      {
+        "id": 4,
+        "label": "Privacy-Preserving Technologies in Data",
+        "topic_ids": [
+          "T10764",
+          "T11122"
+        ],
+        "work_count": 1
+      }
+    ],
+    "bridges": [
+      "T11938",
+      "T13812",
+      "T12415",
+      "T13034",
+      "T11043"
+    ],
+    "gaps": [
+      {
+        "topic_a": "T11938",
+        "topic_b": "T12843",
+        "together": 1,
+        "expected": 8.4,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T12415",
+        "topic_b": "T13681",
+        "together": 0,
+        "expected": 4.27,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10101",
+        "topic_b": "T12415",
+        "together": 0,
+        "expected": 3.2,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T11891",
+        "topic_b": "T11938",
+        "together": 0,
+        "expected": 2.8,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T12843",
+        "topic_b": "T13681",
+        "together": 0,
+        "expected": 2.8,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10101",
+        "topic_b": "T11891",
+        "together": 0,
+        "expected": 0.7,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10317",
+        "topic_b": "T10883",
+        "together": 0,
+        "expected": 0.15,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10317",
+        "topic_b": "T14260",
+        "together": 0,
+        "expected": 0.15,
+        "spans_terms": true,
+        "spans_communities": true
+      }
+    ],
+    "work_count": 60,
+    "notice": ""
+  },
+  {
+    "input": "large language models, formative assessment, higher education",
+    "topics": {
+      "T10959": {
+        "id": "T10959",
+        "name": "Student Assessment and Feedback",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W2062265524",
+          "W4415460301",
+          "W3197167743",
+          "W2105561888",
+          "W7204186771",
+          "W1526538092",
+          "W4402897031",
+          "W4220799548",
+          "W7117988800",
+          "W2945516233",
+          "W4417477673",
+          "W7141050798",
+          "W3023805741",
+          "W7128890123",
+          "W3197484441",
+          "W108605209",
+          "W4366204244",
+          "W4409358794",
+          "W2727339424",
+          "W4375861840",
+          "W4391927265",
+          "W3112654560",
+          "W4386967982",
+          "W4393071056",
+          "W3134633177",
+          "W4309179901",
+          "W4414887406",
+          "W4213350614",
+          "W4402471012",
+          "W3038559952",
+          "W1436283096",
+          "W4400815527",
+          "W3110609304",
+          "W4402039453"
+        ],
+        "lead_term": "formative assessment",
+        "community": 1,
+        "betweenness": 389.0
+      },
+      "T10162": {
+        "id": "T10162",
+        "name": "Online and Blended Learning",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W2062265524",
+          "W2105561888",
+          "W4220799548"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T11039": {
+        "id": "T11039",
+        "name": "Evaluation of Teaching Practices",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W2062265524",
+          "W3197167743",
+          "W2105561888",
+          "W1526538092",
+          "W2945516233",
+          "W3023805741",
+          "W108605209",
+          "W2727339424",
+          "W3112654560",
+          "W4393071056",
+          "W4404316668",
+          "W3134633177",
+          "W4309179901",
+          "W4213350614",
+          "W3038559952",
+          "W1436283096"
+        ],
+        "lead_term": "higher education",
+        "community": 1,
+        "betweenness": 1.5
+      },
+      "T14414": {
+        "id": "T14414",
+        "name": "Artificial Intelligence in Education",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4415460301",
+          "W4362472309",
+          "W4403389418",
+          "W4401497789",
+          "W7204186771",
+          "W4387163695",
+          "W4402897031",
+          "W4379284826",
+          "W4400128681",
+          "W4417477673",
+          "W4396877921",
+          "W7141050798",
+          "W4407591336",
+          "W7172248052",
+          "W7106490548",
+          "W4408218174",
+          "W7134163894",
+          "W4385769262",
+          "W7159549466",
+          "W4391927265",
+          "W7155650053",
+          "W4386967982",
+          "W7172340319",
+          "W4393119218",
+          "W4404316668",
+          "W4401883137",
+          "W4391664734",
+          "W4414887406",
+          "W4393177750",
+          "W4402471012",
+          "W4415624567",
+          "W7252903450",
+          "W4404716522",
+          "W4403347803",
+          "W4400815527",
+          "W4402039453"
+        ],
+        "lead_term": "large language models",
+        "community": 0,
+        "betweenness": 489.0
+      },
+      "T11122": {
+        "id": "T11122",
+        "name": "Online Learning and Analytics",
+        "subfield": "Computer Science Applications",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4415460301",
+          "W4220799548",
+          "W7141050798",
+          "W7128890123",
+          "W4366204244",
+          "W4399209301",
+          "W4375861840",
+          "W3110609304"
+        ],
+        "lead_term": "formative assessment",
+        "community": 1,
+        "betweenness": 1.5
+      },
+      "T10883": {
+        "id": "T10883",
+        "name": "Ethics and Social Impacts of AI",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4362472309",
+          "W7155650053"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.5
+      },
+      "T11492": {
+        "id": "T11492",
+        "name": "Academic integrity and plagiarism",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4362472309"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11526": {
+        "id": "T11526",
+        "name": "Innovative Teaching Methods",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W3197167743",
+          "W3197484441"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T11636": {
+        "id": "T11636",
+        "name": "Artificial Intelligence in Healthcare and Education",
+        "subfield": "Health Informatics",
+        "field_name": "Medicine",
+        "work_ids": [
+          "W4403389418",
+          "W4401497789",
+          "W4387163695",
+          "W4379284826",
+          "W4400128681",
+          "W4396877921",
+          "W4407591336",
+          "W7172248052",
+          "W7106490548",
+          "W4409358794",
+          "W4385769262",
+          "W7172340319",
+          "W4401883137",
+          "W4391664734",
+          "W4393177750",
+          "W4415624567"
+        ],
+        "lead_term": "large language models",
+        "community": 0,
+        "betweenness": 38.0
+      },
+      "T10254": {
+        "id": "T10254",
+        "name": "Innovations in Medical Education",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4403389418",
+          "W4409358794",
+          "W4401883137"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12128": {
+        "id": "T12128",
+        "name": "AI in Service Interactions",
+        "subfield": "Marketing",
+        "field_name": "Business, Management and Accounting",
+        "work_ids": [
+          "W4401497789",
+          "W4393177750"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10072": {
+        "id": "T10072",
+        "name": "Science Education and Pedagogy",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W7204186771",
+          "W2945516233"
+        ],
+        "lead_term": "formative assessment",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T11902": {
+        "id": "T11902",
+        "name": "Intelligent Tutoring Systems and Adaptive Learning",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4387163695",
+          "W4407591336",
+          "W7128890123",
+          "W4399209301",
+          "W4391927265",
+          "W4393119218",
+          "W4414887406",
+          "W4402471012",
+          "W7252903450"
+        ],
+        "lead_term": "large language models",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T13447": {
+        "id": "T13447",
+        "name": "Educational and Psychological Assessments",
+        "subfield": "Developmental and Educational Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W1526538092",
+          "W108605209",
+          "W3112654560",
+          "W3134633177",
+          "W4309179901",
+          "W4213350614",
+          "W3038559952"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T14025": {
+        "id": "T14025",
+        "name": "Educational Technology and Assessment",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4402897031",
+          "W4417477673",
+          "W4408218174",
+          "W4399209301",
+          "W4393119218",
+          "W4403347803"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.5
+      },
+      "T13904": {
+        "id": "T13904",
+        "name": "Artificial Intelligence Applications",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4379284826",
+          "W4400128681",
+          "W7172248052",
+          "W7172340319",
+          "W4415624567"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10021": {
+        "id": "T10021",
+        "name": "EFL/ESL Teaching and Learning",
+        "subfield": "Language and Linguistics",
+        "field_name": "Arts and Humanities",
+        "work_ids": [
+          "W7117988800",
+          "W4386967982"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T14516": {
+        "id": "T14516",
+        "name": "English Language Learning and Teaching",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W7117988800"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12408": {
+        "id": "T12408",
+        "name": "Digital Transformation of Higher Education",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4396877921",
+          "W7106490548",
+          "W4385769262"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12179": {
+        "id": "T12179",
+        "name": "Art Education and Development",
+        "subfield": "Visual Arts and Performing Arts",
+        "field_name": "Arts and Humanities",
+        "work_ids": [
+          "W3023805741"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12217": {
+        "id": "T12217",
+        "name": "Higher Education Teaching and Evaluation",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W3197484441",
+          "W2727339424",
+          "W4393071056"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10533": {
+        "id": "T10533",
+        "name": "Teaching and Learning Programming",
+        "subfield": "Computer Science Applications",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4408218174"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12887": {
+        "id": "T12887",
+        "name": "Educational Strategies and Epistemologies",
+        "subfield": "Developmental and Educational Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W7134163894"
+        ],
+        "lead_term": null,
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T11715": {
+        "id": "T11715",
+        "name": "Education and Critical Thinking Development",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W7134163894"
+        ],
+        "lead_term": null,
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T10664": {
+        "id": "T10664",
+        "name": "Sentiment Analysis and Opinion Mining",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4366204244"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12238": {
+        "id": "T12238",
+        "name": "Green IT and Sustainability",
+        "subfield": "Electrical and Electronic Engineering",
+        "field_name": "Engineering",
+        "work_ids": [
+          "W7159549466"
+        ],
+        "lead_term": null,
+        "community": 3,
+        "betweenness": 0.0
+      },
+      "T11835": {
+        "id": "T11835",
+        "name": "Sustainability in Higher Education",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W7159549466"
+        ],
+        "lead_term": null,
+        "community": 3,
+        "betweenness": 0.0
+      },
+      "T14508": {
+        "id": "T14508",
+        "name": "Vocational Education and Training",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4375861840"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10546": {
+        "id": "T10546",
+        "name": "Higher Education Governance and Development",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W7155650053"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T12260": {
+        "id": "T12260",
+        "name": "Educational Technology and Pedagogy",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4404316668",
+          "W4404716522",
+          "W4400815527"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T14498": {
+        "id": "T14498",
+        "name": "Educational Technology in Learning",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4391664734"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10731": {
+        "id": "T10731",
+        "name": "Educational Games and Gamification",
+        "subfield": "Developmental and Educational Psychology",
+        "field_name": "Psychology",
+        "work_ids": [
+          "W7252903450"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T13161": {
+        "id": "T13161",
+        "name": "Ideological and Political Education",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4404716522"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T14207": {
+        "id": "T14207",
+        "name": "Higher Education Practises and Engagement",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W1436283096"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12884": {
+        "id": "T12884",
+        "name": "Educational Assessment and Pedagogy",
+        "subfield": "Education",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4403347803"
+        ],
+        "lead_term": null,
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11370": {
+        "id": "T11370",
+        "name": "Mobile Learning in Education",
+        "subfield": "Information Systems",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W3110609304"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10181": {
+        "id": "T10181",
+        "name": "Natural Language Processing Techniques",
+        "subfield": "Artificial Intelligence",
+        "field_name": "Computer Science",
+        "work_ids": [
+          "W4402039453"
+        ],
+        "lead_term": null,
+        "community": 1,
+        "betweenness": 0.0
+      }
+    },
+    "edges": [
+      [
+        "T10021",
+        "T10959",
+        2
+      ],
+      [
+        "T10021",
+        "T14414",
+        1
+      ],
+      [
+        "T10021",
+        "T14516",
+        1
+      ],
+      [
+        "T10072",
+        "T10959",
+        2
+      ],
+      [
+        "T10072",
+        "T11039",
+        1
+      ],
+      [
+        "T10072",
+        "T14414",
+        1
+      ],
+      [
+        "T10162",
+        "T10959",
+        3
+      ],
+      [
+        "T10162",
+        "T11039",
+        2
+      ],
+      [
+        "T10162",
+        "T11122",
+        1
+      ],
+      [
+        "T10181",
+        "T10959",
+        1
+      ],
+      [
+        "T10181",
+        "T14414",
+        1
+      ],
+      [
+        "T10254",
+        "T10959",
+        1
+      ],
+      [
+        "T10254",
+        "T11636",
+        3
+      ],
+      [
+        "T10254",
+        "T14414",
+        2
+      ],
+      [
+        "T10533",
+        "T14025",
+        1
+      ],
+      [
+        "T10533",
+        "T14414",
+        1
+      ],
+      [
+        "T10546",
+        "T10883",
+        1
+      ],
+      [
+        "T10546",
+        "T14414",
+        1
+      ],
+      [
+        "T10664",
+        "T10959",
+        1
+      ],
+      [
+        "T10664",
+        "T11122",
+        1
+      ],
+      [
+        "T10731",
+        "T11902",
+        1
+      ],
+      [
+        "T10731",
+        "T14414",
+        1
+      ],
+      [
+        "T10883",
+        "T11492",
+        1
+      ],
+      [
+        "T10883",
+        "T14414",
+        2
+      ],
+      [
+        "T10959",
+        "T11039",
+        15
+      ],
+      [
+        "T10959",
+        "T11122",
+        7
+      ],
+      [
+        "T10959",
+        "T11370",
+        1
+      ],
+      [
+        "T10959",
+        "T11526",
+        2
+      ],
+      [
+        "T10959",
+        "T11636",
+        1
+      ],
+      [
+        "T10959",
+        "T11902",
+        4
+      ],
+      [
+        "T10959",
+        "T12179",
+        1
+      ],
+      [
+        "T10959",
+        "T12217",
+        3
+      ],
+      [
+        "T10959",
+        "T12260",
+        1
+      ],
+      [
+        "T10959",
+        "T13447",
+        7
+      ],
+      [
+        "T10959",
+        "T14025",
+        2
+      ],
+      [
+        "T10959",
+        "T14207",
+        1
+      ],
+      [
+        "T10959",
+        "T14414",
+        11
+      ],
+      [
+        "T10959",
+        "T14508",
+        1
+      ],
+      [
+        "T10959",
+        "T14516",
+        1
+      ],
+      [
+        "T11039",
+        "T11526",
+        1
+      ],
+      [
+        "T11039",
+        "T12179",
+        1
+      ],
+      [
+        "T11039",
+        "T12217",
+        2
+      ],
+      [
+        "T11039",
+        "T12260",
+        1
+      ],
+      [
+        "T11039",
+        "T13447",
+        7
+      ],
+      [
+        "T11039",
+        "T14207",
+        1
+      ],
+      [
+        "T11039",
+        "T14414",
+        1
+      ],
+      [
+        "T11122",
+        "T11370",
+        1
+      ],
+      [
+        "T11122",
+        "T11902",
+        2
+      ],
+      [
+        "T11122",
+        "T14025",
+        1
+      ],
+      [
+        "T11122",
+        "T14414",
+        2
+      ],
+      [
+        "T11122",
+        "T14508",
+        1
+      ],
+      [
+        "T11492",
+        "T14414",
+        1
+      ],
+      [
+        "T11526",
+        "T12217",
+        1
+      ],
+      [
+        "T11636",
+        "T11902",
+        2
+      ],
+      [
+        "T11636",
+        "T12128",
+        2
+      ],
+      [
+        "T11636",
+        "T12408",
+        3
+      ],
+      [
+        "T11636",
+        "T13904",
+        5
+      ],
+      [
+        "T11636",
+        "T14414",
+        15
+      ],
+      [
+        "T11636",
+        "T14498",
+        1
+      ],
+      [
+        "T11715",
+        "T12887",
+        1
+      ],
+      [
+        "T11715",
+        "T14414",
+        1
+      ],
+      [
+        "T11835",
+        "T12238",
+        1
+      ],
+      [
+        "T11835",
+        "T14414",
+        1
+      ],
+      [
+        "T11902",
+        "T14025",
+        2
+      ],
+      [
+        "T11902",
+        "T14414",
+        7
+      ],
+      [
+        "T12128",
+        "T14414",
+        2
+      ],
+      [
+        "T12238",
+        "T14414",
+        1
+      ],
+      [
+        "T12260",
+        "T13161",
+        1
+      ],
+      [
+        "T12260",
+        "T14414",
+        3
+      ],
+      [
+        "T12408",
+        "T14414",
+        3
+      ],
+      [
+        "T12884",
+        "T14025",
+        1
+      ],
+      [
+        "T12884",
+        "T14414",
+        1
+      ],
+      [
+        "T12887",
+        "T14414",
+        1
+      ],
+      [
+        "T13161",
+        "T14414",
+        1
+      ],
+      [
+        "T13904",
+        "T14414",
+        5
+      ],
+      [
+        "T14025",
+        "T14414",
+        5
+      ],
+      [
+        "T14414",
+        "T14498",
+        1
+      ]
+    ],
+    "communities": [
+      {
+        "id": 0,
+        "label": "Artificial Intelligence in Education",
+        "topic_ids": [
+          "T14414",
+          "T11636",
+          "T11902",
+          "T14025",
+          "T13904",
+          "T10254",
+          "T12260",
+          "T12408",
+          "T10883",
+          "T12128",
+          "T10533",
+          "T10546",
+          "T10731",
+          "T11492",
+          "T12884",
+          "T13161",
+          "T14498"
+        ],
+        "work_count": 39
+      },
+      {
+        "id": 1,
+        "label": "Student Assessment and Feedback",
+        "topic_ids": [
+          "T10959",
+          "T11039",
+          "T11122",
+          "T13447",
+          "T10162",
+          "T12217",
+          "T10021",
+          "T10072",
+          "T11526",
+          "T10181",
+          "T10664",
+          "T11370",
+          "T12179",
+          "T14207",
+          "T14508",
+          "T14516"
+        ],
+        "work_count": 36
+      },
+      {
+        "id": 2,
+        "label": "Education and Critical Thinking Development",
+        "topic_ids": [
+          "T11715",
+          "T12887"
+        ],
+        "work_count": 1
+      },
+      {
+        "id": 3,
+        "label": "Sustainability in Higher Education",
+        "topic_ids": [
+          "T11835",
+          "T12238"
+        ],
+        "work_count": 1
+      }
+    ],
+    "bridges": [
+      "T14414",
+      "T10959",
+      "T11636",
+      "T11039",
+      "T11122"
+    ],
+    "gaps": [
+      {
+        "topic_a": "T11039",
+        "topic_b": "T14414",
+        "together": 1,
+        "expected": 9.6,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10959",
+        "topic_b": "T11636",
+        "together": 1,
+        "expected": 9.07,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T11039",
+        "topic_b": "T11636",
+        "together": 0,
+        "expected": 4.27,
+        "spans_terms": true,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T13447",
+        "topic_b": "T14414",
+        "together": 0,
+        "expected": 4.2,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10959",
+        "topic_b": "T13904",
+        "together": 0,
+        "expected": 2.83,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T11902",
+        "topic_b": "T13447",
+        "together": 0,
+        "expected": 1.05,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T11122",
+        "topic_b": "T13904",
+        "together": 0,
+        "expected": 0.67,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10162",
+        "topic_b": "T11902",
+        "together": 0,
+        "expected": 0.45,
+        "spans_terms": false,
+        "spans_communities": true
+      }
+    ],
+    "work_count": 60,
+    "notice": ""
+  },
+  {
+    "input": "how does light pollution affect pollinators",
+    "topics": {
+      "T10487": {
+        "id": "T10487",
+        "name": "Plant and animal studies",
+        "subfield": "Ecology, Evolution, Behavior and Systematics",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W2141588239",
+          "W2739698864",
+          "W2807996872",
+          "W3152912255",
+          "W3136147489",
+          "W4390698782",
+          "W4366286741",
+          "W4381599008",
+          "W3135980571",
+          "W4402907982",
+          "W2969960116",
+          "W7215204422",
+          "W4220782543",
+          "W2527152433",
+          "W2908789816",
+          "W3094835389"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 144.0
+      },
+      "T11963": {
+        "id": "T11963",
+        "name": "Impact of Light on Environment and Health",
+        "subfield": "Global and Planetary Change",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W2141588239",
+          "W4200281458",
+          "W2739698864",
+          "W2807996872",
+          "W3136147489",
+          "W2186419259",
+          "W4366286741",
+          "W4303444949",
+          "W3135980571",
+          "W2986516680",
+          "W4398239869",
+          "W2908789816",
+          "W3094835389",
+          "W2048971523",
+          "W4223483134",
+          "W4388006711"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 107.5
+      },
+      "T11974": {
+        "id": "T11974",
+        "name": "Lepidoptera: Biology and Taxonomy",
+        "subfield": "Insect Science",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W2141588239",
+          "W3136147489"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T12561": {
+        "id": "T12561",
+        "name": "bioluminescence and chemiluminescence research",
+        "subfield": "Molecular Biology",
+        "field_name": "Biochemistry, Genetics and Molecular Biology",
+        "work_ids": [
+          "W4200281458",
+          "W2186419259",
+          "W4398239869",
+          "W2048971523"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13850": {
+        "id": "T13850",
+        "name": "Night-time city culture",
+        "subfield": "Urban Studies",
+        "field_name": "Social Sciences",
+        "work_ids": [
+          "W4200281458",
+          "W2186419259",
+          "W2986516680",
+          "W4398239869",
+          "W2908789816",
+          "W2048971523"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.5
+      },
+      "T10226": {
+        "id": "T10226",
+        "name": "Land Use and Ecosystem Services",
+        "subfield": "Global and Planetary Change",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W2739698864",
+          "W4381599008",
+          "W3135980571",
+          "W4220782543",
+          "W2527152433",
+          "W4388006711"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10135": {
+        "id": "T10135",
+        "name": "Insect-Plant Interactions and Control",
+        "subfield": "Insect Science",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W2807996872",
+          "W3152912255",
+          "W4390698782",
+          "W2969960116",
+          "W3094835389"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11760": {
+        "id": "T11760",
+        "name": "Plant responses to elevated CO2",
+        "subfield": "Plant Science",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W3152912255",
+          "W4390698782"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11641": {
+        "id": "T11641",
+        "name": "Insect and Pesticide Research",
+        "subfield": "Insect Science",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W4402447117",
+          "W4402907982",
+          "W2527152433"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 2,
+        "betweenness": 36.0
+      },
+      "T10423": {
+        "id": "T10423",
+        "name": "Neurobiology and Insect Physiology Research",
+        "subfield": "Cellular and Molecular Neuroscience",
+        "field_name": "Neuroscience",
+        "work_ids": [
+          "W4402447117"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T10702": {
+        "id": "T10702",
+        "name": "Insect and Arachnid Ecology and Behavior",
+        "subfield": "Insect Science",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W4402447117"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T10005": {
+        "id": "T10005",
+        "name": "Ecology and Vegetation Dynamics Studies",
+        "subfield": "Nature and Landscape Conservation",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W4366286741",
+          "W4381599008",
+          "W2969960116",
+          "W4388006711"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11268": {
+        "id": "T11268",
+        "name": "Light effects on plants",
+        "subfield": "Plant Science",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W4303444949"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T13801": {
+        "id": "T13801",
+        "name": "Urban Arborization and Environmental Studies",
+        "subfield": "Management, Monitoring, Policy and Law",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W4303444949"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10753": {
+        "id": "T10753",
+        "name": "Microplastics and Plastic Pollution",
+        "subfield": "Pollution",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W4402907982"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 2,
+        "betweenness": 0.0
+      },
+      "T10342": {
+        "id": "T10342",
+        "name": "Circadian rhythm and melatonin",
+        "subfield": "Endocrine and Autonomic Systems",
+        "field_name": "Neuroscience",
+        "work_ids": [
+          "W2986516680"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10447": {
+        "id": "T10447",
+        "name": "Environmental Toxicology and Ecotoxicology",
+        "subfield": "Health, Toxicology and Mutagenesis",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W7215204422"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10139": {
+        "id": "T10139",
+        "name": "Heavy metals in environment",
+        "subfield": "Pollution",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W7215204422"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T10190": {
+        "id": "T10190",
+        "name": "Air Quality and Health Impacts",
+        "subfield": "Health, Toxicology and Mutagenesis",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W4220782543"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 0,
+        "betweenness": 0.0
+      },
+      "T11228": {
+        "id": "T11228",
+        "name": "Bat Biology and Ecology Studies",
+        "subfield": "Ecology, Evolution, Behavior and Systematics",
+        "field_name": "Agricultural and Biological Sciences",
+        "work_ids": [
+          "W4223483134"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      },
+      "T10199": {
+        "id": "T10199",
+        "name": "Wildlife Ecology and Conservation",
+        "subfield": "Ecology",
+        "field_name": "Environmental Science",
+        "work_ids": [
+          "W4223483134"
+        ],
+        "lead_term": "how does light pollution affect pollinators",
+        "community": 1,
+        "betweenness": 0.0
+      }
+    },
+    "edges": [
+      [
+        "T10005",
+        "T10135",
+        1
+      ],
+      [
+        "T10005",
+        "T10226",
+        2
+      ],
+      [
+        "T10005",
+        "T10487",
+        3
+      ],
+      [
+        "T10005",
+        "T11963",
+        2
+      ],
+      [
+        "T10135",
+        "T10487",
+        5
+      ],
+      [
+        "T10135",
+        "T11760",
+        2
+      ],
+      [
+        "T10135",
+        "T11963",
+        2
+      ],
+      [
+        "T10139",
+        "T10447",
+        1
+      ],
+      [
+        "T10139",
+        "T10487",
+        1
+      ],
+      [
+        "T10190",
+        "T10226",
+        1
+      ],
+      [
+        "T10190",
+        "T10487",
+        1
+      ],
+      [
+        "T10199",
+        "T11228",
+        1
+      ],
+      [
+        "T10199",
+        "T11963",
+        1
+      ],
+      [
+        "T10226",
+        "T10487",
+        5
+      ],
+      [
+        "T10226",
+        "T11641",
+        1
+      ],
+      [
+        "T10226",
+        "T11963",
+        3
+      ],
+      [
+        "T10342",
+        "T11963",
+        1
+      ],
+      [
+        "T10342",
+        "T13850",
+        1
+      ],
+      [
+        "T10423",
+        "T10702",
+        1
+      ],
+      [
+        "T10423",
+        "T11641",
+        1
+      ],
+      [
+        "T10447",
+        "T10487",
+        1
+      ],
+      [
+        "T10487",
+        "T10753",
+        1
+      ],
+      [
+        "T10487",
+        "T11641",
+        2
+      ],
+      [
+        "T10487",
+        "T11760",
+        2
+      ],
+      [
+        "T10487",
+        "T11963",
+        8
+      ],
+      [
+        "T10487",
+        "T11974",
+        2
+      ],
+      [
+        "T10487",
+        "T13850",
+        1
+      ],
+      [
+        "T10702",
+        "T11641",
+        1
+      ],
+      [
+        "T10753",
+        "T11641",
+        1
+      ],
+      [
+        "T11228",
+        "T11963",
+        1
+      ],
+      [
+        "T11268",
+        "T11963",
+        1
+      ],
+      [
+        "T11268",
+        "T13801",
+        1
+      ],
+      [
+        "T11963",
+        "T11974",
+        2
+      ],
+      [
+        "T11963",
+        "T12561",
+        4
+      ],
+      [
+        "T11963",
+        "T13801",
+        1
+      ],
+      [
+        "T11963",
+        "T13850",
+        6
+      ],
+      [
+        "T12561",
+        "T13850",
+        4
+      ]
+    ],
+    "communities": [
+      {
+        "id": 0,
+        "label": "Plant and animal studies",
+        "topic_ids": [
+          "T10487",
+          "T10226",
+          "T10135",
+          "T10005",
+          "T11760",
+          "T10139",
+          "T10190",
+          "T10447"
+        ],
+        "work_count": 17
+      },
+      {
+        "id": 1,
+        "label": "Impact of Light on Environment and Health",
+        "topic_ids": [
+          "T11963",
+          "T13850",
+          "T12561",
+          "T11974",
+          "T10199",
+          "T10342",
+          "T11228",
+          "T11268",
+          "T13801"
+        ],
+        "work_count": 16
+      },
+      {
+        "id": 2,
+        "label": "Insect and Pesticide Research",
+        "topic_ids": [
+          "T11641",
+          "T10423",
+          "T10702",
+          "T10753"
+        ],
+        "work_count": 3
+      }
+    ],
+    "bridges": [
+      "T10487",
+      "T11963",
+      "T11641",
+      "T13850"
+    ],
+    "gaps": [
+      {
+        "topic_a": "T10487",
+        "topic_b": "T13850",
+        "together": 1,
+        "expected": 3.84,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10487",
+        "topic_b": "T12561",
+        "together": 0,
+        "expected": 2.56,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T11641",
+        "topic_b": "T11963",
+        "together": 0,
+        "expected": 1.92,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10226",
+        "topic_b": "T13850",
+        "together": 0,
+        "expected": 1.44,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10226",
+        "topic_b": "T12561",
+        "together": 0,
+        "expected": 0.96,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10135",
+        "topic_b": "T11641",
+        "together": 0,
+        "expected": 0.6,
+        "spans_terms": false,
+        "spans_communities": true
+      },
+      {
+        "topic_a": "T10005",
+        "topic_b": "T10135",
+        "together": 1,
+        "expected": 0.8,
+        "spans_terms": false,
+        "spans_communities": false
+      }
+    ],
+    "work_count": 25,
+    "notice": ""
+  }
+]

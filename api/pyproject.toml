@@ -37,3 +37,7 @@ dev = [
 eval = [
     "pyyaml>=6.0.5",
 ]
+
+[tool.ruff]
+line-length = 100
+src = ["."]  # so that "app" is treated as this project's own package from any folder

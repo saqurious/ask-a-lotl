@@ -5,13 +5,18 @@ import time
 from dataclasses import asdict, dataclass, field
 from itertools import combinations, zip_longest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from app.clients.openalex import OpenAlexClient, OpenAlexError
 from app.pipeline.normalize import keyword_hash, normalize_terms
 
 POOL_SIZE = 60
 CACHE_TTL_SECONDS = 7 * 24 * 3600
-CACHE_VERSION = "v2"  # change this when queries or merging change
+CACHE_VERSION = "v4"  # change this when queries or merging change
+# Archives where anyone can upload without peer review.
+EXCLUDED_DOI_PREFIXES = ("https://doi.org/10.5281/",  # Zenodo
+                         "https://doi.org/10.6084/")  # figshare
+EXCLUDED_HOSTS = ("zenodo.org", "figshare.com")  # for records without such a DOI
 
 
 @dataclass
@@ -25,6 +30,7 @@ class Work:
     topics: list[dict]
     authors: list[str] = field(default_factory=list)  # in the order on the paper
     matched: list[str] = field(default_factory=list)  # queries that found it
+    url: str = ""  # where a reader can find the paper
 
 
 @dataclass
@@ -45,6 +51,26 @@ def rebuild_abstract(index: dict[str, list[int]] | None) -> str:
     return " ".join(word for _, word in words)
 
 
+def paper_url(raw: dict) -> str:
+    """The page of the copy closest to the published one, else the DOI, else nothing.
+
+    Only web addresses are accepted, because this becomes a link on screen.
+    """
+    location = raw.get("primary_location") or {}
+    for url in (location.get("landing_page_url"), raw.get("doi")):
+        if url and url.lower().startswith(("https://", "http://")):
+            return url
+    return ""
+
+
+def is_excluded(work: Work) -> bool:
+    """No page to send a reader to, or an open-upload archive."""
+    if not work.url or (work.doi or "").lower().startswith(EXCLUDED_DOI_PREFIXES):
+        return True
+    host = urlsplit(work.url).hostname or ""
+    return any(host == name or host.endswith(f".{name}") for name in EXCLUDED_HOSTS)
+
+
 def parse_work(raw: dict) -> Work:
     topics = [
         {"id": t["id"].rsplit("/", 1)[-1], "name": t.get("display_name", ""),
@@ -60,6 +86,7 @@ def parse_work(raw: dict) -> Work:
         cited_by=raw.get("cited_by_count") or 0, topics=topics,
         authors=[name for a in raw.get("authorships") or []
                  if (name := (a.get("author") or {}).get("display_name"))],
+        url=paper_url(raw),
     )
 
 
@@ -75,7 +102,7 @@ def _params(expression: str) -> dict[str, str]:
     return {"filter": f"title_and_abstract.search:{expression},is_retracted:false"}
 
 
-def build_queries(terms: list[str]) -> list[tuple[str, dict[str, str]]]:
+def build_queries(terms: list[str], min_year: int = 0) -> list[tuple[str, dict[str, str]]]:
     """Pairs come first so the intersections fill the pool before single terms."""
     queries = [(f"{a} + {b}", _params(f"{_phrase(a)} AND {_phrase(b)}"))
                for a, b in combinations(terms, 2)]
@@ -84,6 +111,9 @@ def build_queries(terms: list[str]) -> list[tuple[str, dict[str, str]]]:
             queries.append((term, {"search": term, "filter": "is_retracted:false"}))
         else:
             queries.append((term, _params(term)))
+    if min_year:
+        for _, params in queries:
+            params["filter"] += f",from_publication_date:{min_year}-01-01"
     return queries
 
 
@@ -96,6 +126,8 @@ def merge(result_lists: list[tuple[str, list[dict]]], pair_count: int) -> list[W
         for row in zip_longest(*labelled):
             for label, raw in filter(None, row):
                 work = parse_work(raw)
+                if is_excluded(work):
+                    continue
                 title_key = " ".join(work.title.lower().split())
                 existing = work.id if work.id in chosen else titles.get(title_key)
                 if existing:
@@ -135,15 +167,15 @@ class FileCache:
 
 
 async def retrieve(text: str, client: OpenAlexClient, cache: FileCache | None = None,
-                   refresh: bool = False) -> Pool:
+                   refresh: bool = False, min_year: int = 0) -> Pool:
     terms = normalize_terms(text)
-    key = keyword_hash(terms)
+    key = keyword_hash(terms) + (f"-from{min_year}" if min_year else "")
     cached = cache.get(key) if cache else None
     if cached and not refresh and cached[1] < CACHE_TTL_SECONDS:
         return Pool(terms, cached[0], from_cache=True)
 
     # Sorted, so that the same terms in any order give the same pool.
-    queries = build_queries(sorted(terms))
+    queries = build_queries(sorted(terms), min_year)
     pages = await asyncio.gather(
         *(client.search_works(params) for _, params in queries), return_exceptions=True
     )

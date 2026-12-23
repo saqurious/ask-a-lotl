@@ -6,7 +6,7 @@ from typing import Self
 import httpx
 
 FIELDS = ("id,display_name,publication_year,doi,cited_by_count,authorships,"
-          "abstract_inverted_index,topics")
+          "abstract_inverted_index,topics,primary_location")
 
 
 class OpenAlexError(Exception):

@@ -1,0 +1,154 @@
+[
+  {
+    "input": "clinical trials, drug development, pharmaceutical research, ai in clinical research",
+    "hub": "AI across drug development and clinical trials",
+    "clusters": [
+      {
+        "id": "c1",
+        "label": "AI in Drug Discovery",
+        "summary": "Machine learning and computational methods are used to find, design and formulate drug candidates in pharmaceutical R&D.",
+        "topics": [
+          "Computational Drug Discovery Methods",
+          "Artificial Intelligence Applications",
+          "Pharmaceutical studies and practices",
+          "Pharmaceutical industry and healthcare",
+          "Machine Learning in Healthcare",
+          "Nanoparticle-Based Drug Delivery",
+          "Drug Solubulity and Delivery Systems"
+        ],
+        "pair": [
+          "Computational Drug Discovery Methods",
+          "Pharmaceutical industry and healthcare"
+        ],
+        "gap": {
+          "id": "g1",
+          "title": "Linking Discovery-Stage AI Predictions to Clinical Trial Outcomes",
+          "text": "Reviews describe AI in discovery (ADMET, virtual screening) and separately in trial design and duration prediction. Can discovery-stage computational predictions be linked to trial features, such as duration, so that early model outputs inform downstream clinical planning and attrition?",
+          "work_ids": [
+            "W7131213265",
+            "W7166182194",
+            "W3183046872",
+            "W4391551408"
+          ],
+          "topics": [
+            "Computational Drug Discovery Methods",
+            "Pharmaceutical industry and healthcare"
+          ],
+          "domain": "Pharmacology, Toxicology and Pharmaceutics",
+          "one_sided": true
+        },
+        "note": ""
+      },
+      {
+        "id": "c2",
+        "label": "AI-Driven Trial Design",
+        "summary": "AI and statistical methods help design, optimize, simulate and run clinical trials more adaptively and efficiently.",
+        "topics": [
+          "Artificial Intelligence in Healthcare and Education",
+          "Statistical Methods in Clinical Trials",
+          "Artificial Intelligence in Healthcare",
+          "Statistical Methods and Bayesian Inference",
+          "Optimal Experimental Design Methods",
+          "Simulation Techniques and Applications",
+          "Electronic Health Records Systems",
+          "AI in cancer detection"
+        ],
+        "pair": [
+          "Statistical Methods in Clinical Trials",
+          "Artificial Intelligence Applications"
+        ],
+        "gap": {
+          "id": "g2",
+          "title": "Linking AI Duration Prediction to Adaptive Trial Design",
+          "text": "Can AI-based trial duration prediction, built on rich protocol features, be combined with adaptive-design statistics so interim modifications are planned and validated against forecast timelines, and how would regulators assess such hybrid designs?",
+          "work_ids": [
+            "W7131213265",
+            "W7225127791",
+            "W7202185853"
+          ],
+          "topics": [
+            "Statistical Methods in Clinical Trials",
+            "Artificial Intelligence Applications"
+          ],
+          "domain": "Mathematics",
+          "one_sided": true
+        },
+        "note": ""
+      },
+      {
+        "id": "c3",
+        "label": "Ethics and Regulation",
+        "summary": "Ethical, regulatory and equity questions arise as clinical research is globalized and AI is adopted.",
+        "topics": [
+          "Ethics in Clinical Research",
+          "Biomedical Ethics and Regulation",
+          "Ethics and Social Impacts of AI",
+          "Animal testing and alternatives",
+          "Clinical practice guidelines implementation"
+        ],
+        "pair": [
+          "Computational Drug Discovery Methods",
+          "Ethics in Clinical Research"
+        ],
+        "gap": {
+          "id": "g3",
+          "title": "Ethical Oversight of AI Across Globalized Trials",
+          "text": "As AI-driven discovery and trial tools spread, and trials move to low-income settings with variable ethical oversight, how can AI-specific validation, bias and accountability standards be harmonized so that globally recruited participants are protected and represented?",
+          "work_ids": [
+            "W2154309667",
+            "W7152134398",
+            "W2112985644",
+            "W4414089821"
+          ],
+          "topics": [
+            "Computational Drug Discovery Methods",
+            "Ethics in Clinical Research"
+          ],
+          "domain": "Medicine",
+          "one_sided": false
+        },
+        "note": ""
+      },
+      {
+        "id": "c4",
+        "label": "Neurodegenerative Drug Development",
+        "summary": "Alzheimer's and dementia trials and drug pipelines are a key disease area with scope for AI support.",
+        "topics": [
+          "Dementia and Cognitive Impairment Research",
+          "Alzheimer's disease research and treatments",
+          "Cholinesterase and Neurodegenerative Diseases",
+          "Biomarkers in Disease Mechanisms"
+        ],
+        "pair": [
+          "Alzheimer's disease research and treatments",
+          "Artificial Intelligence in Healthcare and Education"
+        ],
+        "gap": {
+          "id": "g4",
+          "title": "AI-Driven Trial Design for Alzheimer's Pipelines",
+          "text": "Alzheimer's trials have mostly failed or been discontinued, and AI is proposed for recruitment, stratification and monitoring. Can AI-based cohort stratification and trial design measurably improve success in Alzheimer's trials, across the many mechanisms in the pipeline?",
+          "work_ids": [
+            "W4285132881",
+            "W4401806028",
+            "W7167602870",
+            "W7152134398"
+          ],
+          "topics": [
+            "Alzheimer's disease research and treatments",
+            "Artificial Intelligence in Healthcare and Education"
+          ],
+          "domain": "Neuroscience",
+          "one_sided": false
+        },
+        "note": ""
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1",
+    "clusters_seconds": 3.950177100021392,
+    "total_seconds": 9.875759100075811,
+    "prompt_tokens": 24483,
+    "completion_tokens": 972,
+    "calls": 5
+  }
+]
