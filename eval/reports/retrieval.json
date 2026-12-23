@@ -1,9 +1,9 @@
 [
   {
     "input": "sleep, adolescent mental health, social media",
-    "seconds": 0.0,
-    "cost_usd": 0.0,
-    "from_cache": true,
+    "seconds": 3.16,
+    "cost_usd": 0.006,
+    "from_cache": false,
     "without_abstract": 12,
     "from_pairs": 60,
     "warnings": [],
@@ -36,6 +36,12 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Suman K.R. Baddam",
+          "Craig A. Canapari",
+          "Stefon J. R. van Noordt",
+          "Michael J. Crowley"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -70,6 +76,9 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Michelle J. O\u2019Reilly"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -102,6 +111,12 @@
             "subfield": "Communication",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Anushree Tandon",
+          "Puneet Kaur",
+          "Amandeep Dhir",
+          "Matti M\u00e4ntym\u00e4ki"
         ],
         "matched": [
           "sleep + social media",
@@ -137,6 +152,11 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Brian H. Calhoun",
+          "Ty Andrew Ridenour",
+          "Diana H. Fishbein"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -169,6 +189,12 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Amy C. Orben",
+          "Adrian Meier",
+          "Tim Dalgleish",
+          "Sarah\u2010Jayne Blakemore"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -203,6 +229,12 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Nurcan Akba\u015f G\u00fcne\u015f",
+          "Derya \u0130ren Akb\u0131y\u0131k",
+          "Cenk Aypak",
+          "S\u00fcleyman G\u00f6rpelio\u011flu"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -236,6 +268,18 @@
             "field": "Neuroscience"
           }
         ],
+        "authors": [
+          "\u00c9velyne Touchette",
+          "Gabrielle Fr\u00e9chette\u2010Boilard",
+          "Dominique Petit",
+          "Marie\u2010Claude Geoffroy",
+          "Marie\u2010H\u00e9l\u00e8ne Pennestri",
+          "Sylvana M. C\u00f4t\u00e9",
+          "Richard Ernest Tremblay",
+          "Am\u00e9lie Petitclerc",
+          "Michel Boivin",
+          "Jacques Yves Montplaisir"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -268,6 +312,10 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Zhiying Yue",
+          "Michael Rich"
         ],
         "matched": [
           "adolescent mental health + social media",
@@ -303,6 +351,11 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Winneke A. van der Schuur",
+          "Susanne E. Baumgartner",
+          "Sindy R. Sumter"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -335,6 +388,12 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Tiffany Yip",
+          "Mingjun Xie",
+          "Heining Cham",
+          "Mona El\u2010Sheikh"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -369,6 +428,14 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "I Ketut Yakobus",
+          "Hatty Suat",
+          "Kurniawati Kurniawati",
+          "Zulham Zulham",
+          "Rahmat Pannyiwi",
+          "Dito Anurogo"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -401,6 +468,13 @@
             "subfield": "Experimental and Cognitive Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Jessica C. Levenson",
+          "Ariel S. Shensa",
+          "Jaime E. Sidani",
+          "Jason B. Colditz",
+          "Brian A. Primack"
         ],
         "matched": [
           "sleep + social media"
@@ -435,6 +509,9 @@
             "field": "Neuroscience"
           }
         ],
+        "authors": [
+          "Xue Lei"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -467,6 +544,11 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Patti M. Valkenburg",
+          "Adrian Meier",
+          "Ine Beyens"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -501,6 +583,14 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Oli Ahmed",
+          "Erin Ingrid Walsh",
+          "Amy Dawel",
+          "Khawlah Alateeq",
+          "Daniela Andrea Espinoza Oyarce",
+          "Nicolas Cherbuin"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -533,6 +623,9 @@
             "subfield": "Endocrine and Autonomic Systems",
             "field": "Neuroscience"
           }
+        ],
+        "authors": [
+          "Leila Tarokh"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -567,6 +660,16 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Tariq Masri-Zada",
+          "Suren Martirosyan",
+          "Alexander Abdou",
+          "Ryan Barbar",
+          "Samuel Kades",
+          "Hassan Makki",
+          "Grant Haley",
+          "Devendra Kumar Agrawal"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -599,6 +702,10 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "\u00c7al\u0131k Veli KO\u00c7AK",
+          "Selin \u015eim\u015fek"
         ],
         "matched": [
           "sleep + social media"
@@ -633,6 +740,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Arianna Sala",
+          "Lorenzo Porcaro",
+          "Em\u00edlia G\u00f3mez"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -665,6 +777,10 @@
             "subfield": "Communication",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Luis Roberto Rivera Flecher",
+          "Carolina Alexandra Guijarro Orozco"
         ],
         "matched": [
           "sleep + social media"
@@ -699,6 +815,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Jack S. Peltz",
+          "Ronald David Rogge",
+          "Thomas G. O\u2019Connor"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -731,6 +852,12 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Yvonne J. Kelly",
+          "Afshin Zilanawala",
+          "Cara L. Booker",
+          "Amanda Sacker"
         ],
         "matched": [
           "adolescent mental health + social media",
@@ -766,6 +893,12 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "J\u00e9ssica Vertuan Rufino",
+          "Renne Rodrigues",
+          "Arthur Eumann Mesas",
+          "Camilo Molino Guidoni"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -798,6 +931,10 @@
             "subfield": "Epidemiology",
             "field": "Medicine"
           }
+        ],
+        "authors": [
+          "Jiayi Zheng",
+          "Divyangana Rakesh"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -832,6 +969,13 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Nilton David V\u00edlchez Galarza",
+          "Jos\u00e9 Francisco Via y Rada Vittes",
+          "Julia Marleni Martin Marcelo",
+          "Nataly Castro Palomino",
+          "Luis Angel Huaynate Espejo"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -864,6 +1008,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Lauren E. Hale",
+          "Lauren E. Hartstein",
+          "Tolga Atilla Ceranoglu"
         ],
         "matched": [
           "sleep + social media"
@@ -898,6 +1047,13 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Justin Ison",
+          "Audrey Hardey",
+          "Isabella D. Wright",
+          "Kara McRae Duraccio",
+          "Daniel B. Kay"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -930,6 +1086,12 @@
             "subfield": "Social Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Milton Anguyo",
+          "Joel Masete",
+          "Magdalen Akia",
+          "Henry Drasiku"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -964,6 +1126,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Chengjia Zhao"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -996,6 +1161,14 @@
             "subfield": "Endocrine and Autonomic Systems",
             "field": "Neuroscience"
           }
+        ],
+        "authors": [
+          "Mari Hysing",
+          "Ove Heradstveit",
+          "Allison G. Harvey",
+          "Sondre Aasen Nilsen",
+          "Tormod B\u00f8e",
+          "B\u00f8rge Sivertsen"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -1030,6 +1203,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Hannah C. Flynn",
+          "Sandra L. Mote",
+          "Brenna L. Morse"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -1062,6 +1240,13 @@
             "subfield": "Experimental and Cognitive Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Amandeep Dhir",
+          "Shalini Talwar",
+          "Puneet Kaur",
+          "Sunil Budhiraja",
+          "A.K.M. Najmul Islam"
         ],
         "matched": [
           "sleep + social media"
@@ -1096,6 +1281,19 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Laurence Blanchard",
+          "Kaitlin Conway-Moore",
+          "Anaely Aguiar",
+          "Furkan \u00d6nal",
+          "Harry Rutter",
+          "Arnfinn Helleve",
+          "Emmanuel C. Nwosu",
+          "Jane Falcone",
+          "Natalie Savona",
+          "Emma Jane Boyland",
+          "C\u00e9cile Knai"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -1128,6 +1326,12 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Danny Jucheng Yu",
+          "Yun Kwok Wing",
+          "Tim M. H. Li",
+          "Ngan Yin Chan"
         ],
         "matched": [
           "sleep + social media"
@@ -1162,6 +1366,9 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Ekaterina Sadikova"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -1194,6 +1401,12 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Rea Alonzo",
+          "Junayd Hussain",
+          "Saverio Stranges",
+          "Kelly K. Anderson"
         ],
         "matched": [
           "sleep + social media"
@@ -1228,6 +1441,13 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Siti Maisarah",
+          "Nurhikma Umar",
+          "Syahraeni Syahraeni",
+          "Nabila Yusriyyah",
+          "Sitti Hardiyanti Arhas"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -1260,6 +1480,11 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Nadine Agyapong-Opoku",
+          "Felix Agyapong-Opoku",
+          "Andrew James Greenshaw"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -1294,6 +1519,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Manjur Kolhar",
+          "Raisa Nazir Ahmed Kazi",
+          "Abdalla Abdelrahim Mohamed Alameen"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -1326,6 +1556,9 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "The Lancet Psychiatry"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -1360,6 +1593,12 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Crystal T. Nguyen",
+          "Mary Adakama",
+          "Miles P. Reyes",
+          "Ijeoma Ijeaku"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -1392,6 +1631,9 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Monika Svetikait\u0117"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -1426,6 +1668,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Matthew H. Soldano",
+          "Chase Goldberg",
+          "Mill Etienne"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -1458,6 +1705,11 @@
             "subfield": "Experimental and Cognitive Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Renee Garett",
+          "Sam Liu",
+          "Sean D. Young"
         ],
         "matched": [
           "sleep + social media"
@@ -1492,6 +1744,12 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Nina Higson\u2010Sweeney",
+          "Maria Elizabeth Loades",
+          "Rachel M. Hiller",
+          "Rebecca K. Read"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -1524,6 +1782,13 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Jasseer Jabbar",
+          "Shibu Dharmarajan",
+          "Ritu Priya Raveendranathan",
+          "Devanand Syamkumar",
+          "Alisha Jasseer"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -1558,6 +1823,11 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Azar Pirdehghan",
+          "Edris Khezmeh",
+          "Soheila Panahi"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -1590,6 +1860,9 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Statistics Canada"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -1624,6 +1897,9 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "\u0423\u0441\u0438\u043a \u0414\u043c\u0438\u0442\u0440\u0438\u0439 \u0410\u043d\u0434\u0440\u0435\u0435\u0432\u0438\u0447"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -1656,6 +1932,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Holly Scott",
+          "Heather Cleland Woods"
         ],
         "matched": [
           "sleep + social media"
@@ -1690,6 +1970,13 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Giulia Pecora",
+          "Fiorenzo Laghi",
+          "Emma Baumgartner",
+          "Anna Di Norcia",
+          "Stefania Sette"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -1722,6 +2009,10 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Brandie Walton",
+          "Denise Rizzolo"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -1756,6 +2047,12 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Shanyan Lin",
+          "Claudio Longobardi",
+          "Francesca Giovanna Maria Gastaldi",
+          "Matteo Angelo Fabris"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -1788,6 +2085,11 @@
             "subfield": "Clinical Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Denia Rahmayanthi",
+          "Marisa Fransiska Moeliono",
+          "Lenny Kendhawati"
         ],
         "matched": [
           "adolescent mental health + sleep"
@@ -1822,6 +2124,9 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Dimitra Hartas"
+        ],
         "matched": [
           "adolescent mental health + social media"
         ]
@@ -1854,6 +2159,13 @@
             "subfield": "Communication",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Yang Chen",
+          "Siyao Li",
+          "Yu Tian",
+          "Dan Li",
+          "Huazhan Yin"
         ],
         "matched": [
           "sleep + social media"
@@ -1888,6 +2200,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Jyoti Prakash"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -1920,6 +2235,9 @@
             "subfield": "Social Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Xilin Zeng"
         ],
         "matched": [
           "adolescent mental health + social media"
@@ -1954,6 +2272,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Akansha Ashok Yewale Akansha Ashok Yewale"
+        ],
         "matched": [
           "sleep + social media"
         ]
@@ -1987,6 +2308,10 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Wenyan Zhang",
+          "Jingmiao Zhang"
+        ],
         "matched": [
           "adolescent mental health + sleep"
         ]
@@ -1995,7 +2320,7 @@
   },
   {
     "input": "PeopleSoft, oracle HCM, HR analytics",
-    "seconds": 1.87,
+    "seconds": 1.35,
     "cost_usd": 0.006,
     "from_cache": false,
     "without_abstract": 8,
@@ -2031,6 +2356,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Basheer Ahamed A"
+        ],
         "matched": [
           "hr analytics + oracle hcm"
         ]
@@ -2063,6 +2391,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Kranthi Kumar Routhu"
         ],
         "matched": [
           "oracle hcm + peoplesoft"
@@ -2097,6 +2428,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Akshun Chhapola"
+        ],
         "matched": [
           "hr analytics + oracle hcm"
         ]
@@ -2129,6 +2463,10 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Janet H. Marler",
+          "John W. Boudreau"
         ],
         "matched": [
           "hr analytics"
@@ -2163,6 +2501,13 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Md Abul Khair",
+          "Kumar Kodyvaur Krishna Murthy",
+          "Saketh Reddy Cheruku",
+          "S. K. Jain",
+          "Raghav Agarwal"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -2195,6 +2540,9 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Tony Neaton"
         ],
         "matched": [
           "peoplesoft"
@@ -2229,6 +2577,10 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Salvatore V. Falletta",
+          "Wendy L. Combs"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -2261,6 +2613,13 @@
             "subfield": "Information Systems",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Md Abul Khair",
+          "Amit Mangal",
+          "Swetha Singiri",
+          "Akshun Chhapola",
+          "Om Goel"
         ],
         "matched": [
           "oracle hcm"
@@ -2295,6 +2654,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "David Kurtz"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -2327,6 +2689,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Katharina Simbeck"
         ],
         "matched": [
           "hr analytics"
@@ -2361,6 +2726,13 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Md Abul Khair",
+          "Srikanthudu Avancha",
+          "Bipin Gajbhiye",
+          "Punit Goel",
+          "Arpit Jain"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -2393,6 +2765,9 @@
             "subfield": "Hardware and Architecture",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Aaron Engelsrud"
         ],
         "matched": [
           "peoplesoft"
@@ -2427,6 +2802,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Alec R. Levenson"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -2459,6 +2837,13 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Md Abul Khair",
+          "Venkata Ramanaiah Chintha",
+          "Vishesh Narendra Pamadi",
+          "Shubham Jain",
+          "S. K. Jain"
         ],
         "matched": [
           "oracle hcm"
@@ -2493,6 +2878,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Satnam Purewal"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -2525,6 +2913,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Anna Maria Karma\u0144ska"
         ],
         "matched": [
           "hr analytics"
@@ -2559,6 +2950,13 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Md Abul Khair",
+          "Pattabi Rama Rao Thumati",
+          "Pavan Kanchi",
+          "Ujjawal Jain",
+          "Punit Goel"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -2591,6 +2989,10 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Darrell Bilbrey",
+          "Kisha Gunter"
         ],
         "matched": [
           "peoplesoft"
@@ -2625,6 +3027,12 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Pauli Dahlbom",
+          "Noora Siikanen",
+          "Pasi Sajasalo",
+          "Marko J\u00e4rvenp\u00e4\u00e4"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -2657,6 +3065,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Mark Bowen"
         ],
         "matched": [
           "oracle hcm"
@@ -2691,6 +3102,10 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Martin R. Edwards",
+          "Edwards, Kirsten"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -2723,6 +3138,9 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Punit Goel"
         ],
         "matched": [
           "oracle hcm"
@@ -2757,6 +3175,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Stewart S. Miller"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -2789,6 +3210,9 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Abdul Quddus Mohammed"
         ],
         "matched": [
           "hr analytics"
@@ -2823,6 +3247,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Anusha Atluri"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -2855,6 +3282,9 @@
             "subfield": "Hardware and Architecture",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Aaron Engelsrud"
         ],
         "matched": [
           "peoplesoft"
@@ -2889,6 +3319,10 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Vicen\u00e7 Fern\u00e1ndez",
+          "Eva Gallardo-Gallardo"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -2921,6 +3355,9 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Srinivasa Kalyan Immadi"
         ],
         "matched": [
           "oracle hcm"
@@ -2955,6 +3392,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Aaron Engelsrud"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -2987,6 +3427,11 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Fermin Diez",
+          "Mark H.R. Bussin",
+          "Venessa Lee"
         ],
         "matched": [
           "hr analytics"
@@ -3021,6 +3466,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Anusha Atluri"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -3053,6 +3501,11 @@
             "subfield": "Information Systems",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Lynn Sharp Paine",
+          "Guhan Subramanian",
+          "David Millstone"
         ],
         "matched": [
           "peoplesoft"
@@ -3087,6 +3540,13 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Weena Yancey M Momin",
+          "M Momin",
+          "Research Scholar",
+          "Kushendra Mishra Head",
+          "Kushendra Mishra"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -3119,6 +3579,9 @@
             "subfield": "Management Science and Operations Research",
             "field": "Decision Sciences"
           }
+        ],
+        "authors": [
+          "Anusha Atluri"
         ],
         "matched": [
           "oracle hcm"
@@ -3153,6 +3616,10 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Yefim Somin",
+          "Leonid Gross"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -3185,6 +3652,18 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Weam Tunsi",
+          "Rana Abu Tayyoun",
+          "Mohammed Azzam Othman",
+          "Yahya Saleh",
+          "Ramiz Assaf",
+          "Ali Bakir",
+          "Mohammad A. Kanan",
+          "Ruaa Binsaddig",
+          "Nidal Mahmoud Al-Ramahi",
+          "Abdalmuttaleb M. A. Musleh Al-Sartawi"
         ],
         "matched": [
           "hr analytics"
@@ -3219,6 +3698,9 @@
             "field": "Decision Sciences"
           }
         ],
+        "authors": [
+          "Kranthi Kumar Routhu"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -3251,6 +3733,9 @@
             "subfield": "Software",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "David Kurtz"
         ],
         "matched": [
           "peoplesoft"
@@ -3285,6 +3770,11 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "R. Navodya Gurusinghe",
+          "B.J.H. Arachchige",
+          "N. W. K. D. K. Dayarathna"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -3317,6 +3807,9 @@
             "subfield": "Gender Studies",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Kranthi Kumar Routhu"
         ],
         "matched": [
           "oracle hcm"
@@ -3351,6 +3844,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Aaron Engelsrud"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -3383,6 +3879,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Catherine Dawson"
         ],
         "matched": [
           "hr analytics"
@@ -3417,6 +3916,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Gaurav Raj"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -3449,6 +3951,9 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Aaron Engelsrud"
         ],
         "matched": [
           "peoplesoft"
@@ -3483,6 +3988,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Kranthi Kumar Routhu"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -3515,6 +4023,9 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Terry Sanchez"
         ],
         "matched": [
           "peoplesoft"
@@ -3549,6 +4060,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Hila Chalutz\u2013Ben Gal"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -3581,6 +4095,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Anusha Atluri"
         ],
         "matched": [
           "oracle hcm"
@@ -3615,6 +4132,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Balaji Raghavendra Sundeep Vemula"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -3647,6 +4167,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Anusha Atluri"
         ],
         "matched": [
           "oracle hcm"
@@ -3681,6 +4204,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Lynn Anderson"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -3713,6 +4239,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Anusha Atluri"
         ],
         "matched": [
           "oracle hcm"
@@ -3747,6 +4276,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Terry Sanchez"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -3779,6 +4311,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Krisztian Kremer"
         ],
         "matched": [
           "hr analytics"
@@ -3813,6 +4348,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Madhavi"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -3845,6 +4383,10 @@
             "subfield": "Management Information Systems",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Yefim Somin",
+          "Leonid Gross"
         ],
         "matched": [
           "peoplesoft"
@@ -3879,6 +4421,12 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Joonghak Lee",
+          "Jihoon Song",
+          "Eungene Jeon",
+          "Hyun-jung Song"
+        ],
         "matched": [
           "hr analytics"
         ]
@@ -3911,6 +4459,9 @@
             "subfield": "Organizational Behavior and Human Resource Management",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Anusha Atluri"
         ],
         "matched": [
           "oracle hcm"
@@ -3945,6 +4496,9 @@
             "field": "Economics, Econometrics and Finance"
           }
         ],
+        "authors": [
+          "B. Rajesh Kumar"
+        ],
         "matched": [
           "peoplesoft"
         ]
@@ -3978,6 +4532,9 @@
             "field": "Business, Management and Accounting"
           }
         ],
+        "authors": [
+          "Munish Kumar"
+        ],
         "matched": [
           "oracle hcm"
         ]
@@ -3986,9 +4543,9 @@
   },
   {
     "input": "large language models, formative assessment, higher education",
-    "seconds": 0.0,
-    "cost_usd": 0.0,
-    "from_cache": true,
+    "seconds": 1.26,
+    "cost_usd": 0.006,
+    "from_cache": false,
     "without_abstract": 9,
     "from_pairs": 60,
     "warnings": [],
@@ -4022,6 +4579,11 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Joyce Wangui Gikandi",
+          "Donna Morrow",
+          "Niki E. Davis"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -4054,6 +4616,11 @@
             "subfield": "Computer Science Applications",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Charith Narreddy",
+          "Steve Joordens",
+          "Sapolnach Prompiengchai"
         ],
         "matched": [
           "formative assessment + large language models",
@@ -4089,6 +4656,11 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Silvia Milano",
+          "Joshua Aaron McGrane",
+          "Sabina Leonelli"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -4121,6 +4693,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Rebecca Morris",
+          "Thomas W. Perry",
+          "Lindsey Wardle"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -4155,6 +4732,16 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Radhika Sreedhar",
+          "Linda Chang",
+          "Ananya Gangopadhyaya",
+          "Peggy Woziwodzki Shiels",
+          "Julie Loza",
+          "Euna Chi",
+          "Elizabeth Gabel",
+          "Yoon Soo Park"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -4187,6 +4774,13 @@
             "subfield": "Marketing",
             "field": "Business, Management and Accounting"
           }
+        ],
+        "authors": [
+          "Defne Yigci",
+          "Merve Ery\u0131lmaz",
+          "Ail K. Yetisen",
+          "Sava\u015f Ta\u015fo\u011flu",
+          "Aydogan \u00d6zcan"
         ],
         "matched": [
           "higher education + large language models"
@@ -4221,6 +4815,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Zwelijongile Gaylard Baleni"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -4253,6 +4850,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Claire Garman",
+          "Hui Jin",
+          "Cynthia Lima"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -4287,6 +4889,12 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Samuli Laato",
+          "Benedikt Morschheuser",
+          "Juho Hamari",
+          "Jari Bj\u00f6rne"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -4319,6 +4927,9 @@
             "subfield": "Developmental and Educational Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Mantz Yorke"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -4353,6 +4964,10 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Hideya Matsukawa",
+          "Chiaki Iwasaki"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -4385,6 +5000,19 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Tariq Alqahtani",
+          "Hisham A. Badreldin",
+          "Mohammed Abdulrahman Alrashed",
+          "Abdulrahman I. Alshaya",
+          "Sahar S. Alghamdi",
+          "Khalid Bin Saleh",
+          "Shuroug A. Alowais",
+          "Omar A. Alshaya",
+          "Ishrat Rahman",
+          "Majed S. Al Yami",
+          "Abdulkareem M. Albekairy"
         ],
         "matched": [
           "higher education + large language models"
@@ -4419,6 +5047,14 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Natalia Evgenievna Sudakova",
+          "Tatyana N. Savina",
+          "Alfiya Rafisovna Masalimova",
+          "Mikhail N. Mikhaylovsky",
+          "\u041a\u0430\u0440\u0430\u043d\u0434\u0435\u0435\u0432\u0430 \u041b\u044e\u0434\u043c\u0438\u043b\u0430 \u0413\u0435\u043e\u0440\u0433\u0438\u0435\u0432\u043d\u0430",
+          "Sergei P. Zhdanov"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -4451,6 +5087,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Mahimaben Panjabi",
+          "Vijay Makwana"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -4485,6 +5125,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Iris Cristina Pel\u00e1ez\u2010S\u00e1nchez",
+          "Davis Velarde-Camaqui",
+          "Leonardo David Glasserman\u2010Morales"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -4517,6 +5162,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Anders J\u00f6nsson",
+          "Urban Eriksson"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -4551,6 +5200,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Jos\u00e9 S. Torrecilla",
+          "Carlos L\u00f3pez Pingarr\u00f3n",
+          "Kelvin de Jes\u00fas Bele\u00f1o S\u00e1enz"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -4583,6 +5237,11 @@
             "subfield": "Health Informatics",
             "field": "Medicine"
           }
+        ],
+        "authors": [
+          "Mohamed Diab Idris",
+          "Xiaohua Feng",
+          "Vladimir Dyo"
         ],
         "matched": [
           "higher education + large language models"
@@ -4617,6 +5276,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Mengyi Bao",
+          "Cong Cao",
+          "Yuqian Zhang"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -4649,6 +5313,14 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Sghaier Guizani",
+          "Tehseen Mazhar",
+          "Tariq Shahzad",
+          "Wasim Ahmad",
+          "Afsha Bibi",
+          "Habib Hamam"
         ],
         "matched": [
           "higher education + large language models"
@@ -4683,6 +5355,10 @@
             "field": "Arts and Humanities"
           }
         ],
+        "authors": [
+          "Barbara \u0160teh",
+          "Marjeta \u0160ari\u0107"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -4715,6 +5391,9 @@
             "subfield": "Computer Science Applications",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Qin Yufeng"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -4749,6 +5428,9 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Siti Hajar Khairuddin"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -4781,6 +5463,12 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Juan Fraile",
+          "Patricia Ruiz Bravo",
+          "David Zamorano-Sande",
+          "Daniel Orgaz-Rinc\u00f3n"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -4815,6 +5503,9 @@
             "field": "Medicine"
           }
         ],
+        "authors": [
+          "\u0414\u0443\u043f\u043b\u0435\u0439, \u041c\u0430\u043a\u0441\u0438\u043c \u0418\u0433\u043e\u0440\u0435\u0432\u0438\u0447"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -4847,6 +5538,10 @@
             "subfield": "Developmental and Educational Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Jeffrey K. Smith",
+          "Anastasiya A. Lipnevich"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -4881,6 +5576,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Pedro C. Mendon\u00e7a",
+          "Filipe Quintal",
+          "F\u00e1bio Mendon\u00e7a"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -4913,6 +5613,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Mireia Vendrell Morancho",
+          "Samantha\u2010Kaye Johnston"
         ],
         "matched": [
           "higher education + large language models"
@@ -4947,6 +5651,10 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Carme Grimalt\u2010\u00c1lvaro",
+          "Mireia Usart"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -4979,6 +5687,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Gang Wang",
+          "Zhichun Liu"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -5013,6 +5725,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Karl de Fine Licht"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -5045,6 +5760,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Rud\u012bte Koka",
+          "An\u017eela Jur\u0101ne-Br\u0113mane",
+          "Tatjana Ko\u0137e"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -5079,6 +5799,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Fuhua Oscar Lin",
+          "Raymond Morland",
+          "Hongxin Yan"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -5111,6 +5836,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "James O&apos;Sullivan",
+          "Mark Kelly"
         ],
         "matched": [
           "higher education + large language models"
@@ -5145,6 +5874,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Meri\u00e7 Karahalil",
+          "Margareta L\u00fctzh\u00f6ft",
+          "Joel D. Scanlan"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -5177,6 +5911,11 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Nelly Rigaud T\u00e9llez",
+          "Patricia Ray\u00f3n Villela",
+          "Roberto Blanco Bautista"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -5211,6 +5950,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Pii\u2010Tuulia Nikula"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -5243,6 +5985,10 @@
             "subfield": "Developmental and Educational Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "Ianina Gigiberia",
+          "Maia Kevkhishvili"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -5277,6 +6023,11 @@
             "field": "Arts and Humanities"
           }
         ],
+        "authors": [
+          "Ya Ping Hsiao",
+          "Nadia Klijn",
+          "Mei-Shiu Chiu"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -5309,6 +6060,15 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Jeffrey Cheong",
+          "Wai Leong Pang",
+          "Hui Hwang Goh",
+          "Kian Lun Soon",
+          "Wei Hown Tee",
+          "Fazliyatul Azwa Md Rezali",
+          "Kah\u2010Yoong Chan"
         ],
         "matched": [
           "higher education + large language models"
@@ -5343,6 +6103,12 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Davide Parmigiani",
+          "Elisabetta Nicchia",
+          "Emiliana Murgia",
+          "Marcea Ingersoll"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -5375,6 +6141,12 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Clayton Cohn",
+          "Nicole M. Hutchins",
+          "Tuan Anh Le",
+          "Gautam Biswas"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -5409,6 +6181,10 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Bo Yuan",
+          "Jun Hu"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -5441,6 +6217,11 @@
             "subfield": "Developmental and Educational Psychology",
             "field": "Psychology"
           }
+        ],
+        "authors": [
+          "S.M.A. Kruiper",
+          "Martijn J. M. Leenknecht",
+          "Bert Slof"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -5475,6 +6256,16 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "George Lam",
+          "Yusra Shammoon",
+          "Anna Coulson",
+          "Felicity Lalloo",
+          "Arti Maini",
+          "Anjali Amin",
+          "Celia A. Brown",
+          "Amir H. Sam"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -5507,6 +6298,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Katerina Zdravkova",
+          "Fisnik Dalipi",
+          "Fredrik Ahlgren"
         ],
         "matched": [
           "higher education + large language models"
@@ -5541,6 +6337,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Sila Kaya-Capocci",
+          "Michael O\u2019Leary",
+          "Eamon Costello"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -5573,6 +6374,11 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Sapolnach Prompiengchai",
+          "Charith Narreddy",
+          "Steve Joordens"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -5607,6 +6413,10 @@
             "field": "Medicine"
           }
         ],
+        "authors": [
+          "Achraf Hsain",
+          "Hamza El Housni"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -5639,6 +6449,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Daniel Asamoah",
+          "Masitah Shahr\u0131ll",
+          "Siti Norhedayah Abdul Latif"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -5673,6 +6488,11 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Shams El-Adawy",
+          "Aidan MacDonagh",
+          "Mohamed R. Abdelhafez"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -5705,6 +6525,9 @@
             "subfield": "Artificial Intelligence",
             "field": "Computer Science"
           }
+        ],
+        "authors": [
+          "Andrei Ternikov"
         ],
         "matched": [
           "higher education + large language models"
@@ -5739,6 +6562,11 @@
             "field": "Psychology"
           }
         ],
+        "authors": [
+          "Muhammad Naseer Ud Din",
+          "Waqar Un Nisa Faizi",
+          "Abdul Majeed Khan"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -5771,6 +6599,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Mladen Opa\u010di\u0107",
+          "Nikola Dimitrijevi\u0107"
         ],
         "matched": [
           "formative assessment + large language models"
@@ -5805,6 +6637,11 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Shidong Li",
+          "Li Li",
+          "Binting Li"
+        ],
         "matched": [
           "higher education + large language models"
         ]
@@ -5837,6 +6674,11 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Jean Laight",
+          "Mandy Asghar",
+          "Avril Aslett\u2010Bentley"
         ],
         "matched": [
           "formative assessment + higher education"
@@ -5871,6 +6713,10 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Moses Oluoke Omopekunola",
+          "Elena Yu. Kardanova"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -5903,6 +6749,10 @@
             "subfield": "Education",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Daniele Agostini",
+          "Federica Picasso"
         ],
         "matched": [
           "higher education + large language models"
@@ -5937,6 +6787,10 @@
             "field": "Computer Science"
           }
         ],
+        "authors": [
+          "Christopher Ewart Dann",
+          "Shirley O\u2019Neill"
+        ],
         "matched": [
           "formative assessment + higher education"
         ]
@@ -5970,6 +6824,9 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Shan Wang"
+        ],
         "matched": [
           "formative assessment + large language models"
         ]
@@ -5978,9 +6835,9 @@
   },
   {
     "input": "how does light pollution affect pollinators",
-    "seconds": 0.0,
-    "cost_usd": 0.0,
-    "from_cache": true,
+    "seconds": 1.19,
+    "cost_usd": 0.001,
+    "from_cache": false,
     "without_abstract": 3,
     "from_pairs": 0,
     "warnings": [],
@@ -6013,6 +6870,12 @@
             "subfield": "Insect Science",
             "field": "Agricultural and Biological Sciences"
           }
+        ],
+        "authors": [
+          "Callum J. Macgregor",
+          "Michael J. O. Pocock",
+          "Richard Fox",
+          "Darren Mark Evans"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6047,6 +6910,19 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Franz H\u00f6lker",
+          "Janine Bolliger",
+          "Thomas W. Davies",
+          "Simone Giavi",
+          "Andreas Jechow",
+          "Gregor Kalinkat",
+          "Travis Longcore",
+          "Kamiel Spoelstra",
+          "Svenja Tidau",
+          "Marcel E. Visser",
+          "Eva Knop"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6079,6 +6955,14 @@
             "subfield": "Global and Planetary Change",
             "field": "Environmental Science"
           }
+        ],
+        "authors": [
+          "Eva Knop",
+          "Leana Zoller",
+          "Remo Ryser",
+          "Christopher Gerpe",
+          "Maurin H\u00f6rler",
+          "Colin Fontaine"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6113,6 +6997,13 @@
             "field": "Agricultural and Biological Sciences"
           }
         ],
+        "authors": [
+          "Maja Grubisi\u0107",
+          "Roy H. A. van Grunsven",
+          "Christopher C. M. Kyba",
+          "Alessandro Manfrin",
+          "Franz H\u00f6lker"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6145,6 +7036,15 @@
             "subfield": "Insect Science",
             "field": "Agricultural and Biological Sciences"
           }
+        ],
+        "authors": [
+          "Maryse Vanderplanck",
+          "Beno\u00eet Lapeyre",
+          "Margot Brondani",
+          "Manon Opsommer",
+          "Mathilde Dufa\u00ff",
+          "Martine Hossaert\u2010McKey",
+          "Magali Proffit"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6179,6 +7079,16 @@
             "field": "Agricultural and Biological Sciences"
           }
         ],
+        "authors": [
+          "Ashley A. Wilson",
+          "Brett M. Seymoure",
+          "Sierra Jaeger",
+          "Briana N. Milstead",
+          "Helen Payne",
+          "Lindsay Peria",
+          "Ryan Vosbigian",
+          "Clinton D. Francis"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6211,6 +7121,10 @@
             "subfield": "Insect Science",
             "field": "Agricultural and Biological Sciences"
           }
+        ],
+        "authors": [
+          "Marco Paoli",
+          "Mart\u00edn Giurfa"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6245,6 +7159,10 @@
             "field": "Agricultural and Biological Sciences"
           }
         ],
+        "authors": [
+          "Laura Duque",
+          "Ingolf D Steffan-Dewenter"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6277,6 +7195,9 @@
             "subfield": "Molecular Biology",
             "field": "Biochemistry, Genetics and Molecular Biology"
           }
+        ],
+        "authors": [
+          "R. Rajkhowa"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6311,6 +7232,10 @@
             "field": "Environmental Science"
           }
         ],
+        "authors": [
+          "Sol\u00e8ne Guenat",
+          "Martin Dallimer"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6343,6 +7268,12 @@
             "subfield": "Nature and Landscape Conservation",
             "field": "Environmental Science"
           }
+        ],
+        "authors": [
+          "Huan Liang",
+          "Yong\u2010Deng He",
+          "Panagiotis Theodorou",
+          "Chun\u2010Feng Yang"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6377,6 +7308,10 @@
             "field": "Environmental Science"
           }
         ],
+        "authors": [
+          "Monika A. Czaja",
+          "Anna Ko\u0142ton"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6409,6 +7344,11 @@
             "subfield": "Global and Planetary Change",
             "field": "Environmental Science"
           }
+        ],
+        "authors": [
+          "Simone Giavi",
+          "Colin Fontaine",
+          "Eva Knop"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6443,6 +7383,14 @@
             "field": "Agricultural and Biological Sciences"
           }
         ],
+        "authors": [
+          "Dong Sheng",
+          "Siyuan Jing",
+          "Xueqing He",
+          "Alexandra\u2010Maria Klein",
+          "Heinz\u2010R. K\u00f6hler",
+          "Thomas Cherico Wanger"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6475,6 +7423,11 @@
             "subfield": "Insect Science",
             "field": "Agricultural and Biological Sciences"
           }
+        ],
+        "authors": [
+          "Thomas I. David",
+          "Jonathan Storkey",
+          "Carly J. Stevens"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6509,6 +7462,23 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Maja Grubisi\u0107",
+          "Abraham Haim",
+          "Pramod Bhusal",
+          "Davide M. Dominoni",
+          "Katharina M. A. Gabriel",
+          "Andreas Jechow",
+          "Franziska Kupprat",
+          "Amit Lerner",
+          "Paul Marchant",
+          "William D. Riley",
+          "Katar\u00edna Stebelov\u00e1",
+          "Roy H. A. van Grunsven",
+          "Michal Zeman",
+          "Abed Elsalam Zubidat",
+          "Franz H\u00f6lker"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6541,6 +7511,9 @@
             "subfield": "Pollution",
             "field": "Environmental Science"
           }
+        ],
+        "authors": [
+          "Wendy E. Moya Bastos"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6575,6 +7548,14 @@
             "field": "Environmental Science"
           }
         ],
+        "authors": [
+          "Manuela Plutino",
+          "Elisa Bianchetto",
+          "Alessandra Durazzo",
+          "Massimo Lucarini",
+          "Luigi Lucini",
+          "Ilaria Negri"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6607,6 +7588,18 @@
             "subfield": "Insect Science",
             "field": "Agricultural and Biological Sciences"
           }
+        ],
+        "authors": [
+          "Simon Geoffrey Potts",
+          "Vera L\u00facia Imperatriz-Fonseca",
+          "Hien T. Ngo",
+          "Jacobus Christiaan Biesmeijer",
+          "Thomas D. Breeze",
+          "Lynn V. Dicks",
+          "Lucas Alejandro Garibaldi",
+          "Rosemary Hill",
+          "Josef Settele",
+          "Adam J. Vanbergen"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6641,6 +7634,21 @@
             "field": "Social Sciences"
           }
         ],
+        "authors": [
+          "Hector Linares",
+          "\u00c1ngela Abascal",
+          "Tobias Degen",
+          "Martin Aub\u00e9",
+          "B. R. Espey",
+          "Geza Gyuk",
+          "Franz H\u00f6lker",
+          "Andreas Jechow",
+          "Monika Kuffer",
+          "Alejandro S\u00e1nchez de Miguel",
+          "Alexandre Simoneau",
+          "Ken J Walczak",
+          "Christopher C. M. Kyba"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6673,6 +7681,12 @@
             "subfield": "Urban Studies",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Callum J. Macgregor",
+          "Michael J. O. Pocock",
+          "Richard Fox",
+          "Darren Mark Evans"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6707,6 +7721,13 @@
             "field": "Agricultural and Biological Sciences"
           }
         ],
+        "authors": [
+          "Michiel P. Boom",
+          "Kamiel Spoelstra",
+          "Arjen Biere",
+          "Eva Knop",
+          "Marcel E. Visser"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6739,6 +7760,13 @@
             "subfield": "Urban Studies",
             "field": "Social Sciences"
           }
+        ],
+        "authors": [
+          "Thomas W. Davies",
+          "Jonathan J. Bennie",
+          "Richard Inger",
+          "Natalie Hempel de Ibarra",
+          "Kevin J. Gaston"
         ],
         "matched": [
           "how does light pollution affect pollinators"
@@ -6773,6 +7801,13 @@
             "field": "Environmental Science"
           }
         ],
+        "authors": [
+          "L\u00e9a Mariton",
+          "Christian Kerbiriou",
+          "Yves Bas",
+          "Brigitte Zanda",
+          "Isabelle Le Viol"
+        ],
         "matched": [
           "how does light pollution affect pollinators"
         ]
@@ -6805,6 +7840,12 @@
             "subfield": "Nature and Landscape Conservation",
             "field": "Environmental Science"
           }
+        ],
+        "authors": [
+          "Myriam R. Hirt",
+          "Darren Mark Evans",
+          "Colleen R. Miller",
+          "Remo Ryser"
         ],
         "matched": [
           "how does light pollution affect pollinators"

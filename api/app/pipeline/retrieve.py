@@ -11,7 +11,7 @@ from app.pipeline.normalize import keyword_hash, normalize_terms
 
 POOL_SIZE = 60
 CACHE_TTL_SECONDS = 7 * 24 * 3600
-CACHE_VERSION = "v1"  # change this when queries or merging change
+CACHE_VERSION = "v2"  # change this when queries or merging change
 
 
 @dataclass
@@ -23,6 +23,7 @@ class Work:
     doi: str | None
     cited_by: int
     topics: list[dict]
+    authors: list[str] = field(default_factory=list)  # in the order on the paper
     matched: list[str] = field(default_factory=list)  # queries that found it
 
 
@@ -57,6 +58,8 @@ def parse_work(raw: dict) -> Work:
         abstract=rebuild_abstract(raw.get("abstract_inverted_index")),
         year=raw.get("publication_year"), doi=raw.get("doi"),
         cited_by=raw.get("cited_by_count") or 0, topics=topics,
+        authors=[name for a in raw.get("authorships") or []
+                 if (name := (a.get("author") or {}).get("display_name"))],
     )
 
 

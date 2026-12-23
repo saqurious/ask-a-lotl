@@ -42,7 +42,9 @@ async def run(sets: list[str], refresh: bool) -> None:
             for warning in pool.warnings:
                 print(f"  WARNING {warning}")
             for work in pool.works[:5]:
-                print(f"   - {work.title[:90]} ({work.year})")
+                names = ", ".join(work.authors[:3]) or "authors not listed"
+                more = " et al." if len(work.authors) > 3 else ""
+                print(f"   - {work.title[:90]} ({work.year})\n     {names}{more}")
             report.append({"input": text, "seconds": round(seconds, 2), "cost_usd": pool.cost_usd,
                            "from_cache": pool.from_cache, "without_abstract": missing,
                            "from_pairs": overlap, "warnings": pool.warnings,

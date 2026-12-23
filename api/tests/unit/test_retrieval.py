@@ -4,7 +4,7 @@ import httpx
 import pytest
 from app.clients.openalex import OpenAlexClient, OpenAlexError
 from app.pipeline.normalize import keyword_hash, normalize_terms
-from app.pipeline.retrieve import FileCache, rebuild_abstract, retrieve
+from app.pipeline.retrieve import FileCache, parse_work, rebuild_abstract, retrieve
 
 
 def work(n, title=None):
@@ -40,6 +40,11 @@ def test_abstract():
     assert rebuild_abstract(None) == ""
 
 
+def test_authors():
+    raw = work(1) | {"authorships": [{"author": {"display_name": "Ada Lee"}}, {"author": {}}]}
+    assert parse_work(raw).authors == ["Ada Lee"]
+
+
 def test_pool_is_capped_pair_first_and_cached(tmp_path):
     seen = []
 
@@ -73,7 +78,7 @@ def test_partial_failure_is_not_cached(tmp_path):
         return ok(request)
 
     pool = run("a, b", handler, FileCache(tmp_path))
-    assert pool.warnings and pool.works and not list(tmp_path.glob("v1-*.json"))
+    assert pool.warnings and pool.works and not list(tmp_path.glob("v2-*.json"))
 
 
 def test_stale_cache_when_openalex_is_down(tmp_path):
