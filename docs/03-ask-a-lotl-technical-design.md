@@ -29,7 +29,7 @@ IDs match `04-ask-a-lotl-design-decisions.md`, which is the master record.
 | D8 | Saved explorations | Versioned snapshots; regenerate only on `Generate New Sparks`; candidates reference stable gap IDs | Fast reopening and reliable candidates |
 | D9 | Unsaved work | Maps are stored as server drafts; typed input and unsent edits are cached in `localStorage` | FRD state persistence requirement |
 | D10 | LLM | OpenAI-compatible API with a configurable URL; local endpoint for development; streaming | Developer's choice of provider; no code change to switch |
-| D12, D13 | Hosting | Microsoft Azure, EU region (Belgium Central or West Europe) | Portfolio goal; stored data stays in the EU |
+| D12, D13 | Hosting | Microsoft Azure, EU region (Belgium Central) | Portfolio goal; stored data stays in the EU |
 | D16 | Vector search | No Azure AI Search in the beta. Similarity runs in memory over the pool | About $70 a month for no user-facing benefit at this pool size |
 | D31 | Python tooling | uv, with a committed lock file | Repeatable installs |
 | D32 | Cluster map | React Flow | HTML nodes make keyboard access easier |
@@ -215,7 +215,7 @@ candidates
   proposed_questions text[]
   status             text        'saved' | 'lead'
   added_at           timestamptz
-  UNIQUE (exploration_id, gap_id)
+  UNIQUE (version_id, gap_id)   -- gap IDs repeat from one version to the next
 
 papers                            -- cache of OpenAlex works
   openalex_id       text        PK
@@ -251,6 +251,15 @@ daily_spend
 - Candidates reference gap IDs, never array positions.
 - Deleting a user cascades to explorations, versions and candidates (GDPR erasure).
 
+### Built so far (23 December)
+
+`users`, `explorations`, `exploration_versions`, `candidates` and `daily_spend` exist (`app/db/`, `api/migrations/`). Migrations run when the API starts.
+
+- **Locally** the database is a SQLite file, `.cache/lotl.db`, so nothing needs installing. **In Azure** it will be PostgreSQL: set `DATABASE_URL`. The same tests pass on both.
+- The snapshot holds the terms, the paper references (no abstracts), warnings, hub, notice, and each cluster with its gap.
+- An empty exploration `title` means the map's hub is shown.
+- **Not yet:** the candidate detail columns, `papers`, `retrieval_cache` (still files) and `generation_cache`.
+
 ---
 
 ## 6. API Surface
@@ -261,6 +270,7 @@ daily_spend
 | GET | `/v1/explorations` | List the user's explorations |
 | GET | `/v1/explorations/{id}` | Load a saved snapshot |
 | PATCH | `/v1/explorations/{id}` | Rename |
+| DELETE | `/v1/explorations/{id}` | Delete an exploration, its versions and candidates |
 | POST | `/v1/explorations/{id}/save` | `Save Exploration`: mark the draft as saved |
 | POST | `/v1/explorations/{id}/regenerate` | `Generate New Sparks`; creates a new snapshot version (SSE) |
 | GET | `/v1/candidates` | All of the user's candidates, filtered by keyword, domain or `lead` (`Saved Topics` and its badge count) |
@@ -277,7 +287,18 @@ daily_spend
 
 ### Built so far (23 December)
 
-`POST /v1/explorations` and `GET /healthz` run locally. The request body is `{"interests": "..."}` (up to 500 characters). There is no sign-in, database, rate limit or spending cap yet, so the API must not be reachable by others. `docs/api/openapi.yaml` describes what is built.
+These run locally. There is no sign-in or rate limit yet, so every request is one local developer and the API must not be reachable by others. While the API runs, `http://127.0.0.1:8000/docs` lists the request and response shapes.
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/v1/explorations` | `{"interests": "..."}` (up to 500 characters). Streams the map and stores it as a draft |
+| POST | `/v1/explorations/{id}/regenerate` | Streams a new version. `interests` may be left out |
+| GET | `/v1/explorations` | Saved explorations only, each with its map and candidates |
+| GET, PATCH, DELETE | `/v1/explorations/{id}` | Load, rename, delete |
+| POST | `/v1/explorations/{id}/save` | Mark a draft as saved |
+| POST | `/v1/explorations/{id}/candidates` | `{"version_id", "gap_id"}`. The text is copied from the stored map; no details are generated yet |
+| PATCH, DELETE | `/v1/candidates/{id}` | `saved` or `lead` (one lead per exploration), remove |
+| GET | `/healthz` | |
 
 ```
 uv run --project api uvicorn app.main:app --app-dir api
@@ -292,10 +313,10 @@ The response is a stream of server-sent events:
 | `papers` | Terms used, cache flags, warnings and the pool (title, authors, year, DOI, link; no abstracts) |
 | `clusters` | Hub, graph notice and clusters |
 | `gap` | One per cluster, in the order they finish; `gap` is null when there is none, with a note |
-| `done` | Model, prompt version, gap count, timings, tokens and number of LLM calls |
+| `done` | Model, prompt version, gap count, timings, tokens, number of LLM calls, and the stored `exploration_id` and `version_id` |
 | `error` | Problem details; ends the stream |
 
-- Bad input (422) and missing configuration (503) are ordinary HTTP errors. A failure after the stream has started arrives as an `error` event, because the status is already 200.
+- Bad input (422), the daily spending limit (429) and missing configuration or database (503) are ordinary HTTP errors. A failure after the stream has started arrives as an `error` event, because the status is already 200.
 - Messages from OpenAlex and the model provider go to the API log, not to the client.
 - A comment line is sent after 15 quiet seconds to keep the connection open.
 - If the client disconnects, the unfinished model calls are cancelled.
@@ -323,6 +344,17 @@ The response is a stream of server-sent events:
 - Responsive layout: right rail becomes a slide-over drawer below 1280 px, per the FRD.
 - WCAG AA contrast: dark text (`#1A1A1A`) on coral, white text on teal, no coral text on white or teal. Keyboard navigation for chips, nodes, and candidate actions.
 
+### Built so far (23 December)
+
+The discovery screen runs locally: interest input and seed chips, the streamed cluster map with gap cards and source papers, and a shortlist with lead and remove. Run the API, then in `web/` run `npm run dev` and open `http://localhost:5173`. Vite forwards `/v1` and `/healthz` to the API, so no CORS is needed yet.
+
+- `Save exploration` and the `Saved topics` screen (open, filter, delete) work, through the API. The browser keeps only the typed interests, the title and which exploration is open. A saved exploration follows later changes; searching other interests starts a new one.
+- A gap can be shortlisted once the whole map has arrived and been stored.
+- Saves made before the database, in browser storage, are not shown. They are not deleted.
+- Below 640 px of map width the themes are listed without branches.
+- `Generate new sparks` runs the same interests again; it does not yet exclude earlier gaps.
+- **Not yet:** sign-in, preview maps, `How It Works`, compare view, candidate details, prospectus export, similar-work notice, browser telemetry, hosting on Static Web Apps.
+
 ---
 
 ## 9. Security and Privacy
@@ -339,6 +371,15 @@ The response is a stream of server-sent events:
 - **Prompt injection:** retrieved text is treated as data. Gap IDs and work IDs are validated server-side, so a manipulated response cannot cite papers outside the pool.
 - **Rate limiting:** per-user limits on generation and candidate endpoints.
 - **Hard spending cap:** before each LLM call, check `daily_spend`, computed from token counts and configured prices. At the cap (starting value $10 a day), stop new LLM calls and serve cached or saved maps with a notice. A local endpoint has no per-call price, so per-user rate limits apply there.
+
+### Built so far (23 December)
+
+The daily cap works (`app/limits/`). It is $10 by default (`DAILY_SPEND_CAP_USD`), priced for `gpt-6-luna` at $0.10 per million input tokens and $0.50 per million output tokens (`LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK`). Confirm these on the provider's pricing page and change them with the model.
+
+- At the cap, a new exploration is refused with 429 before the literature search. A map that reaches it part-way keeps what it has and skips the remaining gaps. Saved explorations still open.
+- Calls already running are not stopped, so a day can end slightly over. Calls cancelled by a disconnect are not counted.
+- The day is a UTC day.
+- **Not yet:** per-user rate limits, the generation cache.
 
 ---
 
@@ -382,6 +423,18 @@ The response is a stream of server-sent events:
 **Dashboards:** one workbook for user-facing latency and errors, one for LLM usage and cost, one for dependency health.
 
 **Runbooks:** written for the two likely incidents. (1) LLM throttling: the app falls back to `generation_cache` for the same terms and shows a notice. (2) OpenAlex outage: the app uses the retrieval cache and disables new generations for uncached terms.
+
+### Built so far (23 December)
+
+The API sends traces, metrics and logs to Application Insights when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set; without it, nothing is sent (`app/telemetry/tracing.py`).
+
+- **Spans:** `exploration`, `retrieve`, `openalex.search`, `build_graph`, `generate`, `llm.clusters` and `llm.gap`, under the request span. LLM spans record the model and token counts.
+- **Metrics:** `map.time_to_first_content`, `map.time_to_complete`, `map.failed`, `llm.input_tokens`, `llm.output_tokens`, `retrieval.cache_hit`.
+- **Privacy:** an exploration is identified by a hash of its terms. Outgoing HTTP calls are not traced automatically, because their URLs contain the search terms. Health probes are not traced.
+- **Alerts** (`infra/modules/alerts.bicep`), sent by email: p95 map time above 12 s (at least 3 runs in 15 minutes); any failed exploration other than "no papers found"; model or OpenAlex failure rates above 5% and 10% (at least 2 failures in 10 minutes); more than 1,000,000 tokens in a day.
+- **Dashboard** (`infra/workbooks/operations.json`): one workbook for latency and failures, pipeline steps, OpenAlex and cache, and model use.
+- **Runbooks:** `docs/runbooks/llm-throttling.md` and `openalex-outage.md`.
+- **Not yet:** time to first token, `llm.cost_usd` and a cost alert, the gap metrics and product events.
 
 ---
 
@@ -450,6 +503,17 @@ Estimates from published list prices, which vary by source and region. Confirm t
 **Environments:** `dev` (ad hoc), `staging` (deployed on each merge to main), `prod` (manual approval). Staging and production use App Service deployment slots with swap.
 
 **CI/CD:** GitHub Actions authenticates to Azure with OIDC federation, so no long-lived credentials are stored. Python jobs install with `uv sync --locked`. For App Service, the build exports `requirements.txt` from the lock file (`uv export --no-dev --no-emit-project`). Web jobs use `npm ci`. Pipeline stages: lint, unit tests, contract tests, Bicep validation, deploy to staging, smoke test, optional evaluation run, approval, swap to production.
+
+### First deployment (23 December)
+
+`infra/main.bicep` and `scripts/deploy.ps1` create one `staging` environment in Belgium Central and deploy the API to it:
+
+- **Resources:** Linux App Service plan (P0v3) and web app (Python 3.12), Key Vault, Application Insights with a Log Analytics workspace (30-day retention, 1 GB a day at most), a monthly budget with email warnings, alert rules and the operations workbook.
+- **Secrets:** the script asks for the two API keys and stores them in Key Vault. The app reads them with its managed identity.
+- **Access:** only the developer's IP address can call the API or the deployment site. Publishing passwords are off.
+- **Deploy:** `scripts/package_api.py` zips the app with a `requirements.txt` from the lock file; App Service installs it during deployment.
+- **Model:** OpenAI API (`gpt-6-luna`, reasoning effort `none`).
+- **Not yet:** deployment slots, a `prod` environment, database, sign-in, the daily spending cap, a private network for Key Vault, the web app's frontend and GitHub Actions.
 
 ---
 

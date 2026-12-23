@@ -29,7 +29,7 @@
 | D10 | LLM provider | OpenAI-compatible API with a configurable base URL; a local endpoint for development; streaming | Developer's choice; provider can change without code changes | Decided (deployed endpoint open) |
 | D11 | Cluster map timing | Clusters stream first; full map target 6–10 seconds | Accepted over the BRD's 3–5 seconds. At risk: see D20 and O12 | Decided (unverified) |
 | D12 | Hosting platform | Microsoft Azure, not Vercel | Showcasing Azure is a portfolio goal, and Entra sign-in fits the Azure stack. Vercel would be simpler to deploy, but the difference in cost is small | Decided |
-| D13 | Azure region | An EU region, either Belgium Central or West Europe | Keeps stored user data in the EU. Model processing location depends on the LLM endpoint. Testers in India will see a small added delay | Decided (exact region open) |
+| D13 | Azure region | Belgium Central, an EU region | Keeps stored user data in the EU. Model processing location depends on the LLM endpoint. Testers in India will see a small added delay | Decided |
 | D14 | API hosting | Azure App Service for the beta | Simplest to set up for the portfolio build | Decided |
 | D15 | Container Apps | Evaluate for v2 | Scale-to-zero would cut idle cost. Not needed for the beta | Decided |
 | D16 | Vector search | No Azure AI Search in the beta. The similarity check runs in memory over the retrieved pool | About $70 a month for an index with no user-facing benefit at this pool size. Revisit in v2 if a shared paper cache is added | Decided |
@@ -54,6 +54,13 @@
 | D35 | Search scope | Title and abstract search; retracted works, Zenodo and figshare uploads and records without a page excluded; optional minimum year, off by default | Keeps results on topic, drops unreviewed sources and dead ends, and keeps older work | Decided |
 | D36 | Gap citations | At least 2 papers from those supplied; the model may return no gap | Avoids invented sources and forced connections | Proposed |
 | D37 | Streaming | Server-sent events on the `POST` response; errors after the stream starts are `error` events | Shows clusters before gaps without a job queue | Proposed |
+| D38 | Access to the first deployment | Only the developer's IP address, until sign-in and the spending cap exist | Each exploration costs money, and there is nothing yet to limit who runs one | Proposed |
+| D39 | Telemetry privacy | Traces, metrics and logs hold no search terms; outgoing HTTP calls are not traced automatically | Their URLs contain the terms | Proposed |
+| D40 | Monitoring in the beta | One workbook instead of three. Token use per day is alerted instead of cost, until prices are configured. Any failed exploration sends an email | Enough for one developer and little traffic; revisit before testers join | Proposed |
+| D41 | Where the first UI keeps data | Replaced by D42. Saved explorations are now in the database; the browser keeps only the typed interests, the title and which exploration is open | Saves made in browser storage are not carried over | Replaced |
+| D42 | Database before Azure | SQLite file for local development, PostgreSQL in Azure, one schema and one set of migrations | Nothing to install or pay for yet; the tests run on both | Proposed |
+| D43 | Spending cap settings | $10 a day (UTC), counted from token use at configured prices, `gpt-6-luna` list prices by default | Stops spending without waiting for an alert (D28) | Proposed |
+| D44 | Candidate identity | A gap is unique within a map version, not within an exploration | Gap IDs `g1` to `g4` repeat in every version | Proposed |
 
 ---
 
@@ -76,7 +83,7 @@
 
 | ID | Item | Notes | Owner / next step |
 |---|---|---|---|
-| O1 | Exact Azure region | Belgium Central or West Europe | Choose before infrastructure work |
+| O1 | Exact Azure region | Closed: Belgium Central (D13) | None |
 | O2 | Claude through Microsoft Foundry | Closed: no longer applies (D10) | None |
 | O3 | Model choice for clusters and gaps | Single model in the beta, with a possible split later | Revisit after evaluation results |
 | O4 | Minimum retrieval pool size | Design uses 15 works as the threshold for building the graph | Tune during evaluation |
@@ -89,10 +96,10 @@
 | O11 | Graph granularity | OpenAlex topics are coarser than LLM-extracted concepts | Revisit in v2 |
 | O12 | Latency test | First model check gives about 9 seconds with parallel gap calls (estimate); full pipeline not yet timed | Before build |
 | O13 | Similar-work thresholds | Broad topics may weaken the topic-pair count | Tune during evaluation |
-| O14 | Daily spending cap value | $10 is a starting placeholder | Confirm before testers join |
+| O14 | Daily spending cap value | $10 is the default in code, about 3,700 maps at `gpt-6-luna` prices | Confirm before testers join |
 | O15 | Retention of unsaved drafts | Needs a rule alongside O6 | Before public launch |
-| O17 | LLM endpoint for staging and production | A local URL is not reachable from App Service. Azure OpenAI is suggested | Before Phase 3 deployment |
-| O16 | Regional availability | Confirm P0v3 and the embedding deployment in the chosen region | With O1 |
+| O17 | LLM endpoint for staging and production | Staging uses the OpenAI API, which may process outside the EU. Azure OpenAI in an EU region is the alternative | Decide before external testers |
+| O16 | Regional availability | `deploy.ps1` checks P0v3 in Belgium Central. The embedding deployment is still to be confirmed | Embeddings: before the similarity check is built |
 | O18 | Rank weighting of topic links | Parked; links count 1 each | Later version |
 
 ---
@@ -113,6 +120,6 @@ Assumptions: about 21k input and 1.2k output tokens per map, plus one candidate 
 
 1. Review the Proposed items (D2, D9, D19–D30).
 2. Run the latency test (O12).
-3. Confirm the Azure region and service availability (O1, O16).
+3. Run the first deployment (`scripts/deploy.ps1`) and check it end to end.
 4. Set up the repository and infrastructure as code for identity, database, App Service, Static Web Apps, Key Vault, and monitoring.
 5. Build the retrieval, graph, and generation pipeline with its evaluation set.

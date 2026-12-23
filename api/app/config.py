@@ -19,7 +19,17 @@ class Settings(BaseSettings):
     llm_context_tokens: int = 16384
     llm_max_parallel: int = 4  # use 1 for a local server that queues requests
 
+    applicationinsights_connection_string: str = ""  # empty: no telemetry
+
     retrieval_min_year: int = 0  # for example 2024; 0 means no date limit
+
+    # A file on this machine. Azure uses PostgreSQL: postgresql+asyncpg://...
+    database_url: str = f"sqlite+aiosqlite:///{(REPO_ROOT / '.cache' / 'lotl.db').as_posix()}"
+
+    # No new model calls once a day's cost (UTC) reaches the cap. 0 stops them all.
+    daily_spend_cap_usd: float = 10.0
+    llm_input_usd_per_mtok: float = 0.10  # gpt-6-luna list price; change with the model
+    llm_output_usd_per_mtok: float = 0.50  # both 0 for a local model: nothing to cap
 
     openalex_api_key: str = ""
     openalex_base_url: str = "https://api.openalex.org"

@@ -13,10 +13,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
+from opentelemetry.trace import SpanKind
+
 from app.clients.llm import LLMError, LLMReply
+from app.limits.spend import SpendCapReached
 from app.pipeline.graph import ConceptGraph, GapCandidate
 from app.pipeline.retrieve import Work
 from app.pipeline.validate import InvalidOutput, check_clusters, check_gap, parse_json
+from app.telemetry import tracing
 
 PROMPT_VERSION = "v1"
 PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
@@ -88,18 +92,31 @@ async def _ask(model: Model, name: str, user: str, schema: dict, max_tokens: int
     """Call the model, check the reply and retry once with the reason."""
     system = (PROMPTS / f"{name}_{PROMPT_VERSION}.md").read_text(encoding="utf-8")
     problem = ""
-    for _ in range(2):
+    for attempt in range(1, 3):
         prompt = user + (f"\n\nYour last reply was rejected: {problem}." if problem else "")
         if (len(system) + len(prompt)) // 4 + max_tokens > context_tokens:
             raise LLMError("The prompt may not fit. Raise LLM_CONTEXT_TOKENS.")
-        reply = await model.complete(system, prompt, schema, max_tokens)
-        result.calls += 1
-        result.prompt_tokens += reply.prompt_tokens
-        result.completion_tokens += reply.completion_tokens
-        try:
-            return check(parse_json(reply.text))
-        except InvalidOutput as err:
-            problem = str(err) + (" (reply was cut off)" if reply.finish_reason == "length" else "")
+        with tracing.span(f"llm.{name}", {"gen_ai.request.model": model.model,
+                                          "llm.attempt": attempt}, SpanKind.CLIENT) as current:
+            reply = await model.complete(system, prompt, schema, max_tokens)
+            current.set_attributes({
+                "gen_ai.usage.input_tokens": reply.prompt_tokens,
+                "gen_ai.usage.output_tokens": reply.completion_tokens,
+                "llm.first_token_seconds": reply.first_token_seconds,
+                "llm.finish_reason": reply.finish_reason,
+            })
+            tracing.input_tokens.add(reply.prompt_tokens, {"model": model.model, "call": name})
+            tracing.output_tokens.add(reply.completion_tokens,
+                                      {"model": model.model, "call": name})
+            result.calls += 1
+            result.prompt_tokens += reply.prompt_tokens
+            result.completion_tokens += reply.completion_tokens
+            try:
+                return check(parse_json(reply.text))
+            except InvalidOutput as err:
+                cut = " (reply was cut off)" if reply.finish_reason == "length" else ""
+                problem = str(err) + cut
+                current.set_attribute("llm.reply_rejected", True)
     raise InvalidOutput(problem)
 
 
@@ -218,6 +235,9 @@ async def generate_map(
                 )
         except InvalidOutput as err:  # one failed cluster must not block others
             cluster.note = f"Gap dropped: {err}"
+            return
+        except SpendCapReached:
+            cluster.note = "Gap skipped: today's spending limit was reached."
             return
         except LLMError as err:
             # The provider's message is logged, not shown: it can name the endpoint or key.

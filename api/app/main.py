@@ -2,12 +2,13 @@
 
     uv run --project api uvicorn app.main:app --app-dir api
 
-There is no sign-in or spending limit yet, so keep it on this machine.
+There is no sign-in yet, so keep it on this machine.
 """
 import logging
 from contextlib import asynccontextmanager
 from http import HTTPStatus
 
+import fastapi
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -16,20 +17,27 @@ from starlette.exceptions import HTTPException
 from app.clients.llm import LLMClient, LLMError
 from app.clients.openalex import OpenAlexClient, OpenAlexError
 from app.config import Settings, get_settings
+from app.db.engine import Database
+from app.db.repository import NotFound
 from app.pipeline.generate import Model
 from app.pipeline.retrieve import FileCache
-from app.routes import explorations, health
+from app.routes import candidates, explorations, health
 from app.schemas.api import Problem
+from app.telemetry import tracing
 
 log = logging.getLogger("app")
 
 
+class _ConsoleHandler(logging.StreamHandler):
+    """Marks our handler, because telemetry adds one of its own to the same logger."""
+
+
 def _configure_logging() -> None:
-    if not log.handlers:
-        handler = logging.StreamHandler()
+    log.setLevel(logging.INFO)
+    if not any(isinstance(h, _ConsoleHandler) for h in log.handlers):
+        handler = _ConsoleHandler()
         handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
         log.addHandler(handler)
-        log.setLevel(logging.INFO)
 
 
 def _problem(status: int, detail: str) -> JSONResponse:
@@ -48,6 +56,11 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         app.state.settings = config
         app.state.cache = FileCache(config.retrieval_cache_dir)
         app.state.config_problem = ""
+        app.state.db = None
+        try:  # start without it, so /healthz can answer
+            app.state.db = await Database.open(config.database_url)
+        except Exception:
+            log.exception("could not open the database")
         owned = []  # clients made here are closed here
         try:
             app.state.openalex = openalex
@@ -68,10 +81,19 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         finally:
             for client in owned:
                 await client.__aexit__(None, None, None)
+            if app.state.db:
+                await app.state.db.close()
 
-    app = FastAPI(title="Ask-a-Lotl API", version="0.1.0", lifespan=lifespan)
+    tracing.configure((settings or get_settings()).applicationinsights_connection_string)
+    # Looked up on the module because configuring replaces the class with a traced one.
+    app = fastapi.FastAPI(title="Ask-a-Lotl API", version="0.1.0", lifespan=lifespan)
     app.include_router(health.router)
     app.include_router(explorations.router)
+    app.include_router(candidates.router)
+
+    @app.exception_handler(NotFound)
+    async def not_found(request: Request, exc: NotFound) -> JSONResponse:
+        return _problem(404, str(exc))
 
     @app.exception_handler(HTTPException)
     async def http_problem(request: Request, exc: HTTPException) -> JSONResponse:

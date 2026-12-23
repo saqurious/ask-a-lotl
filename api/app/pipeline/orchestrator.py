@@ -10,15 +10,19 @@ import time
 from collections.abc import AsyncIterator, Callable
 from dataclasses import asdict
 
+from opentelemetry import trace
+
 from app.clients.llm import LLMError
 from app.clients.openalex import OpenAlexClient, OpenAlexError
 from app.config import Settings
+from app.limits.spend import LIMIT_MESSAGE, SpendCapReached
 from app.pipeline.generate import Cluster, Model, generate_map
 from app.pipeline.graph import build_graph
 from app.pipeline.normalize import keyword_hash
 from app.pipeline.retrieve import FileCache, Work, retrieve
 from app.pipeline.validate import InvalidOutput
 from app.schemas.api import Problem
+from app.telemetry import tracing
 
 HEARTBEAT_SECONDS = 15.0  # keeps proxies from closing a quiet connection
 log = logging.getLogger(__name__)
@@ -34,6 +38,7 @@ def paper(work: Work) -> dict:
 
 
 def _error(status: int, title: str, detail: str) -> Event:
+    tracing.mark_failed(trace.get_current_span(), title)
     return "error", Problem(status=status, title=title, detail=detail).model_dump()
 
 
@@ -45,7 +50,14 @@ async def _run(interests: str, emit: Emit, openalex: OpenAlexClient, model: Mode
         return round(time.perf_counter() - started, 2)
 
     emit(("status", {"step": "retrieving"}))
-    pool = await retrieve(interests, openalex, cache, min_year=settings.retrieval_min_year)
+    with tracing.span("retrieve") as current:
+        pool = await retrieve(interests, openalex, cache, min_year=settings.retrieval_min_year)
+        current.set_attributes({"retrieval.works": len(pool.works),
+                                "retrieval.from_cache": pool.from_cache,
+                                "retrieval.stale": pool.stale,
+                                "openalex.cost_usd": pool.cost_usd})
+    tracing.cache_hit.record(int(pool.from_cache))
+    trace.get_current_span().set_attribute("exploration.key", keyword_hash(pool.terms))
     retrieval_seconds = elapsed()
     emit(("papers", {
         "terms": pool.terms, "from_cache": pool.from_cache, "stale": pool.stale,
@@ -54,18 +66,22 @@ async def _run(interests: str, emit: Emit, openalex: OpenAlexClient, model: Mode
         "works": [paper(w) for w in pool.works],
     }))
     for warning in pool.warnings:
-        log.warning("search failed: %s", warning)
+        # A warning starts with the search terms, which must not reach the log.
+        log.warning("search failed: %s", warning.partition(": ")[2])
     if not any(w.topics for w in pool.works):
         emit(_error(404, "No papers found",
                     "No usable papers for these interests. Try broader terms."))
         return
 
     emit(("status", {"step": "generating"}))
-    graph = build_graph(pool.works)
+    with tracing.span("build_graph") as current:
+        graph = build_graph(pool.works)
+        current.set_attributes({"graph.topics": len(graph.topics), "graph.gaps": len(graph.gaps)})
     first_content = [0.0]
 
     def on_clusters(hub: str, clusters: list[Cluster]) -> None:
         first_content[0] = elapsed()
+        tracing.first_content.record(first_content[0], {"model": model.model})
         emit(("clusters", {
             "hub": hub, "notice": graph.notice,
             "clusters": [{"id": c.id, "label": c.label, "summary": c.summary,
@@ -76,10 +92,14 @@ async def _run(interests: str, emit: Emit, openalex: OpenAlexClient, model: Mode
         emit(("gap", {"cluster_id": cluster.id, "note": cluster.note,
                       "gap": asdict(cluster.gap) if cluster.gap else None}))
 
-    result = await generate_map(
-        model, pool.terms, pool.works, graph, settings.llm_context_tokens,
-        settings.llm_max_parallel, on_clusters=on_clusters, on_gap=on_gap,
-    )
+    with tracing.span("generate", {"gen_ai.request.model": model.model}) as current:
+        result = await generate_map(
+            model, pool.terms, pool.works, graph, settings.llm_context_tokens,
+            settings.llm_max_parallel, on_clusters=on_clusters, on_gap=on_gap,
+        )
+        current.set_attributes({"map.gaps": sum(1 for c in result.clusters if c.gap),
+                                "map.llm_calls": result.calls})
+    tracing.complete.record(elapsed(), {"model": model.model})
     summary = {
         "model": result.model, "prompt_version": result.prompt_version,
         "gaps": sum(1 for c in result.clusters if c.gap),
@@ -96,12 +116,20 @@ async def _run(interests: str, emit: Emit, openalex: OpenAlexClient, model: Mode
 
 async def _guarded(interests: str, emit: Emit, *args) -> None:
     """Always finish with done or error, so the reader never waits for nothing."""
+    with tracing.span("exploration"):
+        await _handle_errors(interests, emit, *args)
+
+
+async def _handle_errors(interests: str, emit: Emit, *args) -> None:
     try:
         await _run(interests, emit, *args)
     except OpenAlexError as err:
         log.error("retrieval failed: %s", err)
         emit(_error(502, "Literature search failed",
                     "OpenAlex could not be searched. Try again later."))
+    except SpendCapReached:
+        log.warning("daily spending cap reached")
+        emit(_error(429, "Daily limit reached", LIMIT_MESSAGE))
     except LLMError as err:
         log.error("model call failed: %s", err)
         emit(_error(502, "Language model unavailable",

@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from typing import Self
 
 import httpx
+from opentelemetry.trace import SpanKind
+
+from app.telemetry import tracing
 
 FIELDS = ("id,display_name,publication_year,doi,cited_by_count,authorships,"
           "abstract_inverted_index,topics,primary_location")
@@ -47,13 +50,24 @@ class OpenAlexClient:
             wait = None
             try:
                 async with self._slots:
-                    response = await self._http.get("/works", params=query)
+                    with tracing.span("openalex.search", {
+                        "server.address": self._http.base_url.host, "openalex.attempt": attempt + 1,
+                    }, SpanKind.CLIENT) as current:
+                        response = await self._http.get("/works", params=query)
+                        current.set_attribute("http.response.status_code", response.status_code)
+                        # Azure counts a call as failed only if the span says so.
+                        current.set_attribute("openalex.status", response.status_code)
+                        if response.status_code != 200:
+                            tracing.set_error(current, f"HTTP {response.status_code}")
             except httpx.TransportError as err:
                 problem = f"network error: {type(err).__name__}"
             else:
                 if response.status_code == 200:
                     return self._page(response)
-                problem = f"HTTP {response.status_code}: {response.text[:200]}"
+                problem = f"HTTP {response.status_code}"
+                # Other error bodies can repeat the query, and this text is logged.
+                if response.status_code in (401, 403, 429):
+                    problem += f": {response.text[:200]}"
                 if response.status_code == 429:
                     left = response.headers.get("x-ratelimit-remaining-usd")
                     if left is not None and float(left) <= 0:

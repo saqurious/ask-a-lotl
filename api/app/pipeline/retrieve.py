@@ -196,7 +196,9 @@ async def retrieve(text: str, client: OpenAlexClient, cache: FileCache | None = 
     if not results:
         if cached:
             return Pool(terms, cached[0], from_cache=True, stale=True, warnings=warnings)
-        raise OpenAlexError("; ".join(warnings))
+        # The reasons only: this message is logged, and warnings start with the search terms.
+        reasons = dict.fromkeys(w.partition(": ")[2] for w in warnings)
+        raise OpenAlexError("; ".join(reasons))
 
     works = merge(results, pair_count)
     if cache and not warnings:  # never cache a partial pool

@@ -1,0 +1,109 @@
+// The API on Linux App Service, reachable from one IP address only.
+param location string
+param planName string
+param appName string
+param sku string
+param allowedIp string
+param keyVaultName string
+@secure()
+param appInsightsConnectionString string
+param llmBaseUrl string
+param llmModel string
+param llmReasoningEffort string
+param tags object
+
+// Built-in role "Key Vault Secrets User".
+var secretsUser = '4633458b-17de-408a-b874-0445c86b69e6'
+
+resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
+  name: keyVaultName
+}
+
+resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
+  name: planName
+  location: location
+  tags: tags
+  kind: 'linux'
+  sku: {
+    name: sku
+    capacity: 1
+  }
+  properties: {
+    reserved: true // required for Linux
+  }
+}
+
+resource app 'Microsoft.Web/sites@2023-12-01' = {
+  name: appName
+  location: location
+  tags: tags
+  kind: 'app,linux'
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {
+    serverFarmId: plan.id
+    httpsOnly: true
+    siteConfig: {
+      linuxFxVersion: 'PYTHON|3.12'
+      appCommandLine: 'python -m uvicorn app.main:app --host 0.0.0.0 --port 8000'
+      alwaysOn: true
+      healthCheckPath: '/healthz'
+      minTlsVersion: '1.2'
+      ftpsState: 'Disabled'
+      // Until there is sign-in and a spending cap, only one address gets in.
+      ipSecurityRestrictionsDefaultAction: 'Deny'
+      ipSecurityRestrictions: [
+        {
+          name: 'developer'
+          action: 'Allow'
+          priority: 100
+          ipAddress: '${allowedIp}/32'
+        }
+      ]
+      scmIpSecurityRestrictionsUseMain: true
+      appSettings: [
+        { name: 'SCM_DO_BUILD_DURING_DEPLOYMENT', value: 'true' }
+        { name: 'LLM_BASE_URL', value: llmBaseUrl }
+        { name: 'LLM_MODEL', value: llmModel }
+        { name: 'LLM_REASONING_EFFORT', value: llmReasoningEffort }
+        { name: 'LLM_API_KEY', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=llm-api-key)' }
+        { name: 'OPENALEX_API_KEY', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=openalex-api-key)' }
+        { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsightsConnectionString }
+        { name: 'OTEL_SERVICE_NAME', value: 'ask-a-lotl-api' }
+        { name: 'OTEL_PYTHON_FASTAPI_EXCLUDED_URLS', value: 'healthz' } // probes are not traffic
+        { name: 'RETRIEVAL_CACHE_DIR', value: '/home/data/retrieval-cache' }
+      ]
+    }
+  }
+}
+
+// Deployments sign in with Microsoft Entra, so passwords for publishing are off.
+resource noScmPassword 'Microsoft.Web/sites/basicPublishingCredentialsPolicies@2023-12-01' = {
+  parent: app
+  name: 'scm'
+  properties: {
+    allow: false
+  }
+}
+
+resource noFtpPassword 'Microsoft.Web/sites/basicPublishingCredentialsPolicies@2023-12-01' = {
+  parent: app
+  name: 'ftp'
+  properties: {
+    allow: false
+  }
+}
+
+resource appCanReadSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(vault.id, app.id, secretsUser)
+  scope: vault
+  properties: {
+    principalId: app.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', secretsUser)
+  }
+}
+
+output name string = app.name
+output url string = 'https://${app.properties.defaultHostName}'

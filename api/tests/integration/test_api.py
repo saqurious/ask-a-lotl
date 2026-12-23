@@ -64,7 +64,7 @@ class FakeModel:
 @pytest.fixture
 def settings(tmp_path):
     return Settings(_env_file=None, retrieval_cache_dir=tmp_path, openalex_api_key="",
-                    llm_model="")
+                    llm_model="", database_url=f"sqlite+aiosqlite:///{tmp_path.as_posix()}/t.db")
 
 
 def events(response) -> list[tuple[str, dict]]:

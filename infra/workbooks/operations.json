@@ -1,0 +1,197 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 9,
+      "name": "parameters",
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "parameters": [
+          {
+            "id": "5f0c1b2e-7a34-4d0e-9a1f-2f4a6c8e1b37",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": 1,
+      "name": "h-users",
+      "content": {
+        "json": "## What a user experiences"
+      }
+    },
+    {
+      "type": 3,
+      "name": "runs",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies | where name == \"exploration\" | extend outcome = iff(success == true, \"succeeded\", \"failed\") | summarize runs = sum(itemCount) by bin(timestamp, {TimeRange:grain}), outcome",
+        "size": 1,
+        "title": "Explorations: succeeded and failed",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "speed",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name startswith \"map.time\" | summarize seconds = sum(valueSum) / sum(valueCount) by bin(timestamp, {TimeRange:grain}), name",
+        "size": 1,
+        "title": "Seconds to first content and to the full map (average)",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "timechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "failures",
+      "customWidth": "100",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name == \"map.failed\" | summarize failures = sum(valueSum) by reason = tostring(customDimensions.reason) | order by failures desc",
+        "size": 1,
+        "title": "Failures by reason",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 1,
+      "name": "h-steps",
+      "content": {
+        "json": "## Where the time goes, and what fails"
+      }
+    },
+    {
+      "type": 3,
+      "name": "steps",
+      "customWidth": "100",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies | summarize runs = sum(itemCount), p50 = round(percentile(duration, 50)), p95 = round(percentile(duration, 95)), failed = sumif(itemCount, success == false) by name | order by p95 desc",
+        "size": 1,
+        "title": "Each step (milliseconds)",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "openalex",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies | where name == \"openalex.search\" | summarize calls = sum(itemCount) by status = tostring(customDimensions[\"openalex.status\"])",
+        "size": 1,
+        "title": "OpenAlex replies by HTTP status",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "cache",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name == \"retrieval.cache_hit\" | summarize percent = round(100.0 * sum(valueSum) / sum(valueCount))",
+        "size": 1,
+        "title": "Searches answered from the cache (%)",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 1,
+      "name": "h-model",
+      "content": {
+        "json": "## Model use"
+      }
+    },
+    {
+      "type": 3,
+      "name": "tokens",
+      "customWidth": "100",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name in (\"llm.input_tokens\", \"llm.output_tokens\") | summarize tokens = sum(valueSum) by bin(timestamp, {TimeRange:grain}), name",
+        "size": 1,
+        "title": "Tokens sent and received",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "rejected",
+      "customWidth": "100",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies | where name startswith \"llm.\" | summarize calls = sum(itemCount), rejected = sumif(itemCount, tostring(customDimensions[\"llm.reply_rejected\"]) =~ \"true\") by name",
+        "size": 1,
+        "title": "Model replies rejected by the checks",
+        "noDataMessage": "No data in this time range.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "timeContextFromParameter": "TimeRange",
+        "visualization": "table"
+      }
+    }
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
