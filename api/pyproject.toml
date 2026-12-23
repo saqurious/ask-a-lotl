@@ -1,0 +1,39 @@
+[project]
+name = "ask-a-lotl-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "azure-identity>=1.27.1",
+    "azure-monitor-opentelemetry>=1.8.13",
+    "azure-storage-blob>=12.31.1",
+    "fastapi>=0.168.4",
+    "fpdf2>=2.9.0",
+    "httpx>=0.29.0",
+    "igraph>=1.0.0",
+    "markdown-it-py>=4.4.0",
+    "numpy>=2.5.5",
+    "openai>=3.76.1",
+    "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
+    "python-docx>=1.2.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.8",
+]
+eval = [
+    "pyyaml>=6.0.5",
+]

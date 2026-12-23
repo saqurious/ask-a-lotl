@@ -1,0 +1,21 @@
+{
+  "base_url": "https://api.euron.one/api/v1/euri",
+  "model": "Qwen/Qwen3.5-27B",
+  "warmup_seconds": 6.3,
+  "ttft_seconds": 1.31,
+  "tokens_per_second": 77.6,
+  "usage_reported": true,
+  "json_passed": 0,
+  "json_runs": 3,
+  "json_schema_mode": true,
+  "json_problems": [
+    "not valid JSON (Expecting value) (hit token limit)",
+    "not valid JSON (Expecting value) (hit token limit)",
+    "not valid JSON (Expecting value) (hit token limit)"
+  ],
+  "long_prompt_ok": true,
+  "long_prompt_tokens": 4243,
+  "long_prompt_ttft_seconds": 1.41,
+  "parallel_ratio": 1.68,
+  "rough_map_seconds_one_at_a_time": 22.7
+}
