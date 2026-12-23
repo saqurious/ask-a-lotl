@@ -1,7 +1,9 @@
 # Ask-a-Lotl Curiosity Explorer: Technical Design (Beta v1.0)
 
 **Status:** Draft for review, revised 22 December 2026
+
 **Companion documents:** Business Requirement Document (BRD) and Functional Requirement Document (FRD), Beta v1.0
+
 **Purpose:** Turn the agreed design decisions into an implementable architecture. This is also the design basis for the Azure portfolio project, with AI and operations/monitoring as the showcase areas.
 
 ---
