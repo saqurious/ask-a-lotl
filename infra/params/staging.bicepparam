@@ -9,6 +9,7 @@ param database = readEnvironmentVariable('LOTL_DATABASE', 'azuresql')
 param sqlLocation = readEnvironmentVariable('LOTL_SQL_LOCATION', 'belgiumcentral')
 param databaseSku = readEnvironmentVariable('LOTL_DB_SKU', 'Standard_B1ms') // PostgreSQL only
 param dailySpendCapUsd = '0.5' // US dollars of model use a day
+param maxUsers = 3 // with sign-in, the first this many accounts to sign in may use the app
 param llmBaseUrl = 'https://api.openai.com/v1'
 param llmModel = 'gpt-6-luna'
 param llmReasoningEffort = 'none'

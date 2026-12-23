@@ -75,6 +75,30 @@ describe("sign-in", () => {
   });
 });
 
+describe("places", () => {
+  it("tells someone without a place, and offers another account", async () => {
+    const server = fakeApi();
+    server.name = "dee@example.com";
+    server.hasPlace = false;
+    render(<App />);
+    expect(await screen.findByText("No place is free")).toBeTruthy();
+    expect(screen.queryByLabelText("Your interests")).toBeNull();
+    expect(screen.getByRole("link", { name: "Use another account" }).getAttribute("href")).toContain("/.auth/logout");
+  });
+
+  it("lets the owner remove someone and let them back in", async () => {
+    const server = fakeApi();
+    server.name = "ann@example.com";
+    server.people = [{ id: "u2", name: "ben@example.com", allowed: true }];
+    render(<App />);
+    await screen.findByText("People (2 of 3)");
+    click("Remove ben@example.com");
+    await screen.findByText("People (1 of 3)");
+    click("Let back in ben@example.com");
+    expect(await screen.findByText("People (2 of 3)")).toBeTruthy();
+  });
+});
+
 describe("the screen", () => {
   it("brings the map and shortlist back after a refresh", async () => {
     fakeApi();

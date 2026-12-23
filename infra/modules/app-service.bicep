@@ -18,7 +18,8 @@ param databaseUrl string
 param dailySpendCapUsd string
 @description('Client ID of the Entra app registration people sign in to. Empty: no sign-in.')
 param signInClientId string = ''
-param signInIdentityName string
+@description('With sign-in, the first accounts to sign in get a place, up to this many.')
+param maxUsers int
 param tags object
 
 // Built-in role "Key Vault Secrets User".
@@ -45,29 +46,14 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   }
 }
 
-// Sign-in proves who the app is to Entra with this identity, so there is no client secret to
-// keep or renew. It is used for nothing else.
-resource signInIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = if (signIn) {
-  name: signInIdentityName
-  location: location
-  tags: tags
-}
-
 resource app 'Microsoft.Web/sites@2023-12-01' = {
   name: appName
   location: location
   tags: tags
   kind: 'app,linux'
-  identity: signIn
-    ? {
-        type: 'SystemAssigned, UserAssigned'
-        userAssignedIdentities: {
-          '${signInIdentity.id}': {}
-        }
-      }
-    : {
-        type: 'SystemAssigned'
-      }
+  identity: {
+    type: 'SystemAssigned'
+  }
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
@@ -105,15 +91,17 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'DATABASE_AUTH', value: 'entra' }
         { name: 'DAILY_SPEND_CAP_USD', value: dailySpendCapUsd }
         { name: 'AUTH_MODE', value: signIn ? 'appservice' : 'none' }
+        { name: 'MAX_USERS', value: string(maxUsers) }
       ], signIn ? [
-        { name: 'OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID', value: signInIdentity!.properties.clientId }
+        // The script stores this secret and renews it.
+        { name: 'MICROSOFT_PROVIDER_AUTHENTICATION_SECRET', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=sign-in-secret)' }
       ] : [])
     }
   }
 }
 
-// App Service signs people in before a request reaches the app. Who may sign in is set on the
-// Entra application (assignment required), which the script manages.
+// App Service signs people in before a request reaches the app. Any Microsoft account can sign
+// in, work or personal; the API decides who has one of the places.
 resource signInSettings 'Microsoft.Web/sites/config@2023-12-01' = if (signIn) {
   parent: app
   name: 'authsettingsV2'
@@ -132,9 +120,13 @@ resource signInSettings 'Microsoft.Web/sites/config@2023-12-01' = if (signIn) {
       azureActiveDirectory: {
         enabled: true
         registration: {
-          openIdIssuer: '${environment().authentication.loginEndpoint}${tenant().tenantId}/v2.0'
+          // 'common' accepts accounts from any directory and personal Microsoft accounts.
+          openIdIssuer: '${environment().authentication.loginEndpoint}common/v2.0'
           clientId: signInClientId
-          clientSecretSettingName: 'OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID'
+          clientSecretSettingName: 'MICROSOFT_PROVIDER_AUTHENTICATION_SECRET'
+        }
+        login: {
+          loginParameters: [ 'prompt=select_account' ] // lets someone switch accounts
         }
       }
     }
@@ -183,7 +175,6 @@ resource identity 'Microsoft.ManagedIdentity/identities@2023-01-31' existing = {
 }
 
 output name string = app.name
-output signInPrincipalId string = signIn ? signInIdentity!.properties.principalId : ''
 output clientId string = identity.properties.clientId
 output outboundAddresses string = app.properties.possibleOutboundIpAddresses
 output principalId string = app.identity.principalId

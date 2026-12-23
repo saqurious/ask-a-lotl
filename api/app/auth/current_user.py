@@ -3,10 +3,13 @@
 AUTH_MODE=none (this machine): every request is the same local developer, so the API must
 not be reachable by others.
 
-AUTH_MODE=appservice (Azure): App Service signs people in with Microsoft Entra before a
-request arrives, and names them in headers that callers cannot set themselves. Who may sign
-in is decided in Entra (scripts/deploy.ps1). The headers are believed only while App Service
-says sign-in is on, so switching it off closes the API instead of opening it.
+AUTH_MODE=appservice (Azure): App Service signs people in with Microsoft before a request
+arrives, and names them in headers that callers cannot set themselves. The headers are
+believed only while App Service says sign-in is on, so switching it off closes the API
+instead of opening it.
+
+Any Microsoft account can sign in, so who may use the app is decided here: the first
+MAX_USERS accounts get a place. The first of them is the owner, who can remove the others.
 """
 import os
 import uuid
@@ -17,6 +20,8 @@ from fastapi import Depends, HTTPException, Request
 from app.db.engine import Database
 
 LOCAL_SUBJECT = "local-developer"
+NO_PLACE = ("All places in this app are taken, or yours was removed. "
+            "Ask the person who shared the link.")
 
 
 async def database(request: Request) -> Database:
@@ -41,9 +46,26 @@ def signed_in(request: Request) -> str:
 Subject = Annotated[str, Depends(signed_in)]  # checked before the database is touched
 
 
-async def current_user(request: Request, subject: Subject) -> uuid.UUID:
+def signed_in_name(request: Request) -> str:
+    return (request.headers.get("x-ms-client-principal-name") or "Signed in")[:320]
+
+
+async def place(request: Request, subject: Subject) -> uuid.UUID | None:
+    """This person's row, taking a free place on their first visit. None: they have none."""
     db = await database(request)
-    return await db.user_id(subject)
+    if subject == LOCAL_SUBJECT:
+        return await db.user_id(subject)
+    return await db.user_id(subject, signed_in_name(request),
+                            request.app.state.settings.max_users)
+
+
+Place = Annotated[uuid.UUID | None, Depends(place)]
+
+
+async def current_user(found: Place) -> uuid.UUID:
+    if found is None:
+        raise HTTPException(403, NO_PLACE)
+    return found
 
 
 UserId = Annotated[uuid.UUID, Depends(current_user)]

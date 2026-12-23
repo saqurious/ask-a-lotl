@@ -6,13 +6,13 @@
   Safe to run again. Needs the Azure CLI (az), signed in with 'az login', uv and Node.js.
   Your account needs Owner, or Contributor plus User Access Administrator, because
   the script gives the app permission to read Key Vault. For Microsoft sign-in it also needs
-  to register applications and invite guests in your Microsoft Entra tenant.
+  to register an application in your Microsoft Entra tenant.
 .PARAMETER AlertEmail
   Where alerts and budget warnings are sent. Needed unless -CodeOnly is used.
-.PARAMETER Users
-  Email addresses of the other people who may sign in, separated by commas. Turns Microsoft
-  sign-in on; you are always included. People outside your tenant are invited by email. Only
-  needed the first time and to add people: sign-in stays on in later runs.
+.PARAMETER SignIn
+  Turn Microsoft sign-in on. Anyone with the link can sign in with their own Microsoft account;
+  the first three accounts to do so get a place (maxUsers in infra/params). Only needed the
+  first time: sign-in stays on in later runs.
 .PARAMETER AllowedIp
   The only address that gets in without sign-in, and while a deployment runs with it.
   Default: this machine's public address.
@@ -38,14 +38,14 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com -Users ann@example.com,ben@example.com
+  powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com -SignIn
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -CodeOnly
 #>
 [CmdletBinding()]
 param(
     [string]$AlertEmail,
-    [string[]]$Users,
+    [switch]$SignIn,
     [string]$AllowedIp,
     [string]$ResourceGroup = 'rg-ask-a-lotl-staging',
     [string]$Sku,
@@ -105,95 +105,56 @@ function Invoke-AzAgain([string[]]$Arguments) {
     }
 }
 
-# A request to Microsoft Graph. The body goes through a file, because az.cmd mangles quotes.
-function Send-Graph([string]$Path, [hashtable]$Body) {
+# Entra sets up sign-in with four things: who may use the application (any Microsoft account),
+# where it returns to, and the secret the app proves itself with, kept in Key Vault.
+function Set-SignIn([string]$ClientId, [string]$Url, [string]$Vault, [bool]$NewSecret) {
+    $object = "$(Invoke-AzAgain @('ad', 'app', 'show', '--id', $ClientId, '--query', 'id', '-o', 'tsv'))".Trim()
+    # The body goes through a file, because az.cmd mangles quotes.
     $file = [IO.Path]::GetTempFileName()
     try {
-        [IO.File]::WriteAllText($file, ($Body | ConvertTo-Json))
-        Get-AzJson @('rest', '--method', 'post', '--url', "https://graph.microsoft.com/v1.0/$Path",
-                     '--headers', 'Content-Type=application/json', '--body', "@$file")
+        [IO.File]::WriteAllText($file, (@{
+            signInAudience = 'AzureADandPersonalMicrosoftAccount'
+            api = @{ requestedAccessTokenVersion = 2 }
+            web = @{
+                redirectUris = @("$Url/.auth/login/aad/callback")
+                implicitGrantSettings = @{ enableIdTokenIssuance = $true }
+            }
+        } | ConvertTo-Json -Depth 5))
+        Invoke-AzAgain @('rest', '--method', 'patch', '--url',
+                         "https://graph.microsoft.com/v1.0/applications/$object",
+                         '--headers', 'Content-Type=application/json', '--body', "@$file", '-o', 'none')
     } finally {
         Remove-Item -LiteralPath $file -Force
     }
-}
-
-# Finishes the sign-in setup that needs the deployed app: where Entra returns to, how the app
-# proves who it is, and who may sign in. Safe to run again.
-function Set-SignIn([string]$ClientId, [string]$Url, [string]$IdentityId, [string]$TenantId, [string[]]$Emails) {
-    Invoke-AzAgain @('ad', 'app', 'update', '--id', $ClientId,
-                     '--web-redirect-uris', "$Url/.auth/login/aad/callback", '-o', 'none')
 
     $principal = @((Get-AzJson @('ad', 'sp', 'list', '--filter', "appId eq '$ClientId'")) | Where-Object { $_.id })
     if ($principal.Count -eq 0) {
         Invoke-AzAgain @('ad', 'sp', 'create', '--id', $ClientId, '-o', 'none')
-        $principal = @((Get-AzJson @('ad', 'sp', 'list', '--filter', "appId eq '$ClientId'")) | Where-Object { $_.id })
     }
-    if ($principal.Count -eq 0) { throw 'Entra does not list the new application yet. Run the script again.' }
-    $principalId = $principal[0].id
-    # Only assigned people may sign in. Set before anyone can.
-    Invoke-AzAgain @('ad', 'sp', 'update', '--id', $ClientId, '--set', 'appRoleAssignmentRequired=true')
-    # Assigned people cannot consent for themselves, so consent once for them.
-    Invoke-AzAgain @('ad', 'app', 'permission', 'grant', '--id', $ClientId,
-                     '--api', '00000003-0000-0000-c000-000000000000',
-                     '--scope', 'openid', 'profile', 'email', 'User.Read', '-o', 'none')
+    # Nobody has to be listed in Entra: the app counts the places itself.
+    Invoke-AzAgain @('ad', 'sp', 'update', '--id', $ClientId, '--set', 'appRoleAssignmentRequired=false')
 
-    $trusted = @((Get-AzJson @('ad', 'app', 'federated-credential', 'list', '--id', $ClientId)) |
-        Where-Object { $_.name })
-    if (-not ($trusted | Where-Object { $_.subject -eq $IdentityId })) {
-        if ($trusted | Where-Object { $_.name -eq 'app-service' }) {
-            Invoke-Az @('ad', 'app', 'federated-credential', 'delete', '--id', $ClientId,
-                        '--federated-credential-id', 'app-service')
-        }
-        $file = [IO.Path]::GetTempFileName()
-        try {
-            [IO.File]::WriteAllText($file, (@{
-                name = 'app-service'
-                issuer = "https://login.microsoftonline.com/$TenantId/v2.0"
-                subject = $IdentityId
-                audiences = @('api://AzureADTokenExchange')
-            } | ConvertTo-Json))
-            Invoke-AzAgain @('ad', 'app', 'federated-credential', 'create', '--id', $ClientId,
-                             '--parameters', "@$file", '-o', 'none')
-        } finally {
-            Remove-Item -LiteralPath $file -Force
-        }
-    }
+    # The secret lasts a year. A run in its last two months, or -UpdateSecrets, renews it.
+    $stored = @((Get-AzJson @('keyvault', 'secret', 'list', '--vault-name', $Vault)) |
+        Where-Object { $_.name -eq 'sign-in-secret' })
+    $usable = $stored.Count -eq 1 -and $stored[0].tags.app -eq $ClientId -and $stored[0].attributes.expires -and
+        ([datetime]$stored[0].attributes.expires) -gt (Get-Date).AddDays(60)
+    if ($usable -and -not $NewSecret) { return }
 
-    $me = "$(Invoke-Az @('ad', 'signed-in-user', 'show', '--query', 'id', '-o', 'tsv'))".Trim()
-    $people = @(@{ Id = $me; Name = 'you' })
-    foreach ($email in $Emails) {
-        $found = @((Get-AzJson @('ad', 'user', 'list', '--filter',
-            "mail eq '$email' or userPrincipalName eq '$email'")) | Where-Object { $_.id })
-        if ($found.Count -gt 0) {
-            $people += @{ Id = $found[0].id; Name = $email }
-        } else {
-            $invited = Send-Graph 'invitations' @{
-                invitedUserEmailAddress = $email
-                inviteRedirectUrl = $Url
-                sendInvitationMessage = $true
-            }
-            Write-Host "Invited $email. They must accept the email from Microsoft."
-            $people += @{ Id = $invited.invitedUser.id; Name = $email }
-        }
+    $expires = [datetime]::UtcNow.AddYears(1).AddDays(-1).ToString(
+        "yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture)
+    $secret = "$(Invoke-AzAgain @('ad', 'app', 'credential', 'reset', '--id', $ClientId,
+        '--display-name', 'app-service', '--years', '1', '--query', 'password', '-o', 'tsv'))".Trim()
+    if (-not $secret) { throw 'Entra gave no secret for sign-in. Run the script again.' }
+    $file = [IO.Path]::GetTempFileName()
+    try {
+        [IO.File]::WriteAllText($file, $secret)
+        Invoke-Az @('keyvault', 'secret', 'set', '--vault-name', $Vault, '--name', 'sign-in-secret',
+                    '--file', $file, '--tags', "app=$ClientId", '--expires', $expires, '-o', 'none')
+    } finally {
+        Remove-Item -LiteralPath $file -Force
     }
-
-    $list = "https://graph.microsoft.com/v1.0/servicePrincipals/$principalId/appRoleAssignedTo"
-    $assigned = @((Get-AzJson @('rest', '--method', 'get', '--url', $list)).value | Where-Object { $_.id })
-    $ids = @($assigned | ForEach-Object { $_.principalId })
-    foreach ($person in $people) {
-        if ($ids -contains $person.Id) { continue }
-        Send-Graph "servicePrincipals/$principalId/appRoleAssignedTo" @{
-            principalId = $person.Id
-            resourceId = $principalId
-            appRoleId = '00000000-0000-0000-0000-000000000000'
-        } | Out-Null
-        $ids += $person.Id
-        Write-Host "May sign in: $($person.Name)"
-    }
-    $count = @($ids | Select-Object -Unique).Count
-    Write-Host "$count can sign in. To remove someone: Entra admin center, Enterprise applications,"
-    Write-Host "Ask-a-Lotl, Users and groups."
-    if ($count -gt 3) { Write-Warning 'The plan is for three users. Check that list.' }
+    Write-Host "Sign-in secret stored in Key Vault. It expires on $($expires.Substring(0, 10))."
 }
 
 foreach ($tool in 'az', 'uv', 'npm') {
@@ -203,14 +164,7 @@ foreach ($tool in 'az', 'uv', 'npm') {
     }
 }
 if (-not $CodeOnly -and -not $AlertEmail) { throw 'Pass -AlertEmail so alerts and budget warnings reach you.' }
-# With 'powershell -File', a comma-separated list arrives as one string.
-$emails = @($Users | ForEach-Object { "$_" -split '[,; ]+' } | Where-Object { $_ })
-foreach ($email in $emails) {
-    if ($email -notmatch '^[^@\s''"&|<>^()%]+@[^@\s''"&|<>^()%]+\.[A-Za-z]{2,}$') {
-        throw "'$email' does not look like an email address."
-    }
-}
-if ($CodeOnly -and $emails.Count -gt 0) { throw '-Users changes the setup. Run without -CodeOnly.' }
+if ($CodeOnly -and $SignIn) { throw '-SignIn changes the setup. Run without -CodeOnly.' }
 $signInClientId = ''
 $signInName = "Ask-a-Lotl $ResourceGroup"
 
@@ -309,20 +263,19 @@ if (-not $CodeOnly) {
     if ($registered.Count -gt 1) {
         throw "Two applications are named '$signInName'. Delete one in the Entra admin center."
     }
-    $signIn = $registered.Count -eq 1 -or $emails.Count -gt 0
+    $useSignIn = $SignIn -or $registered.Count -eq 1
 
     Write-Host "Resource group: $ResourceGroup in $LocationName"
-    if ($signIn) {
-        Write-Host "Microsoft sign-in: only you and the people you name can get in. Until it is checked,"
-        Write-Host "and while deploying, also only from $AllowedIp. The limit is then lifted."
+    if ($useSignIn) {
+        Write-Host "Microsoft sign-in: anyone with the link can sign in, and the first three accounts that do"
+        Write-Host "get a place. Until sign-in is checked, and while deploying, only $AllowedIp gets in."
     } else {
-        Write-Host "Only $AllowedIp will get in. To add Microsoft sign-in, pass -Users."
+        Write-Host "Only $AllowedIp will get in. To add Microsoft sign-in, pass -SignIn."
     }
     Write-Host "This creates or changes:"
     Write-Host "  App Service plan ${Sku}: $planCost."
-    if ($signIn) {
-        $named = if ($emails.Count -gt 0) { "you and $($emails -join ', ')" } else { 'you and those added before' }
-        Write-Host "  Microsoft Entra: an application for sign-in, free. May sign in: $named."
+    if ($useSignIn) {
+        Write-Host "  Microsoft Entra: an application for sign-in, free."
     }
     if ($Database -eq 'azuresql') {
         Write-Host "  Azure SQL in ${SqlLocation}: free offer. It pauses when idle, and until next month"
@@ -345,13 +298,14 @@ if (-not $CodeOnly) {
 
     Invoke-Az @('group', 'create', '--name', $ResourceGroup, '--location', $Location, '-o', 'none')
 
-    if ($signIn) {
+    if ($useSignIn) {
         if ($registered.Count -eq 1) {
             $signInClientId = $registered[0].appId
         } else {
             try {
                 $signInClientId = (Get-AzJson @('ad', 'app', 'create', '--display-name', $signInName,
-                    '--sign-in-audience', 'AzureADMyOrg', '--enable-id-token-issuance', 'true')).appId
+                    '--sign-in-audience', 'AzureADandPersonalMicrosoftAccount',
+                    '--requested-access-token-version', '2', '--enable-id-token-issuance', 'true')).appId
             } catch {
                 throw ('Could not register the application for sign-in. Your account may not be allowed ' +
                        'to in this Microsoft Entra tenant; its administrator can allow it.')
@@ -426,11 +380,6 @@ $app = $outputs.appName.value
 $url = $outputs.url.value
 $vault = $outputs.keyVaultName.value
 
-if ($signInClientId) {
-    Write-Host 'Setting up sign-in...'
-    Set-SignIn $signInClientId $url $outputs.signInPrincipalId.value $account.tenantId $emails
-}
-
 if (-not $CodeOnly -or $UpdateSecrets) {
     # A new permission can take a few minutes to start working.
     $names = $null
@@ -470,6 +419,11 @@ if (-not $CodeOnly -or $UpdateSecrets) {
             Remove-Item -LiteralPath $file -Force
         }
     }
+}
+
+if ($signInClientId) {
+    Write-Host 'Setting up sign-in...'
+    Set-SignIn $signInClientId $url $vault $UpdateSecrets.IsPresent
 }
 
 Write-Host 'Packaging...'
@@ -573,8 +527,9 @@ if (-not $signedIn) {
 Write-Host ''
 Write-Host "Running at $url" -ForegroundColor Green
 if ($signedIn) {
-    Write-Host 'Open it and sign in with Microsoft. Then open Saved topics: if it lists without an'
-    Write-Host 'error, the database works. The first time can take a minute or two.'
+    Write-Host 'Open it and sign in with Microsoft now, before you share the link: the first account in is'
+    Write-Host 'the owner, who can remove people. Then open Saved topics: if it lists without an error, the'
+    Write-Host 'database works. The first time can take a minute or two.'
 } else {
     Write-Host "Open it in your browser. Only your current IP address gets in."
     Write-Host "Try it: uv run --project api python eval\try_api.py --url $url --interests `"sleep, social media`""

@@ -52,11 +52,12 @@ Local development stays on SQLite.
 
 ## Step 3: let the three users in
 
-Run the step 2 command once with the other two people's addresses:
+Run the step 2 command once with `-SignIn`:
 
-    powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com -Users a@example.com,b@example.com
+    powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@example.com -SignIn
 
-- App Service built-in sign-in with Microsoft Entra, limited to assigned accounts: you and those named. No client secret. $0.
+- Open the app and sign in first, then share the link. Anyone with it can sign in with a Microsoft account; the first three accounts get a place, and the first is the owner, who can remove the others.
+- App Service built-in sign-in with Microsoft Entra: $0. Its client secret is kept in Key Vault; reading it costs a fraction of a cent.
 - Saved topics are kept per signed-in person.
 - The single-IP restriction is removed once sign-in is seen to work.
 - Details and problems: `docs/runbooks/sign-in.md`.

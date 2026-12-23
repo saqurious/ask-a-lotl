@@ -59,6 +59,19 @@ export interface Stored {
   candidates: Candidate[];
 }
 
+export interface Person {
+  id: string;
+  name: string;
+  allowed: boolean; // false: the owner removed them
+}
+
+export interface Me {
+  name: string | null; // null: there is no sign-in
+  has_place: boolean;
+  places: number;
+  people: Person[] | null; // the others, for the owner only
+}
+
 export interface Problem {
   title: string;
   status: number;
@@ -179,7 +192,8 @@ async function call<T>(path: string, method = "GET", body?: object): Promise<T> 
 }
 
 export const api = {
-  me: () => call<{ name: string | null }>("/v1/me"), // no name: there is no sign-in
+  me: () => call<Me>("/v1/me"),
+  setAllowed: (id: string, allowed: boolean) => call<void>(`/v1/people/${id}`, "PATCH", { allowed }),
   saved: () => call<Stored[]>("/v1/explorations"),
   load: (id: string) => call<Stored>(`/v1/explorations/${id}`),
   save: (id: string, title: string | null) => call<Stored>(`/v1/explorations/${id}/save`, "POST", { title }),

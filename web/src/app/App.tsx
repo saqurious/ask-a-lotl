@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { api, ApiError, type Candidate, type Stored } from "../api/client";
+import { api, ApiError, type Candidate, type Me, type Stored } from "../api/client";
 import { Axolotl } from "../components/Axolotl";
 import { PaperLinks } from "../components/PaperLinks";
 import { Stepper } from "../components/Stepper";
+import { Account, NoPlace } from "../features/account/Account";
 import { CandidateRail } from "../features/candidates/CandidateRail";
 import { shortlist } from "../features/candidates/useCandidates";
 import { ClusterMap } from "../features/cluster-map/ClusterMap";
 import { InterestInput } from "../features/interest-input/InterestInput";
 import { SavedTopics } from "../features/saved-topics/SavedTopics";
 import { useSaved } from "../features/saved-topics/useSaved";
-import { forgetStored, useStored } from "./storage";
+import { useStored } from "./storage";
 import { sameInterests, useExploration, type MapCluster } from "./useExploration";
 import { useHealth } from "./useHealth";
 
@@ -27,7 +28,7 @@ export function App() {
   const [toast, setToast] = useState("");
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const online = useHealth();
-  const [signedInAs, setSignedInAs] = useState<string | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
   const saved = useSaved();
   const input = useRef<HTMLInputElement>(null);
   const map = useRef<HTMLElement>(null);
@@ -68,10 +69,7 @@ export function App() {
 
   useEffect(() => {
     if (!online) return;
-    api.me().then(
-      (me) => setSignedInAs(me.name),
-      () => {}, // the screen works without the name
-    );
+    api.me().then(setMe, () => {}); // the screen works without it
   }, [online]);
 
   useEffect(() => {
@@ -196,6 +194,17 @@ export function App() {
 
   const deleteTopic = (topic: Candidate) => void attempt(() => list.remove(topic), "Could not delete it");
 
+  async function setAllowed(id: string, allowed: boolean) {
+    try {
+      await api.setAllowed(id, allowed);
+      setMe(await api.me());
+    } catch (error) {
+      setToast((error as Error).message);
+    }
+  }
+
+  if (me && !me.has_place) return <NoPlace name={me.name} />;
+
   const status = busy ? "Making your map…" : online ? "Ready to explore" : "Offline";
 
   return (
@@ -219,12 +228,7 @@ export function App() {
           {status}
           <span className="quiet small">Beta v1.0</span>
         </p>
-        {signedInAs && (
-          <p className="account small">
-            <span>{signedInAs}</span>
-            <a href="/.auth/logout" onClick={forgetStored}>Sign out</a>
-          </p>
-        )}
+        {me?.name && <Account me={me} onChange={(id, allowed) => void setAllowed(id, allowed)} />}
       </nav>
 
       <main>

@@ -2,11 +2,12 @@
 import asyncio
 import logging
 import ssl
+import uuid
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import event, select
+from sqlalchemy import event, func, select
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
@@ -17,6 +18,9 @@ from app.db.models import User
 
 MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
 log = logging.getLogger(__name__)
+
+SIGNED_IN = "entra:"  # how the stored name of a signed-in person starts
+REMOVED = "removed:"  # put in front of it when the owner removes them
 
 
 def _upgrade(connection: Connection) -> None:
@@ -30,6 +34,7 @@ class Database:
     def __init__(self, engine: AsyncEngine):
         self.engine = engine
         self.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        self._places = asyncio.Lock()  # one change at a time to who has a place
 
     @classmethod
     async def open(cls, url: str, auth: str = "url") -> "Database":
@@ -67,15 +72,50 @@ class Database:
             raise
         return cls(engine)
 
-    async def user_id(self, subject: str):
-        """The row for this person, made the first time they are seen."""
-        async with self.sessions.begin() as session:
-            user = await session.scalar(select(User).where(User.external_subject == subject))
+    async def user_id(self, subject: str, name: str | None = None,
+                      places: int | None = None) -> uuid.UUID | None:
+        """The row for this person, made the first time they are seen.
+
+        With `places`, only that many signed-in people get one. None: they are all taken,
+        or the owner removed this person.
+        """
+        async with self._places, self.sessions.begin() as session:
+            names = (subject, REMOVED + subject)
+            user = await session.scalar(select(User).where(User.external_subject.in_(names)))
             if user is None:
-                user = User(external_subject=subject)
+                if places is not None and await self._taken(session) >= places:
+                    return None
+                user = User(external_subject=subject, email=name)
                 session.add(user)
                 await session.flush()
-            return user.id
+            return None if user.external_subject.startswith(REMOVED) else user.id
+
+    async def _taken(self, session) -> int:
+        query = select(func.count(User.id)).where(User.external_subject.startswith(SIGNED_IN))
+        return await session.scalar(query)
+
+    async def people(self) -> list[User]:
+        """Everyone who has had a place, removed ones too. The first is the owner."""
+        query = (select(User).where(User.external_subject.contains(SIGNED_IN))
+                 .order_by(User.created_at, User.id))
+        async with self.sessions() as session:
+            return list(await session.scalars(query))
+
+    async def set_allowed(self, user_id: uuid.UUID, allowed: bool, places: int) -> bool:
+        """Remove someone, or let them back in. False: no place is free for them.
+
+        Their explorations are kept either way.
+        """
+        async with self._places, self.sessions.begin() as session:
+            user = await session.get(User, user_id)
+            removed = user.external_subject.startswith(REMOVED)
+            if allowed and removed:
+                if await self._taken(session) >= places:
+                    return False
+                user.external_subject = user.external_subject.removeprefix(REMOVED)
+            elif not allowed and not removed:
+                user.external_subject = REMOVED + user.external_subject
+            return True
 
     async def close(self) -> None:
         await self.engine.dispose()

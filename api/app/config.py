@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     # "appservice": only people App Service has signed in; "none": no sign-in, one local user.
     auth_mode: Literal["none", "appservice"] = "none"
+    # With sign-in, the first accounts to sign in get a place, up to this many.
+    max_users: int = 3
 
     # No new model calls once a day's cost (UTC) reaches the cap. 0 stops them all.
     daily_spend_cap_usd: float = 10.0

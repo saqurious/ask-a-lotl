@@ -28,6 +28,8 @@ param budgetStartDate string = ''
 param alertEmail string
 @description('Client ID of the Entra app registration people sign in to. Empty: no sign-in.')
 param signInClientId string = ''
+@description('With sign-in, the first accounts to sign in get a place, up to this many.')
+param maxUsers int = 3
 @description('Email a warning when the model uses more tokens than this in a day.')
 param tokenAlertPerDay int = 1000000
 
@@ -97,7 +99,7 @@ module api 'modules/app-service.bicep' = {
     databaseUrl: databaseUrl
     dailySpendCapUsd: dailySpendCapUsd
     signInClientId: signInClientId
-    signInIdentityName: 'id-lotl-signin-${environmentName}'
+    maxUsers: maxUsers
     sku: appServiceSku
     allowedIp: allowedIp
     keyVaultName: keyVault.outputs.name
@@ -159,4 +161,3 @@ module budget 'modules/budget.bicep' = if (!empty(budgetStartDate)) {
 output appName string = api.outputs.name
 output url string = api.outputs.url
 output keyVaultName string = keyVault.outputs.name
-output signInPrincipalId string = api.outputs.signInPrincipalId

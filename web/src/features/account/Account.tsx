@@ -1,0 +1,46 @@
+import type { Me } from "../../api/client";
+import { forgetStored } from "../../app/storage";
+import { Axolotl } from "../../components/Axolotl";
+
+/** Who is signed in. The owner also sees who else has a place. */
+export function Account({ me, onChange }: { me: Me; onChange: (id: string, allowed: boolean) => void }) {
+  const others = me.people ?? [];
+  const taken = 1 + others.filter((p) => p.allowed).length;
+  return (
+    <div className="account small">
+      <p>
+        <span>{me.name}</span>
+        <a href="/.auth/logout" onClick={forgetStored}>Sign out</a>
+      </p>
+      {me.people && (
+        <details>
+          <summary>People ({taken} of {me.places})</summary>
+          {others.length === 0 && <p>Only you so far. Share the link to invite others.</p>}
+          <ul>
+            {others.map((person) => (
+              <li key={person.id}>
+                <span>{person.name}{!person.allowed && " (removed)"}</span>
+                <button type="button" className="link" aria-label={`${person.allowed ? "Remove" : "Let back in"} ${person.name}`} onClick={() => onChange(person.id, !person.allowed)}>
+                  {person.allowed ? "Remove" : "Let back in"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** Shown in place of the app to someone who signed in but has no place. */
+export function NoPlace({ name }: { name: string | null }) {
+  return (
+    <main className="no-place">
+      <Axolotl size={96} />
+      <h1>No place is free</h1>
+      <p>All places in this app are taken, or yours was removed. Ask the person who shared the link.</p>
+      <p className="quiet">Signed in as {name}</p>
+      <a href="/.auth/logout?post_logout_redirect_uri=/" onClick={forgetStored}>Use another account</a>
+    </main>
+  );
+}

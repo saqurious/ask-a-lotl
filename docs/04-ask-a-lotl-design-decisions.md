@@ -69,7 +69,7 @@
 | D50 | Database | Azure SQL Database free offer, Entra sign-in only, public address limited by firewall. PostgreSQL stays as an option. Replaces PostgreSQL in D5 and D45–D47 for the beta | Costs $0 for 3 users; the free App Service plan cannot join a private network | Decided |
 | D51 | Low-cost defaults | `deploy.ps1` uses App Service F1 (B1 if already in use), a budget of 10 a month and a model spending cap of $0.50 a day | 3 users | Decided |
 | D52 | Web hosting | The API serves the built web app from the same App Service. Replaces Static Web Apps in D29 | One free host and one address, with no cross-origin setup | Decided |
-| D53 | Sign-in for the beta | App Service built-in authentication with Microsoft Entra, assigned accounts only, no client secret. Replaces Entra External ID (D6, D7) for the beta | Three known people; no sign-in code to write or token to handle in the browser; $0 | Decided |
+| D53 | Sign-in for the beta | App Service built-in authentication with any Microsoft account; the API gives places to the first three to sign in, and the first can remove the others. Client secret in Key Vault. Replaces Entra External ID (D6, D7) for the beta | The owner shares a link and collects no email addresses; still at most three users; $0. A stranger with the link could take a free place, which the owner can take back | Decided |
 
 ---
 

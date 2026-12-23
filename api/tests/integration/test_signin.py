@@ -1,4 +1,6 @@
 """With App Service sign-in on: who gets in, and that each person sees only their own."""
+import asyncio
+
 import pytest
 from fastapi.testclient import TestClient
 from test_api import FakeModel, events, fake_openalex
@@ -49,7 +51,7 @@ def test_closed_if_sign_in_is_switched_off(api, monkeypatch):
 
 
 def test_says_who_is_signed_in(api):
-    assert api.get("/v1/me", headers=ANN).json() == {"name": "ann@example.com"}
+    assert api.get("/v1/me", headers=ANN).json()["name"] == "ann@example.com"
 
 
 def test_each_person_sees_only_their_own(api):
@@ -71,3 +73,65 @@ def test_each_person_sees_only_their_own(api):
 
     mine = api.get("/v1/explorations", headers=ANN).json()
     assert len(mine) == 1 and mine[0]["title"] != "Mine" and len(mine[0]["candidates"]) == 1
+
+
+CAT, DEE = person("cat"), person("dee")
+
+
+def people(api) -> dict[str, dict]:
+    """What the owner sees of the others, by name."""
+    return {p["name"]: p for p in api.get("/v1/me", headers=ANN).json()["people"]}
+
+
+def test_only_the_first_three_get_a_place(api):
+    for who in (ANN, BEN, CAT):
+        assert api.get("/v1/me", headers=who).json()["has_place"] is True
+
+    mine = api.get("/v1/me", headers=DEE).json()
+    assert mine == {"name": "dee@example.com", "has_place": False, "places": 3, "people": None}
+    for method, path in [("get", "/v1/explorations"), ("post", "/v1/explorations")]:
+        reply = api.request(method, path, json={"interests": "reefs"}, headers=DEE)
+        assert reply.status_code == 403 and "places" in reply.json()["detail"]
+    assert api.get("/v1/explorations", headers=CAT).status_code == 200
+
+
+def test_the_first_person_can_remove_and_let_back_in(api):
+    api.get("/v1/me", headers=ANN)
+    make(api, BEN)
+    api.get("/v1/me", headers=CAT)
+    assert sorted(people(api)) == ["ben@example.com", "cat@example.com"]
+    assert api.get("/v1/me", headers=BEN).json()["people"] is None
+
+    ben = f"/v1/people/{people(api)['ben@example.com']['id']}"
+    cat = people(api)["cat@example.com"]["id"]
+    for who, path in [(BEN, f"/v1/people/{cat}"), (CAT, ben)]:  # not the owner
+        assert api.patch(path, json={"allowed": False}, headers=who).status_code == 403
+
+    assert api.patch(ben, json={"allowed": False}, headers=ANN).status_code == 204
+    assert api.get("/v1/explorations", headers=BEN).status_code == 403
+    assert people(api)["ben@example.com"]["allowed"] is False
+
+    assert api.get("/v1/me", headers=DEE).json()["has_place"] is True  # the freed place
+    assert api.patch(ben, json={"allowed": True}, headers=ANN).status_code == 409
+    dee = f"/v1/people/{people(api)['dee@example.com']['id']}"
+    api.patch(dee, json={"allowed": False}, headers=ANN)
+    assert api.patch(ben, json={"allowed": True}, headers=ANN).status_code == 204
+    assert api.get("/v1/explorations", headers=BEN).status_code == 200
+
+
+def test_the_owner_cannot_be_removed(api):
+    api.get("/v1/me", headers=ANN)
+    owner = api.portal.call(api.app.state.databases.db.people)[0].id
+    reply = api.patch(f"/v1/people/{owner}", json={"allowed": False}, headers=ANN)
+    assert reply.status_code == 404
+
+
+def test_arriving_together_does_not_give_extra_places(api):
+    async def arrive():
+        db = await api.app.state.databases.get()
+        names = [f"entra:{n}" for n in range(8)] + ["entra:0"]
+        return await asyncio.gather(*(db.user_id(name, name, 3) for name in names))
+
+    found = api.portal.call(arrive)
+    assert len({user for user in found if user}) == 3
+    assert found[0] == found[-1]  # the same person twice is one place

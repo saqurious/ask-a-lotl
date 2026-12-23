@@ -175,7 +175,7 @@ Azure SQL in Azure and SQLite locally, with the schema managed by migrations.
 ```
 users
   id                uuid        PK
-  external_subject  text        unique (Entra "sub" + issuer)
+  external_subject  text        unique ("entra:" + object ID; "removed:" in front if removed)
   email             text
   created_at        timestamptz
 
@@ -325,7 +325,7 @@ The response is a stream of server-sent events:
 
 ## 7. Authentication and Authorization
 
-**Built for the beta (D53).** App Service's built-in authentication signs people in with Microsoft Entra before a request reaches the app, using a single-tenant application that requires assignment, so only the invited accounts get in. The app has no client secret: it proves itself with a user-assigned managed identity. The API reads the person's object ID from the headers App Service adds, keeps each person's explorations separate, and refuses everything if sign-in is off. The web app holds no tokens; the session is a cookie that App Service manages. See `docs/runbooks/sign-in.md`.
+**Built for the beta (D53).** App Service's built-in authentication signs people in with Microsoft before a request reaches the app. Any Microsoft account, work or personal, can sign in, so the owner only has to share the link. The API decides who may use the app: the first three accounts to sign in get a place (`MAX_USERS`), and everyone else is refused before anything is retrieved or paid for. The first account is the owner, who can remove the others and let them back in; a removed person's explorations are kept. The API reads the person's object ID and sign-in name from the headers App Service adds, stores both, keeps each person's explorations separate, and refuses everything if sign-in is off. The web app holds no tokens; the session is a cookie that App Service manages. The app proves itself to Entra with a client secret kept in Key Vault, which lasts a year. See `docs/runbooks/sign-in.md`.
 
 **Original design, for later (more users, or email and Google sign-in):**
 
@@ -363,7 +363,7 @@ The discovery screen runs locally: interest input and seed chips, the streamed c
 
 ## 9. Security and Privacy
 
-- **Secrets:** LLM and OpenAlex keys in Key Vault, read through the App Service managed identity. No secrets in configuration files or the repository.
+- **Secrets:** LLM and OpenAlex keys and the sign-in secret in Key Vault, read through the App Service managed identity. No secrets in configuration files or the repository.
 - **Network:** the free App Service plan cannot join a private network, so the Azure SQL server has a public address. Its firewall admits only the app's outgoing addresses, and sign-in is Microsoft Entra only. Those addresses are shared with other customers of the plan, so sign-in is the real protection. Key Vault restricted to the app's network where supported.
 - **Transport:** HTTPS only, with TLS 1.2 minimum.
 - **Personal data:** email address and exploration content only. No profile data beyond that.
@@ -514,7 +514,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 
 - **Resources:** Linux App Service plan (F1) and web app (Python 3.12), Key Vault, Application Insights with a Log Analytics workspace (30-day retention, 1 GB a day at most), a monthly budget with email warnings, alert rules and the operations workbook.
 - **Secrets:** the script asks for the two API keys and stores them in Key Vault. The app reads them with its managed identity.
-- **Access:** Microsoft sign-in for the invited accounts (`deploy.ps1 -Users`); without it, only the developer's IP address. Publishing passwords are off.
+- **Access:** Microsoft sign-in with three places, taken in order of first sign-in (`deploy.ps1 -SignIn`); without it, only the developer's IP address. Publishing passwords are off.
 - **Deploy:** `scripts/package_api.py` zips the app with a `requirements.txt` from the lock file; App Service installs it during deployment.
 - **Model:** OpenAI API (`gpt-6-luna`, reasoning effort `none`).
 - **Not yet:** deployment slots, a `prod` environment, a private network for Key Vault and GitHub Actions.
