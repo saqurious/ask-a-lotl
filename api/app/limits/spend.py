@@ -6,8 +6,8 @@ end a few calls over the limit.
 import logging
 from datetime import UTC, datetime
 
-from sqlalchemy.dialects.postgresql import insert as postgres_insert
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
 
 from app.clients.llm import LLMError, LLMReply
 from app.db.engine import Database
@@ -43,15 +43,20 @@ class Ledger:
         cost = (input_tokens * self.input_price + output_tokens * self.output_price) / 1e6
         if not cost:
             return
-        dialect = self.db.engine.dialect.name
-        insert = sqlite_insert if dialect == "sqlite" else postgres_insert
-        statement = insert(DailySpend).values(day=_today(), llm_cost_usd=cost)
-        # One statement, so calls that finish together do not lose each other's cost.
-        statement = statement.on_conflict_do_update(
-            index_elements=[DailySpend.day],
-            set_={"llm_cost_usd": DailySpend.llm_cost_usd + cost})
+        day = _today()
+        # The database adds to the total itself, so calls that finish together do not lose
+        # each other's cost. Written without "upsert", which each database spells its own way.
+        add = update(DailySpend).where(DailySpend.day == day).values(
+            llm_cost_usd=DailySpend.llm_cost_usd + cost)
         async with self.db.sessions.begin() as session:
-            await session.execute(statement)
+            if (await session.execute(add)).rowcount:
+                return
+        try:
+            async with self.db.sessions.begin() as session:
+                session.add(DailySpend(day=day, llm_cost_usd=cost))
+        except IntegrityError:  # another call made today's row just now
+            async with self.db.sessions.begin() as session:
+                await session.execute(add)
 
 
 class MeteredModel:

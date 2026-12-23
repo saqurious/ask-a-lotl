@@ -114,7 +114,9 @@ async def delete_exploration(db: Database, user_id: uuid.UUID,
                              exploration_id: uuid.UUID) -> None:
     async with db.sessions.begin() as session:
         await _owned(session, user_id, exploration_id)
-        # Versions and candidates go with it (cascade).
+        # Versions go with it (cascade). Candidates are removed first, because on SQL Server
+        # their link to the exploration does not cascade.
+        await session.execute(delete(Candidate).where(Candidate.exploration_id == exploration_id))
         await session.execute(delete(Exploration).where(Exploration.id == exploration_id))
 
 

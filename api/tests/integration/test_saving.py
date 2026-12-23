@@ -1,6 +1,7 @@
 """Stored explorations, the shortlist and the spending cap.
 
-Runs on SQLite. Set TEST_DATABASE_URL to run the same tests on an empty PostgreSQL.
+Runs on SQLite. Set TEST_DATABASE_URL to run the same tests on a PostgreSQL or SQL Server
+database kept for testing: its tables are dropped before each test.
 """
 import asyncio
 import os
@@ -18,6 +19,7 @@ from app.config import Settings
 from app.db.engine import Database
 from app.db.entra import SCOPE, password_source
 from app.db.models import Base, Candidate, Exploration, ExplorationVersion, User
+from app.limits.spend import Ledger
 from app.main import create_app
 
 SERVER = os.environ.get("TEST_DATABASE_URL")
@@ -27,8 +29,8 @@ def _empty(url: str) -> None:
     async def run():
         engine = create_async_engine(url)
         async with engine.begin() as connection:
-            await connection.execute(text("DROP SCHEMA public CASCADE"))
-            await connection.execute(text("CREATE SCHEMA public"))
+            await connection.run_sync(Base.metadata.drop_all)
+            await connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
         await engine.dispose()
 
     asyncio.run(run())
@@ -168,6 +170,28 @@ def test_the_daily_cap_stops_new_model_calls(settings):
         assert refused.status_code == 429 and "limit" in refused.json()["detail"]
         assert model.calls == 3
         assert client.get(f"/v1/explorations/{eid}").status_code == 200  # still readable
+
+
+def test_costs_recorded_at_the_same_moment_are_all_counted(settings):
+    async def run():
+        db = await Database.open(settings.database_url)
+        ledger = Ledger(db, 100, input_usd_per_mtok=1_000_000, output_usd_per_mtok=0)
+        await asyncio.gather(*(ledger.record(1, 0) for _ in range(12)))
+        await ledger.record(1, 0)
+        total = await ledger.spent_today()
+        await db.close()
+        return total
+
+    assert asyncio.run(run()) == 13
+
+
+def test_non_latin_text_is_kept(settings):
+    title = "Biochar \u751f\u7269\u70ad \u03b2 \U0001f98e"
+    with client_for(settings) as client:
+        eid, _ = generate(client)
+        saved = client.post(f"/v1/explorations/{eid}/save", json={"title": title}).json()
+        assert saved["title"] == title
+        assert client.get(f"/v1/explorations/{eid}").json()["title"] == title
 
 
 def test_migrations_match_the_models(settings):

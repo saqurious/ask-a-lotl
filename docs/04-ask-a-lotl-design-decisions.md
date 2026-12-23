@@ -64,6 +64,10 @@
 | D45 | Database network | A virtual network with the server inside it (no public address), in place of a private endpoint | Same privacy without the private endpoint's charge | Proposed |
 | D46 | Database sign-in | Microsoft Entra only. The app's managed identity is the server's administrator | No password to store or rotate. The app needs rights to change its tables; narrow them before testers join | Proposed |
 | D47 | Database size | Burstable tier: B1ms where offered, otherwise B2ats_v2 | The cheapest sizes. Both have drawbacks (design R13) | Proposed |
+| D48 | Hosting for 3 users | Free App Service plan (F1) in place of P0v3 (D47's database is not deployed) | Three users do not need a paid plan | Decided |
+| D49 | Alerts | One combined log alert every 15 minutes in place of five | About $0.50 a month instead of $6.50; the email still names the problem | Decided |
+| D50 | Database | Azure SQL Database free offer, Entra sign-in only, public address limited by firewall. PostgreSQL stays as an option. Replaces PostgreSQL in D5 and D45–D47 for the beta | Costs $0 for 3 users; the free App Service plan cannot join a private network | Decided |
+| D51 | Low-cost defaults | `deploy.ps1` uses App Service F1 (B1 if already in use), a budget of 10 a month and a model spending cap of $0.50 a day | 3 users | Decided |
 
 ---
 
@@ -99,7 +103,7 @@
 | O11 | Graph granularity | OpenAlex topics are coarser than LLM-extracted concepts | Revisit in v2 |
 | O12 | Latency test | First model check gives about 9 seconds with parallel gap calls (estimate); full pipeline not yet timed | Before build |
 | O13 | Similar-work thresholds | Broad topics may weaken the topic-pair count | Tune during evaluation |
-| O14 | Daily spending cap value | $10 is the default in code, about 3,700 maps at `gpt-6-luna` prices | Confirm before testers join |
+| O14 | Daily spending cap value | $0.50 in Azure (D51), about 180 maps a day at `gpt-6-luna` prices; $10 by default elsewhere | Revisit if users are added |
 | O15 | Retention of unsaved drafts | Needs a rule alongside O6 | Before public launch |
 | O17 | LLM endpoint for staging and production | Staging uses the OpenAI API, which may process outside the EU. Azure OpenAI in an EU region is the alternative | Decide before external testers |
 | O16 | Regional availability | `deploy.ps1` checks P0v3 in Belgium Central. The embedding deployment is still to be confirmed | Embeddings: before the similarity check is built |
@@ -111,7 +115,7 @@
 
 | Scenario | Estimate | Notes |
 |---|---|---|
-| Idle, no users | ~$80–100 | App Service P0v3, PostgreSQL B1ms, monitoring. About $25 more with B2ats_v2 (D47) |
+| Idle, no users | about $1 | 3 users: F1, free Azure SQL, one log alert (D48–D51). The earlier design with P0v3 and PostgreSQL was ~$80–100 |
 | 500 monthly active users, 4 generations each | ~$80–105 plus LLM | LLM charges depend on the deployed endpoint |
 | 5,000 monthly active users | Depends on the LLM provider | OpenAlex would need prepaid usage |
 

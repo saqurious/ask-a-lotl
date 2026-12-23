@@ -9,9 +9,16 @@ param environmentName string
 param allowedIp string
 @description('Object ID of the person deploying, who needs to write the secrets.')
 param deployerObjectId string
-param appServiceSku string = 'P0v3'
-@description('PostgreSQL compute size in the Burstable tier.')
-param databaseSku string
+param appServiceSku string = 'F1'
+@description('azuresql is free. postgresql costs money and needs a plan of B1 or larger.')
+@allowed([ 'azuresql', 'postgresql' ])
+param database string = 'azuresql'
+@description('Region of the Azure SQL server, if the app region cannot have one.')
+param sqlLocation string = location
+@description('PostgreSQL compute size in the Burstable tier. Ignored for Azure SQL.')
+param databaseSku string = 'Standard_B1ms'
+@description('No new model calls once a day costs this much, in US dollars.')
+param dailySpendCapUsd string = '0.5'
 param llmBaseUrl string
 param llmModel string
 param llmReasoningEffort string
@@ -24,8 +31,14 @@ param tokenAlertPerDay int = 1000000
 
 var suffix = uniqueString(resourceGroup().id)
 var appName = 'app-lotl-${environmentName}-${suffix}'
+var usePostgres = database == 'postgresql'
 var databaseServerName = 'psql-lotl-${environmentName}-${suffix}'
+var sqlServerName = 'sql-lotl-${environmentName}-${suffix}'
 var databaseName = 'lotl'
+// The app signs in with its own identity. No password in either address.
+var databaseUrl = usePostgres
+  ? 'postgresql+asyncpg://${appName}@${databaseServerName}.postgres.database.azure.com:5432/${databaseName}'
+  : 'mssql+aioodbc://${sqlServerName}${environment().suffixes.sqlServerHostname}:1433/${databaseName}?driver=ODBC+Driver+18+for+SQL+Server'
 var tags = {
   app: 'ask-a-lotl'
   environment: environmentName
@@ -76,9 +89,9 @@ module api 'modules/app-service.bicep' = {
     location: location
     planName: 'plan-lotl-${environmentName}'
     appName: appName
-    subnetId: network.outputs.appSubnetId
-    databaseServerName: databaseServerName
-    databaseName: databaseName
+    subnetId: usePostgres ? network!.outputs.appSubnetId : ''
+    databaseUrl: databaseUrl
+    dailySpendCapUsd: dailySpendCapUsd
     sku: appServiceSku
     allowedIp: allowedIp
     keyVaultName: keyVault.outputs.name
@@ -90,7 +103,7 @@ module api 'modules/app-service.bicep' = {
   }
 }
 
-module network 'modules/network.bicep' = {
+module network 'modules/network.bicep' = if (usePostgres) {
   name: 'network'
   params: {
     location: location
@@ -99,18 +112,31 @@ module network 'modules/network.bicep' = {
   }
 }
 
-module database 'modules/database.bicep' = {
+module postgres 'modules/database.bicep' = if (usePostgres) {
   name: 'database'
   params: {
     location: location
     serverName: databaseServerName
     databaseName: databaseName
     sku: databaseSku
-    subnetId: network.outputs.databaseSubnetId
-    dnsZoneId: network.outputs.dnsZoneId
+    subnetId: network!.outputs.databaseSubnetId
+    dnsZoneId: network!.outputs.dnsZoneId
     appName: appName
     appPrincipalId: api.outputs.principalId
     actionGroupId: alerts.outputs.actionGroupId
+    tags: tags
+  }
+}
+
+module sql 'modules/sql.bicep' = if (!usePostgres) {
+  name: 'sql'
+  params: {
+    location: sqlLocation
+    serverName: sqlServerName
+    databaseName: databaseName
+    appName: appName
+    appClientId: api.outputs.clientId
+    appAddresses: split(api.outputs.outboundAddresses, ',')
     tags: tags
   }
 }

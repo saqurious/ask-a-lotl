@@ -61,7 +61,7 @@ IDs match `04-ask-a-lotl-design-decisions.md`, which is the master record.
              ┌──────────────┘              │             └──────────────┐
              ▼                             ▼                            ▼
 ┌────────────────────┐        ┌────────────────────┐        ┌───────────────────┐
-│ PostgreSQL Flex.   │        │ Key Vault          │        │ Blob Storage      │
+│ Azure SQL (free)   │        │ Key Vault          │        │ Blob Storage      │
 │ users, explorations│        │ API keys           │        │ exports           │
 │ candidates, papers │        │ (managed identity) │        │                   │
 └────────────────────┘        └────────────────────┘        └───────────────────┘
@@ -78,7 +78,7 @@ Delivery: GitHub Actions (OIDC to Azure), Bicep templates, staging and productio
 
 **Frontend hosting:** the React app is served from Azure Static Web Apps (Free tier). The API accepts cross-origin requests from that origin only.
 
-**Azure services in scope:** Entra External ID, Static Web Apps, App Service, Azure Database for PostgreSQL Flexible Server, Azure OpenAI (embeddings), Key Vault, Blob Storage, Application Insights, Log Analytics, Azure Monitor, Cost Management, GitHub Actions with OIDC federation.
+**Azure services in scope:** Entra External ID, Static Web Apps, App Service, Azure SQL Database (free offer; PostgreSQL Flexible Server optional), Azure OpenAI (embeddings), Key Vault, Blob Storage, Application Insights, Log Analytics, Azure Monitor, Cost Management, GitHub Actions with OIDC federation.
 
 **Hosting choice:** the beta uses App Service for the API, on a tier that supports deployment slots (Premium v3 P0v3; Basic does not support slots). Azure Container Apps, which can scale to zero, is evaluated in v2 (see R5).
 
@@ -170,7 +170,7 @@ The server assigns gap IDs. The domain tag comes from the OpenAlex field or subf
 
 ## 5. Data Model
 
-PostgreSQL, with the schema managed by migrations.
+Azure SQL in Azure and SQLite locally, with the schema managed by migrations.
 
 ```
 users
@@ -255,7 +255,7 @@ daily_spend
 
 `users`, `explorations`, `exploration_versions`, `candidates` and `daily_spend` exist (`app/db/`, `api/migrations/`). Migrations run when the API starts.
 
-- **Locally** the database is a SQLite file, `.cache/lotl.db`, so nothing needs installing. **In Azure** it is PostgreSQL 16 (section 13), which the app signs in to with its managed identity (`DATABASE_AUTH=entra`). The same tests pass on both.
+- **Locally** the database is a SQLite file, `.cache/lotl.db`, so nothing needs installing. **In Azure** it is Azure SQL (section 13), which the app signs in to with its managed identity (`DATABASE_AUTH=entra`). PostgreSQL 16 is still supported. The storage tests pass on SQLite and PostgreSQL; they have not been run on SQL Server.
 - The snapshot holds the terms, the paper references (no abstracts), warnings, hub, notice, and each cluster with its gap.
 - An empty exploration `title` means the map's hub is shown.
 - **Not yet:** the candidate detail columns, `papers`, `retrieval_cache` (still files) and `generation_cache`.
@@ -360,7 +360,7 @@ The discovery screen runs locally: interest input and seed chips, the streamed c
 ## 9. Security and Privacy
 
 - **Secrets:** LLM and OpenAlex keys in Key Vault, read through the App Service managed identity. No secrets in configuration files or the repository.
-- **Network:** PostgreSQL has no public address; the app reaches it through a virtual network. Key Vault restricted to the app's network where supported.
+- **Network:** the free App Service plan cannot join a private network, so the Azure SQL server has a public address. Its firewall admits only the app's outgoing addresses, and sign-in is Microsoft Entra only. Those addresses are shared with other customers of the plan, so sign-in is the real protection. Key Vault restricted to the app's network where supported.
 - **Transport:** HTTPS only, with TLS 1.2 minimum.
 - **Personal data:** email address and exploration content only. No profile data beyond that.
 - **Data residency:** stored user data stays in the chosen EU region. Where model processing happens depends on the endpoint: a local server keeps it on that machine; for a hosted one, confirm the processing region.
@@ -370,11 +370,11 @@ The discovery screen runs locally: interest input and seed chips, the streamed c
 - **GDPR:** export (`GET /v1/me/export`) and erasure (`DELETE /v1/me`) endpoints, and a retention rule for inactive accounts (to be confirmed).
 - **Prompt injection:** retrieved text is treated as data. Gap IDs and work IDs are validated server-side, so a manipulated response cannot cite papers outside the pool.
 - **Rate limiting:** per-user limits on generation and candidate endpoints.
-- **Hard spending cap:** before each LLM call, check `daily_spend`, computed from token counts and configured prices. At the cap (starting value $10 a day), stop new LLM calls and serve cached or saved maps with a notice. A local endpoint has no per-call price, so per-user rate limits apply there.
+- **Hard spending cap:** before each LLM call, check `daily_spend`, computed from token counts and configured prices. At the cap ($0.50 a day in Azure for 3 users), stop new LLM calls and serve cached or saved maps with a notice. A local endpoint has no per-call price, so per-user rate limits apply there.
 
 ### Built so far (23 December)
 
-The daily cap works (`app/limits/`). It is $10 by default (`DAILY_SPEND_CAP_USD`), priced for `gpt-6-luna` at $0.10 per million input tokens and $0.50 per million output tokens (`LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK`). Confirm these on the provider's pricing page and change them with the model.
+The daily cap works (`app/limits/`). It is $0.50 in Azure and $10 by default elsewhere (`DAILY_SPEND_CAP_USD`), priced for `gpt-6-luna` at $0.10 per million input tokens and $0.50 per million output tokens (`LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK`). Confirm these on the provider's pricing page and change them with the model.
 
 - At the cap, a new exploration is refused with 429 before the literature search. A map that reaches it part-way keeps what it has and skips the remaining gaps. Saved explorations still open.
 - Calls already running are not stopped, so a day can end slightly over. Calls cancelled by a disconnect are not counted.
@@ -431,7 +431,7 @@ The API sends traces, metrics and logs to Application Insights when `APPLICATION
 - **Spans:** `exploration`, `retrieve`, `openalex.search`, `build_graph`, `generate`, `llm.clusters` and `llm.gap`, under the request span. LLM spans record the model and token counts.
 - **Metrics:** `map.time_to_first_content`, `map.time_to_complete`, `map.failed`, `llm.input_tokens`, `llm.output_tokens`, `retrieval.cache_hit`.
 - **Privacy:** an exploration is identified by a hash of its terms. Outgoing HTTP calls are not traced automatically, because their URLs contain the search terms. Health probes are not traced.
-- **Alerts** (`infra/modules/alerts.bicep`), sent by email: p95 map time above 12 s (at least 3 runs in 15 minutes); any failed exploration other than "no papers found"; model or OpenAlex failure rates above 5% and 10% (at least 2 failures in 10 minutes); more than 1,000,000 tokens in a day.
+- **Alert** (`infra/modules/alerts.bicep`), sent by email: one rule, `lotl-health`, run every 15 minutes, to keep the cost down. It names the problem: slow maps (p95 above 12 s, at least 3 runs), failed explorations (other than "no papers found"), model errors (over 5%) or search errors (over 10%), each over 20 minutes, or more than 1,000,000 tokens in a day.
 - **Dashboard** (`infra/workbooks/operations.json`): one workbook for latency and failures, pipeline steps, OpenAlex and cache, and model use.
 - **Runbooks:** `docs/runbooks/llm-throttling.md` and `openalex-outage.md`.
 - **Not yet:** time to first token, `llm.cost_usd` and a cost alert, the gap metrics and product events.
@@ -447,14 +447,14 @@ Estimates from published list prices, which vary by source and region. Confirm t
 | Component | Estimate (USD/month) | Notes |
 |---|---|---|
 | LLM | Depends on provider | About 21k input and 1.2k output tokens per map, plus 4k and 500 per candidate |
-| App Service (Premium v3 P0v3, Linux) | ~$57–62 | Needed for deployment slots; check availability in the region |
+| App Service (Free F1, Linux) | $0 | 3 users. 60 CPU minutes a day, no slots. P0v3, the design for more users, is ~$57–62 |
 | Static Web Apps (Free) | $0 | Frontend |
-| PostgreSQL Flexible Server (Burstable) | ~$15–25 (B1ms) or ~$40–50 (B2ats_v2) | B1ms is being retired (R13). The B2ats_v2 figure is estimated from West Europe prices; confirm for Belgium Central |
+| Azure SQL Database, free offer | $0 | 100,000 vCore-seconds and 32 GB a month; pauses at the limit. PostgreSQL, if used instead, is ~$15–50 |
 | Entra External ID | $0 | Free up to 50,000 MAU |
 | Azure OpenAI embeddings | <$5 | Low volume |
-| Key Vault, Blob, App Insights | ~$5–15 | Depends on telemetry volume |
+| Key Vault, Blob, App Insights | ~$0 | Within the free 5 GB of logs |
 | OpenAlex | $0 within free usage | $1 a day free |
-| **Total excluding LLM** | **~$80–105** | |
+| **Total excluding LLM** | **about $1 for 3 users** | One log alert, ~$0.50–0.70 (docs/06) |
 
 **Idle baseline:** about $80–100 a month with B1ms, and about $25 more with B2ats_v2.
 
@@ -508,7 +508,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 
 `infra/main.bicep` and `scripts/deploy.ps1` create one `staging` environment in Belgium Central and deploy the API to it:
 
-- **Resources:** Linux App Service plan (P0v3) and web app (Python 3.12), Key Vault, Application Insights with a Log Analytics workspace (30-day retention, 1 GB a day at most), a monthly budget with email warnings, alert rules and the operations workbook.
+- **Resources:** Linux App Service plan (F1) and web app (Python 3.12), Key Vault, Application Insights with a Log Analytics workspace (30-day retention, 1 GB a day at most), a monthly budget with email warnings, alert rules and the operations workbook.
 - **Secrets:** the script asks for the two API keys and stores them in Key Vault. The app reads them with its managed identity.
 - **Access:** only the developer's IP address can call the API or the deployment site. Publishing passwords are off.
 - **Deploy:** `scripts/package_api.py` zips the app with a `requirements.txt` from the lock file; App Service installs it during deployment.
@@ -517,14 +517,16 @@ Estimates from published list prices, which vary by source and region. Confirm t
 
 ### Database (23 December)
 
-`infra/modules/network.bicep` and `database.bicep` add PostgreSQL to the same environment.
+`infra/modules/sql.bicep` adds Azure SQL on the free offer to the same environment (D50).
 
-- **Server:** PostgreSQL 16 Flexible Server, Burstable, 32 GB that grows by itself, 7 days of backups, no high availability.
-- **Network:** no public address. A virtual network has one subnet for the app's outgoing traffic and one for the server, with a private DNS zone.
-- **Sign-in:** Microsoft Entra only, so there is no database password. The web app's managed identity is the server's administrator and requests a token for each new connection, over TLS with the certificate checked. The developer's laptop cannot connect.
-- **Schema:** the API runs the migrations when it starts. If the database is not ready, it tries again on the next request.
-- **Alerts:** server not answering, and storage more than 80% full (`docs/runbooks/database.md`).
-- **Size:** `deploy.ps1` keeps the size an existing database has. For a new one it takes `Standard_B1ms`, or `Standard_B2ats_v2` when only that is listed, shows the estimated cost and asks before creating anything. `-DatabaseSku` overrides it.
+- **Server and database:** General Purpose serverless, up to 2 vCores, 32 GB. It pauses when idle. When the month's free allowance is used up it stays paused until the next month; it never charges.
+- **Network:** public address with firewall rules for the web app's outgoing addresses.
+- **Sign-in:** Microsoft Entra only, so there is no database password. The web app's managed identity is the server's administrator, identified by its client ID, and requests a token for each new connection. The developer's laptop cannot connect.
+- **Driver:** ODBC Driver 18, which the App Service Python image includes, through `aioodbc` (`app/db/azure_sql.py`).
+- **Pausing:** the API keeps no connections open, because one would stop the database pausing. It does not open the database when it starts. A connection to a waking database is retried for about 100 seconds.
+- **Differences from the other databases:** text columns are Unicode types; candidates are removed only through their map version, since SQL Server allows one cascade route to a table; the daily-spend total uses an update followed by an insert, not an upsert.
+- **Schema:** the API runs the migrations when it first opens the database.
+- **PostgreSQL:** `deploy.ps1 -Database postgresql -Sku B1` uses `network.bicep` and `database.bicep` instead: PostgreSQL 16 Burstable on a private network, with its own two alerts.
 
 ---
 
@@ -544,7 +546,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 | R10 | Sign-in for institutions beyond Microsoft and Google | Federate later in the same tenant | Post-beta |
 | R11 | Broad topics make the topic-pair notice too frequent or too weak | Tune threshold; drop the count if it adds no signal | Evaluation set |
 | R12 | Retention of unsaved drafts | To be defined with R9 | Before public launch |
-| R13 | Database size: Burstable B1ms is being moved to Basv2 from January 2027, new B1ms servers are refused in many regions, and Basv2 is in preview | Accept B2ats_v2 and its higher price; or look at a free or cheaper database | At the first database deployment |
+| R13 | Azure SQL has not been tried: SQL Server could not be run where the code was written, and the free offer or a new SQL server may be refused in Belgium Central | First deployment is the test; `-SqlLocation` picks another region, and PostgreSQL remains an option | At the first database deployment |
 
 ---
 

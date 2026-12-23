@@ -9,7 +9,9 @@ from alembic.config import Config
 from sqlalchemy import event, select
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
+from app.db import azure_sql
 from app.db.entra import password_source
 from app.db.models import User
 
@@ -31,12 +33,18 @@ class Database:
 
     @classmethod
     async def open(cls, url: str, auth: str = "url") -> "Database":
-        """`auth` "entra" replaces any password in the URL with a token, over verified TLS."""
+        """`auth` "entra" signs in with a token from Azure instead of a password, over
+        verified TLS. SQLite, Azure SQL and PostgreSQL URLs are understood.
+        """
         parsed = make_url(url)
         options: dict = {}
         if parsed.get_backend_name() == "sqlite":
             if parsed.database:
                 Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
+        elif parsed.get_backend_name() == "mssql":
+            # No pool: a free Azure SQL database only pauses once every connection is closed,
+            # and it is billed from its monthly allowance while it is awake.
+            options = {"poolclass": NullPool, "async_creator": azure_sql.creator(parsed, auth)}
         else:
             connect: dict = {"timeout": 15}
             if auth == "entra":

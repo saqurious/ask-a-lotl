@@ -12,6 +12,7 @@ import fastapi
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.engine import make_url
 from starlette.exceptions import HTTPException
 
 from app.clients.llm import LLMClient, LLMError
@@ -57,7 +58,10 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         app.state.cache = FileCache(config.retrieval_cache_dir)
         app.state.config_problem = ""
         app.state.databases = DatabaseProvider(config.database_url, config.database_auth)
-        await app.state.databases.get()  # starts without it, so /healthz can answer
+        # Azure SQL is opened by the first request that needs it: opening it here would wake a
+        # paused database, and use its free allowance, every time the app starts.
+        if make_url(config.database_url).get_backend_name() != "mssql":
+            await app.state.databases.get()  # starts without it, so /healthz can answer
         owned = []  # clients made here are closed here
         try:
             app.state.openalex = openalex

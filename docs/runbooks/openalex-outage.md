@@ -1,6 +1,6 @@
 # Runbook: OpenAlex searches are failing
 
-**Alert:** `lotl-openalex-errors`, or explorations ending in "Literature search failed".
+**Alert:** `lotl-health` with problem "search errors", or explorations ending in "Literature search failed".
 
 ## Find the cause
 

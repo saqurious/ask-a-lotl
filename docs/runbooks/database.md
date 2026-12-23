@@ -1,32 +1,31 @@
 # Runbook: the database
 
-**Alerts:** `lotl-database-down`, `lotl-database-storage`. Also use this when `/v1/explorations` answers 503.
+**Alert:** `lotl-health` with problem "database unavailable". Also use this when `/v1/explorations` answers 503.
 
 ## Find the cause
 
-In Application Insights, open **Logs**:
-
-```kusto
-traces | where timestamp > ago(1h) and message has "database" | order by timestamp desc | project timestamp, message
-```
-
-For the error behind "could not open the database", run `az webapp log tail --resource-group rg-ask-a-lotl-staging --name <app>`.
+Run `az webapp log tail --resource-group rg-ask-a-lotl-staging --name <app>`, then open `/v1/explorations`. The error is logged after "could not open the database".
 
 | What you see | Cause | Do this |
 |---|---|---|
-| The server shows **Stopped** in the portal | It was stopped to save money, or by the subscription | Start it. The app reconnects on the next request |
-| Name not resolved, or a timeout | The app is not using the private network | Run `.\scripts\deploy.ps1 -AlertEmail you@example.com` again |
-| Password or token authentication failed | The app's identity is not the server's Entra administrator | Run the deploy script again. A new web app has a new identity |
-| Storage alert | The disk is more than 80% full | Storage grows by itself; check what is filling it |
+| Error 40613, then it works | The database was paused and was waking | Nothing. The app retries for about 100 seconds |
+| A message about the monthly free allowance; the database shows **Paused** | The month's 100,000 vCore-seconds are used up | Wait for the 1st, or switch the database to paid use in the portal (it then charges) |
+| "Login failed for user '<token-identified principal>'" | The app's identity is not the server's Entra administrator | Server **Microsoft Entra ID** in the portal: set the administrator to the web app. A new web app has a new identity |
+| "Client with IP address ... is not allowed" | The app's outgoing addresses changed, for example after a change of plan | Run `.\scripts\deploy.ps1 -AlertEmail you@example.com` again |
+| "Can't open lib 'ODBC Driver 18 for SQL Server'" | The App Service image has no driver | Report it; PostgreSQL (`-Database postgresql -Sku B1`) does not need it |
+
+## The free allowance
+
+In the portal, the database's overview shows the free amount left. Anything that connects wakes it and uses some, including a query editor.
 
 ## What users see meanwhile
 
-The page loads, but new maps and saved explorations fail with a message. Nothing needs restarting once the database is back.
-
-## Saving money
-
-The server can be stopped in the portal when nobody is testing. Storage is still billed, and Azure starts it again after 7 days.
+New maps and saved explorations fail with a message. The first request after a quiet spell takes a minute or two. Nothing needs restarting.
 
 ## Restoring
 
-Backups are kept for 7 days. A restore creates a new server; point-in-time restore is under **Backup and restore** in the portal. A restored server needs the private network and the app's administrator entry before the app can use it.
+Point-in-time restore is under **Restore** on the database. A restore makes a new database, and only the one named `lotl` is used by the app.
+
+## PostgreSQL, if used instead
+
+Alerts `lotl-database-down` and `lotl-database-storage`. A **Stopped** server needs starting. A timeout means the app is not on the private network: run the deploy script again with `-Database postgresql -Sku B1`.

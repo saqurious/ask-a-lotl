@@ -16,17 +16,21 @@ Json = sa.JSON().with_variant(postgresql.JSONB(), "postgresql")
 Time = sa.DateTime(timezone=True)
 
 
-def _key(table: str, column: str, target: str) -> sa.ForeignKeyConstraint:
-    return sa.ForeignKeyConstraint([column], [f"{target}.id"], ondelete="CASCADE",
+def _key(table: str, column: str, target: str, cascade: bool = True) -> sa.ForeignKeyConstraint:
+    return sa.ForeignKeyConstraint([column], [f"{target}.id"],
+                                   ondelete="CASCADE" if cascade else None,
                                    name=f"fk_{table}_{column}")
 
 
 def upgrade() -> None:
+    # SQL Server refuses two cascade routes to one table. There, candidates are removed only
+    # through their map version, which itself goes with its exploration and user.
+    every_route = op.get_context().dialect.name != "mssql"
     op.create_table(
         "users",
         sa.Column("id", sa.Uuid(), nullable=False),
-        sa.Column("external_subject", sa.String(255), nullable=False),
-        sa.Column("email", sa.String(320)),
+        sa.Column("external_subject", sa.Unicode(255), nullable=False),
+        sa.Column("email", sa.Unicode(320)),
         sa.Column("created_at", Time, nullable=False),
         sa.PrimaryKeyConstraint("id", name="pk_users"),
         sa.UniqueConstraint("external_subject", name="uq_users_external_subject"),
@@ -35,7 +39,7 @@ def upgrade() -> None:
         "explorations",
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("user_id", sa.Uuid(), nullable=False),
-        sa.Column("title", sa.String(120)),
+        sa.Column("title", sa.Unicode(120)),
         sa.Column("seed_terms", Json, nullable=False),
         sa.Column("current_version_id", sa.Uuid()),
         sa.Column("saved_at", Time),
@@ -50,9 +54,9 @@ def upgrade() -> None:
         sa.Column("exploration_id", sa.Uuid(), nullable=False),
         sa.Column("version_no", sa.Integer(), nullable=False),
         sa.Column("snapshot", Json, nullable=False),
-        sa.Column("pool_hash", sa.String(24), nullable=False),
-        sa.Column("model_version", sa.String(100), nullable=False),
-        sa.Column("prompt_version", sa.String(20), nullable=False),
+        sa.Column("pool_hash", sa.Unicode(24), nullable=False),
+        sa.Column("model_version", sa.Unicode(100), nullable=False),
+        sa.Column("prompt_version", sa.Unicode(20), nullable=False),
         sa.Column("generated_at", Time, nullable=False),
         sa.PrimaryKeyConstraint("id", name="pk_exploration_versions"),
         _key("exploration_versions", "exploration_id", "explorations"),
@@ -65,19 +69,19 @@ def upgrade() -> None:
         sa.Column("exploration_id", sa.Uuid(), nullable=False),
         sa.Column("version_id", sa.Uuid(), nullable=False),
         sa.Column("user_id", sa.Uuid(), nullable=False),
-        sa.Column("gap_id", sa.String(16), nullable=False),
-        sa.Column("title", sa.Text(), nullable=False),
-        sa.Column("gap_text", sa.Text(), nullable=False),
-        sa.Column("domain_tag", sa.String(200), nullable=False),
-        sa.Column("theme", sa.Text(), nullable=False),
+        sa.Column("gap_id", sa.Unicode(16), nullable=False),
+        sa.Column("title", sa.UnicodeText(), nullable=False),
+        sa.Column("gap_text", sa.UnicodeText(), nullable=False),
+        sa.Column("domain_tag", sa.Unicode(200), nullable=False),
+        sa.Column("theme", sa.UnicodeText(), nullable=False),
         sa.Column("source_work_ids", Json, nullable=False),
-        sa.Column("status", sa.String(8), nullable=False),
+        sa.Column("status", sa.Unicode(8), nullable=False),
         sa.Column("added_at", Time, nullable=False),
         sa.PrimaryKeyConstraint("id", name="pk_candidates"),
         sa.UniqueConstraint("version_id", "gap_id", name="uq_candidates_version_id"),
-        _key("candidates", "exploration_id", "explorations"),
+        _key("candidates", "exploration_id", "explorations", every_route),
         _key("candidates", "version_id", "exploration_versions"),
-        _key("candidates", "user_id", "users"),
+        _key("candidates", "user_id", "users", every_route),
     )
     op.create_index("ix_candidates_exploration_id", "candidates", ["exploration_id"])
     op.create_index("ix_candidates_user_id", "candidates", ["user_id"])

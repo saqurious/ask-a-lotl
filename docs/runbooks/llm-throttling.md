@@ -1,6 +1,6 @@
 # Runbook: model calls are failing or throttled
 
-**Alert:** `lotl-model-errors`, or explorations ending in "Language model unavailable".
+**Alert:** `lotl-health` with problem "model errors", or explorations ending in "Language model unavailable".
 
 ## Find the cause
 

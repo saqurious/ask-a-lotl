@@ -3,6 +3,7 @@ name = "ask-a-lotl-api"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "aioodbc>=0.5",
     "aiosqlite>=0.21",
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
@@ -18,6 +19,7 @@ dependencies = [
     "openai>=3.76.1",
     "pydantic-settings>=2.16.4",
     "pyjwt[crypto]>=2.15.1",
+    "pyodbc>=5.2",
     "python-docx>=1.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
