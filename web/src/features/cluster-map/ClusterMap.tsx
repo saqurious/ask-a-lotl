@@ -136,6 +136,7 @@ export function ClusterMap({ hub, clusters, papersFor, isAdded, canAdd, onAdd }:
   return (
     <div ref={frame} className="map" style={{ height: layout.height * scale + 32 }}>
       <ReactFlow
+        forceColorMode="light" // otherwise it turns black on a computer set to dark mode
         nodes={nodes}
         onNodesChange={onNodesChange}
         edges={edges}

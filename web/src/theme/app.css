@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light; /* one theme: dark mode must not repaint parts of the page */
   --ink: #1a1a1a;
   --muted: #47575f;
   --teal: #0077b6;
