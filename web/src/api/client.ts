@@ -68,8 +68,31 @@ export interface Person {
 export interface Me {
   name: string | null; // null: there is no sign-in
   has_place: boolean;
+  admin: boolean; // may open the Admin page
   places: number;
   people: Person[] | null; // the others, for the owner only
+}
+
+export type KeyName = "llm_api_key" | "openalex_api_key";
+
+export interface AdminSettings {
+  values: Record<string, string | number>; // in force now
+  defaults: Record<string, string | number>; // from .env, or the app settings on Azure
+  changed: string[]; // saved on the Admin page
+  keys: Record<KeyName, boolean>; // whether each is set; a key is never sent here
+  keys_editable: boolean;
+  keys_resettable: boolean; // false with Key Vault, which holds no default to go back to
+}
+
+export interface SettingsChange {
+  values?: Record<string, string | number>;
+  keys?: Partial<Record<KeyName, string>>;
+  reset?: string[];
+}
+
+export interface Alerts {
+  available: boolean; // false where there is no alert rule, as on a developer's machine
+  paused: boolean;
 }
 
 export interface Problem {
@@ -193,6 +216,10 @@ async function call<T>(path: string, method = "GET", body?: object): Promise<T> 
 
 export const api = {
   me: () => call<Me>("/v1/me"),
+  settings: () => call<AdminSettings>("/v1/admin/settings"),
+  alerts: () => call<Alerts>("/v1/admin/alerts"),
+  pauseAlerts: (paused: boolean) => call<Alerts>("/v1/admin/alerts", "PATCH", { paused }),
+  changeSettings: (change: SettingsChange) => call<AdminSettings>("/v1/admin/settings", "PATCH", change),
   setAllowed: (id: string, allowed: boolean) => call<void>(`/v1/people/${id}`, "PATCH", { allowed }),
   saved: () => call<Stored[]>("/v1/explorations"),
   load: (id: string) => call<Stored>(`/v1/explorations/${id}`),

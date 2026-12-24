@@ -32,6 +32,8 @@ param signInClientId string = ''
 param maxUsers int = 3
 @description('Email a warning when the model uses more tokens than this in a day.')
 param tokenAlertPerDay int = 1000000
+@description('False keeps the alert rule paused, as the owner left it on the Admin page.')
+param alertsEnabled bool = true
 
 var suffix = uniqueString(resourceGroup().id)
 var appName = 'app-lotl-${environmentName}-${suffix}'
@@ -66,8 +68,20 @@ module alerts 'modules/alerts.bicep' = {
     appInsightsId: monitoring.outputs.appInsightsId
     alertEmail: alertEmail
     tokenAlertPerDay: tokenAlertPerDay
+    enabled: alertsEnabled
     tags: tags
   }
+}
+
+module alertPause 'modules/alert-pause.bicep' = {
+  name: 'alert-pause'
+  params: {
+    ruleName: 'lotl-health'
+    actionGroupName: 'ag-lotl'
+    appInsightsName: monitoring.outputs.appInsightsName
+    principalId: api.outputs.principalId
+  }
+  dependsOn: [ alerts ]
 }
 
 module workbook 'modules/workbook.bicep' = {
@@ -107,6 +121,7 @@ module api 'modules/app-service.bicep' = {
     llmBaseUrl: llmBaseUrl
     llmModel: llmModel
     llmReasoningEffort: llmReasoningEffort
+    alertRuleId: resourceId('Microsoft.Insights/scheduledQueryRules', 'lotl-health')
     tags: tags
   }
 }

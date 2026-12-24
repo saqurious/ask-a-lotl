@@ -5,6 +5,7 @@ import { Axolotl } from "../components/Axolotl";
 import { PaperLinks } from "../components/PaperLinks";
 import { Stepper } from "../components/Stepper";
 import { Account, NoPlace } from "../features/account/Account";
+import { AdminConsole } from "../features/admin/AdminConsole";
 import { CandidateRail } from "../features/candidates/CandidateRail";
 import { shortlist } from "../features/candidates/useCandidates";
 import { ClusterMap } from "../features/cluster-map/ClusterMap";
@@ -24,7 +25,7 @@ export function App() {
   const [interests, setInterests] = useStored("interests", "");
   const [title, setTitle] = useStored("title", DEFAULT_TITLE);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [view, setView] = useState<"map" | "saved">("map");
+  const [view, setView] = useState<"map" | "saved" | "admin">("map");
   const [toast, setToast] = useState("");
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const online = useHealth();
@@ -208,7 +209,7 @@ export function App() {
   const status = busy ? "Making your map…" : online ? "Ready to explore" : "Offline";
 
   return (
-    <div className={view === "saved" ? "shell is-saved" : "shell"}>
+    <div className={view === "map" ? "shell" : "shell is-wide"}>
       <nav className="sidebar" aria-label="Main">
         <a className="brand" href="/">
           <Axolotl size={40} />
@@ -223,6 +224,11 @@ export function App() {
         <button type="button" className="nav-item" aria-current={view === "saved" ? "page" : undefined} onClick={() => setView("saved")}>
           Saved topics ({savedTopicCount})
         </button>
+        {me?.admin && (
+          <button type="button" className="nav-item" aria-current={view === "admin" ? "page" : undefined} onClick={() => setView("admin")}>
+            Admin
+          </button>
+        )}
         <p className="status" role="status">
           <span className={online ? "dot" : "dot is-off"} />
           {status}
@@ -232,7 +238,9 @@ export function App() {
       </nav>
 
       <main>
-        {view === "saved" ? (
+        {view === "admin" ? (
+          <AdminConsole onSaved={() => void api.me().then(setMe, () => {})} />
+        ) : view === "saved" ? (
           <SavedTopics saved={saved.list} error={saved.error} onOpen={open} onDelete={deleteExploration} onDeleteTopic={deleteTopic} />
         ) : (
         <>

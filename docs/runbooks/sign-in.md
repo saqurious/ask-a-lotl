@@ -22,7 +22,7 @@ Each account is a separate place, so someone who signs in with a work account an
 
 ## Change the number of places
 
-Edit `maxUsers` in `infra/params/staging.bicepparam` and run the deploy script again.
+Sign in as the owner and change **Places** on the Admin page (`admin.md`). The starting value is `maxUsers` in `infra/params/staging.bicepparam`.
 
 ## The secret
 
@@ -33,7 +33,7 @@ The app proves itself to Entra with a client secret in Key Vault (`sign-in-secre
 | What you see | Cause and action |
 |---|---|
 | "No place is free" | Three accounts have places, or the owner removed this one. |
-| AADSTS7000215 or 7000222, invalid or expired secret | Run `deploy.ps1` again. If it says nothing about a secret, add `-UpdateSecrets` (it asks for the API keys too). |
+| AADSTS7000215 or 7000222, invalid or expired secret | Run `deploy.ps1` again. If it says nothing about a secret, add `-UpdateSecrets` (it asks for the API keys too; see `admin.md` first if you changed the model address there). |
 | AADSTS50020, account does not exist in tenant | The application still accepts your tenant only. Run `deploy.ps1` again. |
 | "Need admin approval" | The person's school or company does not let them accept apps from unverified publishers. Use a personal Microsoft account, or ask their administrator. |
 | "Sign-in is switched off on this server" | Authentication was turned off on the web app. Run `deploy.ps1` again. |

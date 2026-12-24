@@ -4,6 +4,8 @@ param location string
 param appInsightsId string
 param alertEmail string
 param tokenAlertPerDay int
+@description('False while the owner has paused alerts on the Admin page. The deploy script passes it.')
+param enabled bool = true
 param tags object
 
 // One row for each check that fails, so nothing is returned when all is well. The look back
@@ -52,7 +54,7 @@ resource health 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = {
     displayName: 'lotl-health'
     description: 'Ask-a-Lotl has a problem. The email names it under "problem"; see docs/runbooks.'
     severity: 2
-    enabled: true
+    enabled: enabled
     scopes: [ appInsightsId ]
     evaluationFrequency: 'PT15M'
     windowSize: 'P1D' // the token check needs a day; the others filter to 20 minutes

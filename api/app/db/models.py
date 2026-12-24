@@ -100,3 +100,13 @@ class DailySpend(Base):
 
     day: Mapped[date] = mapped_column(primary_key=True)  # UTC
     llm_cost_usd: Mapped[float] = mapped_column(Double)
+
+
+class AppSetting(Base):
+    """A setting saved from the Admin page. See app/runtime.py."""
+
+    __tablename__ = "app_settings"
+
+    name: Mapped[str] = mapped_column(Unicode(64), primary_key=True)
+    value: Mapped[str] = mapped_column(UnicodeText)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

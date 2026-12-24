@@ -9,7 +9,8 @@ believed only while App Service says sign-in is on, so switching it off closes t
 instead of opening it.
 
 Any Microsoft account can sign in, so who may use the app is decided here: the first
-MAX_USERS accounts get a place. The first of them is the owner, who can remove the others.
+MAX_USERS accounts get a place. The first of them is the owner, who can remove the others and
+change the settings.
 """
 import os
 import uuid
@@ -55,8 +56,8 @@ async def place(request: Request, subject: Subject) -> uuid.UUID | None:
     db = await database(request)
     if subject == LOCAL_SUBJECT:
         return await db.user_id(subject)
-    return await db.user_id(subject, signed_in_name(request),
-                            request.app.state.settings.max_users)
+    settings = await request.app.state.runtime.settings(db)
+    return await db.user_id(subject, signed_in_name(request), settings.max_users)
 
 
 Place = Annotated[uuid.UUID | None, Depends(place)]
@@ -69,3 +70,15 @@ async def current_user(found: Place) -> uuid.UUID:
 
 
 UserId = Annotated[uuid.UUID, Depends(current_user)]
+
+
+async def owner(request: Request, user_id: UserId) -> uuid.UUID:
+    """The first person who signed in. Without sign-in, the local developer."""
+    if request.app.state.settings.auth_mode != "none":
+        everyone = await (await database(request)).people()
+        if not everyone or everyone[0].id != user_id:
+            raise HTTPException(403, "Only the owner of this app can do that.")
+    return user_id
+
+
+Owner = Annotated[uuid.UUID, Depends(owner)]

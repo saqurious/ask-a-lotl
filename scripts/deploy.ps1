@@ -30,7 +30,7 @@
 .PARAMETER Budget
   Monthly budget in your billing currency. A budget warns; it does not stop anything.
 .PARAMETER UpdateSecrets
-  Ask for the API keys again.
+  Ask for the API keys again. The keys can also be replaced on the app's Admin page.
 .PARAMETER CodeOnly
   Deploy the code only, leaving the infrastructure as it is.
 .PARAMETER Yes
@@ -332,7 +332,22 @@ if (-not $CodeOnly) {
         Write-Warning 'This subscription did not allow reading budgets. Create one in the portal under Cost Management.'
     }
 
+    # Alerts paused on the Admin page stay paused: the template would switch them on again.
+    $alertsEnabled = 'true'
+    try {
+        $url = "https://management.azure.com/subscriptions/$($account.id)/resourceGroups/$ResourceGroup" +
+               '/providers/Microsoft.Insights/scheduledQueryRules?api-version=2023-12-01'
+        $rules = Get-AzJson @('rest', '--method', 'get', '--url', $url)
+        if (@($rules.value | Where-Object { $_.name -eq 'lotl-health' -and $_.properties.enabled -eq $false }).Count -gt 0) {
+            $alertsEnabled = 'false'
+            Write-Host 'Alerts are paused on the Admin page, and stay paused.'
+        }
+    } catch {
+        Write-Warning 'Could not read whether alerts are paused. This run switches them on.'
+    }
+
     $env:LOTL_SKU = $Sku
+    $env:LOTL_ALERTS_ENABLED = $alertsEnabled
     $env:LOTL_DATABASE = $Database
     if ($SqlLocation) { $env:LOTL_SQL_LOCATION = $SqlLocation }
     if ($DatabaseSku) { $env:LOTL_DB_SKU = $DatabaseSku }
@@ -419,6 +434,15 @@ if (-not $CodeOnly -or $UpdateSecrets) {
             Remove-Item -LiteralPath $file -Force
         }
     }
+}
+
+if (-not $CodeOnly) {
+    # So that the Admin page can replace the two keys, and nothing else in the vault.
+    $principal = "$(Invoke-Az @('webapp', 'identity', 'show', '--resource-group', $ResourceGroup, '--name', $app,
+                               '--query', 'principalId', '-o', 'tsv'))".Trim()
+    Invoke-Az @('deployment', 'group', 'create', '--resource-group', $ResourceGroup, '--name', 'lotl-secret-write',
+                '--template-file', (Join-Path $root 'infra\modules\secret-write.bicep'), '--parameters',
+                "keyVaultName=$vault", "principalId=$principal", '-o', 'none')
 }
 
 if ($signInClientId) {

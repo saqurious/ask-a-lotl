@@ -13,6 +13,8 @@ param maxUsers = 3 // with sign-in, the first this many accounts to sign in may 
 param llmBaseUrl = 'https://api.openai.com/v1'
 param llmModel = 'gpt-6-luna'
 param llmReasoningEffort = 'none'
+// False while alerts are paused on the Admin page; the script reads that from Azure.
+param alertsEnabled = bool(readEnvironmentVariable('LOTL_ALERTS_ENABLED', 'true'))
 param budgetAmount = int(readEnvironmentVariable('LOTL_BUDGET', '10')) // billing currency, a month
 
 param allowedIp = readEnvironmentVariable('LOTL_ALLOWED_IP')

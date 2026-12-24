@@ -20,6 +20,8 @@ param dailySpendCapUsd string
 param signInClientId string = ''
 @description('With sign-in, the first accounts to sign in get a place, up to this many.')
 param maxUsers int
+@description('Resource ID of the alert rule the Admin page can pause.')
+param alertRuleId string
 param tags object
 
 // Built-in role "Key Vault Secrets User".
@@ -92,6 +94,9 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'DAILY_SPEND_CAP_USD', value: dailySpendCapUsd }
         { name: 'AUTH_MODE', value: signIn ? 'appservice' : 'none' }
         { name: 'MAX_USERS', value: string(maxUsers) }
+        { name: 'ALERT_RULE_ID', value: alertRuleId }
+        // Where the Admin page stores a new API key. See secret-write.bicep for the permission.
+        { name: 'KEY_VAULT_URL', value: 'https://${keyVaultName}${environment().suffixes.keyvaultDns}' }
       ], signIn ? [
         // The script stores this secret and renews it.
         { name: 'MICROSOFT_PROVIDER_AUTHENTICATION_SECRET', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=sign-in-secret)' }

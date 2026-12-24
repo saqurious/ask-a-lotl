@@ -33,7 +33,7 @@ export function stream(text: string) {
 
 export function fakeApi(options: { run?: () => string } = {}) {
   const server = { items: new Map<string, Stored>(), posts: [] as string[], failSave: false, name: null as string | null,
-    hasPlace: true, people: null as { id: string; name: string; allowed: boolean }[] | null };
+    hasPlace: true, admin: false, changes: [] as unknown[], refuse: "", alerts: { available: true, paused: false }, people: null as { id: string; name: string; allowed: boolean }[] | null };
   let made = 0;
   let versions = 0;
 
@@ -61,7 +61,25 @@ export function fakeApi(options: { run?: () => string } = {}) {
     const body = init?.body ? JSON.parse(init.body as string) : {};
     const [, , kind, id, action] = url.split("/");
     if (url === "/healthz") return json({ status: "ok" });
-    if (url === "/v1/me") return json({ name: server.name, has_place: server.hasPlace, places: 3, people: server.people });
+    if (url === "/v1/me") return json({ name: server.name, has_place: server.hasPlace, admin: server.admin, places: 3, people: server.people });
+    if (url === "/v1/admin/alerts") {
+      if (method === "PATCH") server.alerts = { ...server.alerts, paused: body.paused };
+      return json(server.alerts);
+    }
+    if (url === "/v1/admin/settings") {
+      if (method === "PATCH") {
+        server.changes.push(body);
+        if (server.refuse) return problem(422, server.refuse);
+      }
+      const values = {
+        llm_base_url: "https://api.openai.com/v1", llm_model: "gpt-6-luna", llm_reasoning_effort: "none", llm_context_tokens: 16384,
+        llm_max_parallel: 4, daily_spend_cap_usd: 0.5, llm_input_usd_per_mtok: 0.1, llm_output_usd_per_mtok: 0.5, retrieval_min_year: 0, max_users: 3,
+      };
+      return json({
+        values: { ...values, ...body.values }, defaults: values, changed: Object.keys(body.values ?? {}),
+        keys: { llm_api_key: true, openalex_api_key: true }, keys_editable: true, keys_resettable: true,
+      });
+    }
     if (kind === "people") {
       server.people = server.people!.map((p) => (p.id === id ? { ...p, allowed: body.allowed } : p));
       return new Response(null, { status: 204 });

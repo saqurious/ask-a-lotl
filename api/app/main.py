@@ -19,14 +19,15 @@ from sqlalchemy.engine import make_url
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
-from app.clients.llm import LLMClient, LLMError
-from app.clients.openalex import OpenAlexClient, OpenAlexError
+from app.clients.alerts import AlertRule
+from app.clients.openalex import OpenAlexClient
 from app.config import Settings, get_settings
 from app.db.engine import DatabaseProvider
 from app.db.repository import NotFound
 from app.pipeline.generate import Model
 from app.pipeline.retrieve import FileCache
-from app.routes import candidates, explorations, health, me
+from app.routes import admin, candidates, explorations, health, me
+from app.runtime import Runtime
 from app.schemas.api import Problem
 from app.telemetry import tracing
 
@@ -73,32 +74,20 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         config = settings or get_settings()
         app.state.settings = config
         app.state.cache = FileCache(config.retrieval_cache_dir)
-        app.state.config_problem = ""
         app.state.databases = DatabaseProvider(config.database_url, config.database_auth)
         # Azure SQL is opened by the first request that needs it: opening it here would wake a
         # paused database, and use its free allowance, every time the app starts.
         if make_url(config.database_url).get_backend_name() != "mssql":
             await app.state.databases.get()  # starts without it, so /healthz can answer
-        owned = []  # clients made here are closed here
-        try:
-            app.state.openalex = openalex
-            if openalex is None:
-                app.state.openalex = OpenAlexClient(config.openalex_api_key,
-                                                    config.openalex_base_url)
-                owned.append(app.state.openalex)
-            app.state.model = model
-            if model is None:
-                app.state.model = LLMClient(config.llm_base_url, config.llm_api_key,
-                                            config.llm_model, config.llm_reasoning_effort)
-                owned.append(app.state.model)
-        except (OpenAlexError, LLMError) as err:  # start anyway, so /healthz can answer
-            app.state.config_problem = str(err)
-            log.error("not configured: %s", err)
+        # Makes the search and model clients when first needed, from the settings in force then.
+        app.state.runtime = Runtime(config, openalex, model)
+        app.state.alerts = AlertRule(config.alert_rule_id) if config.alert_rule_id else None
         try:
             yield
         finally:
-            for client in owned:
-                await client.__aexit__(None, None, None)
+            await app.state.runtime.close()
+            if app.state.alerts:
+                await app.state.alerts.close()
             await app.state.databases.close()
 
     tracing.configure((settings or get_settings()).applicationinsights_connection_string)
@@ -108,6 +97,7 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
     app.include_router(explorations.router)
     app.include_router(candidates.router)
     app.include_router(me.router)
+    app.include_router(admin.router)
 
     @app.exception_handler(NotFound)
     async def not_found(request: Request, exc: NotFound) -> JSONResponse:

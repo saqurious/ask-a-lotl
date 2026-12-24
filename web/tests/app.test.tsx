@@ -211,3 +211,78 @@ describe("the map layout", () => {
     expect(height).toBeGreaterThanOrEqual(cards[2].position.y + 200);
   });
 });
+
+describe("the admin page", () => {
+  const openAdmin = async (server: ReturnType<typeof fakeApi>) => {
+    server.admin = true;
+    render(<App />);
+    fireEvent.click(await find("Admin"));
+    await screen.findByLabelText("Model name");
+  };
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it("is offered to the owner only", async () => {
+    fakeApi();
+    render(<App />);
+    await screen.findByRole("status");
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/v1/me", expect.anything()));
+    expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
+  });
+
+  it("pauses and resumes the alerts at once", async () => {
+    const server = fakeApi();
+    await openAdmin(server);
+    const toggle = screen.getByRole("switch", { name: "Pause email alerts" });
+    await screen.findByText("Alerts are on.");
+    fireEvent.click(toggle);
+    await screen.findByText(/Alerts are paused/);
+    expect(server.alerts.paused).toBe(true);
+    expect(server.changes).toEqual([]); // not part of the settings
+    fireEvent.click(toggle);
+    await screen.findByText("Alerts are on.");
+    expect(server.alerts.paused).toBe(false);
+  });
+
+  it("cannot pause alerts that do not exist", async () => {
+    const server = fakeApi();
+    server.alerts = { available: false, paused: false };
+    await openAdmin(server);
+    await screen.findByText(/Alerts run on Azure only/);
+    expect(screen.getByRole("switch")).toHaveProperty("disabled", true);
+  });
+
+  it("sends only what was changed, and empties the key afterwards", async () => {
+    const server = fakeApi();
+    await openAdmin(server);
+    expect(screen.getByRole("button", { name: "Save changes" })).toHaveProperty("disabled", true);
+    type("Model name", "another-model");
+    type("Places", "5");
+    type("Model API key", "sk-new");
+    click("Save changes");
+    await screen.findByText("Saved. The next map uses these settings.");
+    expect(server.changes).toEqual([{ values: { llm_model: "another-model", max_users: 5 }, keys: { llm_api_key: "sk-new" } }]);
+    expect(screen.getByLabelText("Model API key")).toHaveProperty("value", "");
+    click("Use the default for Model name");
+    await screen.findByText("Back to the default.");
+    expect(server.changes[1]).toEqual({ reset: ["llm_model"] });
+  });
+
+  it("keeps what was typed when a change is refused", async () => {
+    const server = fakeApi();
+    await openAdmin(server);
+    server.refuse = "A new model address needs the key for it. Enter both together.";
+    type("Model address", "https://other.example/v1");
+    click("Save changes");
+    await screen.findByRole("alert");
+    expect(screen.getByLabelText("Model address")).toHaveProperty("value", "https://other.example/v1");
+  });
+
+  it("does not send a number that is missing", async () => {
+    const server = fakeApi();
+    await openAdmin(server);
+    type("Places", "");
+    click("Save changes");
+    await screen.findByText("A number is missing. Fill it in, or use the default.");
+    expect(server.changes).toEqual([]);
+  });
+});

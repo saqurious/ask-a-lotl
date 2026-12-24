@@ -88,7 +88,8 @@ def test_only_the_first_three_get_a_place(api):
         assert api.get("/v1/me", headers=who).json()["has_place"] is True
 
     mine = api.get("/v1/me", headers=DEE).json()
-    assert mine == {"name": "dee@example.com", "has_place": False, "places": 3, "people": None}
+    assert mine == {"name": "dee@example.com", "has_place": False, "admin": False, "places": 3,
+                    "people": None}
     for method, path in [("get", "/v1/explorations"), ("post", "/v1/explorations")]:
         reply = api.request(method, path, json={"interests": "reefs"}, headers=DEE)
         assert reply.status_code == 403 and "places" in reply.json()["detail"]

@@ -8,6 +8,9 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.auth.current_user import UserId, database
+from app.clients.keyvault import KeyVaultError
+from app.clients.llm import LLMError
+from app.clients.openalex import OpenAlexError
 from app.db import repository
 from app.limits.spend import LIMIT_MESSAGE, Ledger, MeteredModel
 from app.pipeline.generate import PROMPT_VERSION
@@ -75,11 +78,12 @@ async def _generate(request: Request, interests: str, user_id: uuid.UUID,
         normalize_terms(interests)  # fail before the stream starts
     except ValueError as err:
         raise HTTPException(422, str(err)) from err
-    state = request.app.state
-    if state.config_problem:
-        raise HTTPException(503, state.config_problem)
     db = await database(request)
-    settings = state.settings
+    try:
+        settings, openalex, model = await request.app.state.runtime.clients(db)
+    except (LLMError, OpenAlexError, KeyVaultError) as err:
+        log.error("not configured: %s", err)
+        raise HTTPException(503, str(err)) from err
     ledger = Ledger(db, settings.daily_spend_cap_usd, settings.llm_input_usd_per_mtok,
                     settings.llm_output_usd_per_mtok)
     if await ledger.capped():  # before paying for a literature search
@@ -91,7 +95,7 @@ async def _generate(request: Request, interests: str, user_id: uuid.UUID,
             db, user_id, exploration_id, snapshot, keyword_hash(snapshot["terms"]),
             done["model"], done.get("prompt_version", PROMPT_VERSION))
 
-    events = explore(interests, state.openalex, MeteredModel(state.model, ledger), state.cache,
+    events = explore(interests, openalex, MeteredModel(model, ledger), request.app.state.cache,
                      settings)
     return StreamingResponse(
         _as_sse(_stored(events, store)), media_type="text/event-stream",

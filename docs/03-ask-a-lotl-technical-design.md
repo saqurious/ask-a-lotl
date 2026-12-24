@@ -253,7 +253,7 @@ daily_spend
 
 ### Built so far (23 December)
 
-`users`, `explorations`, `exploration_versions`, `candidates` and `daily_spend` exist (`app/db/`, `api/migrations/`). Migrations run when the API starts.
+`users`, `explorations`, `exploration_versions`, `candidates`, `daily_spend` and `app_settings` (values saved from the Admin page) exist (`app/db/`, `api/migrations/`). Migrations run when the API starts.
 
 - **Locally** the database is a SQLite file, `.cache/lotl.db`, so nothing needs installing. **In Azure** it is Azure SQL (section 13), which the app signs in to with its managed identity (`DATABASE_AUTH=entra`). PostgreSQL 16 is still supported. The storage tests pass on SQLite and PostgreSQL; they have not been run on SQL Server.
 - The snapshot holds the terms, the paper references (no abstracts), warnings, hub, notice, and each cluster with its gap.
@@ -298,6 +298,8 @@ Locally there is no sign-in (`AUTH_MODE=none`), so every request is one local de
 | POST | `/v1/explorations/{id}/save` | Mark a draft as saved |
 | POST | `/v1/explorations/{id}/candidates` | `{"version_id", "gap_id"}`. The text is copied from the stored map; no details are generated yet |
 | PATCH, DELETE | `/v1/candidates/{id}` | `saved` or `lead` (one lead per exploration), remove |
+| GET, PATCH | `/v1/admin/settings` | Owner only. The settings in force and their defaults; a change may hold `values`, `keys` and `reset`. Keys are never returned |
+| GET, PATCH | `/v1/admin/alerts` | Owner only. Whether the alert rule is paused; `{"paused": true}` pauses it |
 | GET | `/healthz` | |
 
 ```
@@ -325,7 +327,7 @@ The response is a stream of server-sent events:
 
 ## 7. Authentication and Authorization
 
-**Built for the beta (D53).** App Service's built-in authentication signs people in with Microsoft before a request reaches the app. Any Microsoft account, work or personal, can sign in, so the owner only has to share the link. The API decides who may use the app: the first three accounts to sign in get a place (`MAX_USERS`), and everyone else is refused before anything is retrieved or paid for. The first account is the owner, who can remove the others and let them back in; a removed person's explorations are kept. The API reads the person's object ID and sign-in name from the headers App Service adds, stores both, keeps each person's explorations separate, and refuses everything if sign-in is off. The web app holds no tokens; the session is a cookie that App Service manages. The app proves itself to Entra with a client secret kept in Key Vault, which lasts a year. See `docs/runbooks/sign-in.md`.
+**Built for the beta (D53).** App Service's built-in authentication signs people in with Microsoft before a request reaches the app. Any Microsoft account, work or personal, can sign in, so the owner only has to share the link. The API decides who may use the app: the first three accounts to sign in get a place (`MAX_USERS`), and everyone else is refused before anything is retrieved or paid for. The first account is the owner, who can change the settings on the Admin page (D54, `docs/runbooks/admin.md`) and can remove the others and let them back in; a removed person's explorations are kept. The API reads the person's object ID and sign-in name from the headers App Service adds, stores both, keeps each person's explorations separate, and refuses everything if sign-in is off. The web app holds no tokens; the session is a cookie that App Service manages. The app proves itself to Entra with a client secret kept in Key Vault, which lasts a year. See `docs/runbooks/sign-in.md`.
 
 **Original design, for later (more users, or email and Google sign-in):**
 

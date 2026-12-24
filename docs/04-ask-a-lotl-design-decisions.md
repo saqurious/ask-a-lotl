@@ -70,6 +70,7 @@
 | D51 | Low-cost defaults | `deploy.ps1` uses App Service F1 (B1 if already in use), a budget of 10 a month and a model spending cap of $0.50 a day | 3 users | Decided |
 | D52 | Web hosting | The API serves the built web app from the same App Service. Replaces Static Web Apps in D29 | One free host and one address, with no cross-origin setup | Decided |
 | D53 | Sign-in for the beta | App Service built-in authentication with any Microsoft account; the API gives places to the first three to sign in, and the first can remove the others. Client secret in Key Vault. Replaces Entra External ID (D6, D7) for the beta | The owner shares a link and collects no email addresses; still at most three users; $0. A stranger with the link could take a free place, which the owner can take back | Decided |
+| D54 | Admin page | The owner changes model, spending, search and place settings in the app, including both API keys and the model address. Saved values are kept in the database and replace `.env` or the app settings, which stay the defaults. Keys are write-only; on Azure they go to Key Vault, where the app may write those two secrets only. A new model address needs its key. The owner can also pause the alert rule there; the app may change that one rule, and deployments keep it paused | Changes apply without a restart or deployment, the same way on a laptop and on Azure, which has no `.env`. The app gains write access to two secrets | Decided |
 
 ---
 

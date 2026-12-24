@@ -22,6 +22,21 @@ paths:
                 type: object
                 title: Response Healthz Healthz Get
   /v1/explorations:
+    get:
+      tags:
+      - explorations
+      summary: List saved explorations
+      operationId: list_explorations_v1_explorations_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ExplorationOut'
+                type: array
+                title: Response List Explorations V1 Explorations Get
     post:
       tags:
       - explorations
@@ -35,21 +50,44 @@ paths:
         required: true
       responses:
         '200':
-          description: |
-            Server-sent events, in this order:
-
-            * `status`: `{"step": "retrieving" | "generating"}`
-            * `papers`: `{terms, from_cache, stale, warnings, works[{id, title, authors, year, doi, url}]}`
-            * `clusters`: `{hub, notice, clusters[{id, label, summary, topics, pair}]}`
-            * `gap`, once per cluster, in the order they finish: `{cluster_id, note, gap}` where `gap` is
-              `null` or `{id, title, text, work_ids, topics, domain, one_sided}`
-            * `done`: `{model, prompt_version, gaps, seconds, tokens, llm_calls}`
-
-            `error` replaces whatever is left if the run fails: `{type, title, status, detail}`.
+          description: "Server-sent events, in this order:\n\n* `status`: `{\"step\": \"retrieving\" |\
+            \ \"generating\"}`\n* `papers`: `{terms, from_cache, stale, warnings, works[{id, title, authors,\
+            \ year, doi, url}]}`\n* `clusters`: `{hub, notice, clusters[{id, label, summary, topics, pair}]}`\n\
+            * `gap`, once per cluster, in the order they finish: `{cluster_id, note, gap}` where `gap`\
+            \ is\n  `null` or `{id, title, text, work_ids, topics, domain, one_sided}`\n* `done`: `{model,\
+            \ prompt_version, gaps, seconds, tokens, llm_calls, exploration_id,\n  version_id}`. The two\
+            \ IDs are missing if the map could not be stored.\n\n`error` replaces whatever is left if\
+            \ the run fails: `{type, title, status, detail}`.\n"
           content:
             text/event-stream: {}
         '422':
           description: The input cannot be used
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                    default: about:blank
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                type: object
+                required:
+                - title
+                - status
+                - detail
+                title: Problem
+                description: RFC 7807 problem details.
+        '429':
+          description: The daily spending limit is reached
           content:
             application/problem+json:
               schema:
@@ -100,8 +138,645 @@ paths:
                 - detail
                 title: Problem
                 description: RFC 7807 problem details.
+  /v1/explorations/{exploration_id}/regenerate:
+    post:
+      tags:
+      - explorations
+      summary: Generate a new version of an exploration
+      operationId: regenerate_v1_explorations__exploration_id__regenerate_post
+      parameters:
+      - name: exploration_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Exploration Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegenerateRequest'
+      responses:
+        '200':
+          description: "Server-sent events, in this order:\n\n* `status`: `{\"step\": \"retrieving\" |\
+            \ \"generating\"}`\n* `papers`: `{terms, from_cache, stale, warnings, works[{id, title, authors,\
+            \ year, doi, url}]}`\n* `clusters`: `{hub, notice, clusters[{id, label, summary, topics, pair}]}`\n\
+            * `gap`, once per cluster, in the order they finish: `{cluster_id, note, gap}` where `gap`\
+            \ is\n  `null` or `{id, title, text, work_ids, topics, domain, one_sided}`\n* `done`: `{model,\
+            \ prompt_version, gaps, seconds, tokens, llm_calls, exploration_id,\n  version_id}`. The two\
+            \ IDs are missing if the map could not be stored.\n\n`error` replaces whatever is left if\
+            \ the run fails: `{type, title, status, detail}`.\n"
+          content:
+            text/event-stream: {}
+        '422':
+          description: The input cannot be used
+          content:
+            application/problem+json:
+              schema:
+                description: RFC 7807 problem details.
+                properties:
+                  type:
+                    default: about:blank
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                required:
+                - title
+                - status
+                - detail
+                title: Problem
+                type: object
+        '429':
+          description: The daily spending limit is reached
+          content:
+            application/problem+json:
+              schema:
+                description: RFC 7807 problem details.
+                properties:
+                  type:
+                    default: about:blank
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                required:
+                - title
+                - status
+                - detail
+                title: Problem
+                type: object
+        '503':
+          description: The API is not configured
+          content:
+            application/problem+json:
+              schema:
+                description: RFC 7807 problem details.
+                properties:
+                  type:
+                    default: about:blank
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                required:
+                - title
+                - status
+                - detail
+                title: Problem
+                type: object
+  /v1/explorations/{exploration_id}:
+    get:
+      tags:
+      - explorations
+      summary: Load an exploration
+      operationId: get_exploration_v1_explorations__exploration_id__get
+      parameters:
+      - name: exploration_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Exploration Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExplorationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - explorations
+      summary: Rename
+      operationId: rename_v1_explorations__exploration_id__patch
+      parameters:
+      - name: exploration_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Exploration Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TitleChange'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExplorationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - explorations
+      summary: Delete for good
+      operationId: delete_exploration_v1_explorations__exploration_id__delete
+      parameters:
+      - name: exploration_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Exploration Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/explorations/{exploration_id}/save:
+    post:
+      tags:
+      - explorations
+      summary: Mark a draft as saved
+      operationId: save_v1_explorations__exploration_id__save_post
+      parameters:
+      - name: exploration_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Exploration Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExplorationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/explorations/{exploration_id}/candidates:
+    post:
+      tags:
+      - candidates
+      summary: Add a gap to the shortlist
+      operationId: add_candidate_v1_explorations__exploration_id__candidates_post
+      parameters:
+      - name: exploration_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Exploration Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CandidateRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidateOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/candidates/{candidate_id}:
+    patch:
+      tags:
+      - candidates
+      summary: Set saved or lead
+      operationId: set_status_v1_candidates__candidate_id__patch
+      parameters:
+      - name: candidate_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Candidate Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChange'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidateOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - candidates
+      summary: Remove
+      operationId: remove_candidate_v1_candidates__candidate_id__delete
+      parameters:
+      - name: candidate_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Candidate Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/me:
+    get:
+      tags:
+      - sign-in
+      summary: Who is signed in
+      operationId: me_v1_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+  /v1/people/{person_id}:
+    patch:
+      tags:
+      - sign-in
+      summary: Remove someone, or let them back in (owner only)
+      operationId: change_person_v1_people__person_id__patch
+      parameters:
+      - name: person_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Person Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app__routes__me__Change'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/admin/settings:
+    get:
+      tags:
+      - admin
+      summary: Read the settings (owner only)
+      operationId: read_settings_v1_admin_settings_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSettings'
+    patch:
+      tags:
+      - admin
+      summary: Change the settings (owner only)
+      operationId: change_settings_v1_admin_settings_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app__routes__admin__Change'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSettings'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/admin/alerts:
+    get:
+      tags:
+      - admin
+      summary: Are the email alerts paused? (owner only)
+      operationId: read_alerts_v1_admin_alerts_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alerts'
+    patch:
+      tags:
+      - admin
+      summary: Pause or resume the email alerts (owner only)
+      operationId: change_alerts_v1_admin_alerts_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pause'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alerts'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
+    AdminSettings:
+      properties:
+        values:
+          additionalProperties:
+            anyOf:
+            - type: string
+            - type: integer
+            - type: number
+          type: object
+          title: Values
+        defaults:
+          additionalProperties:
+            anyOf:
+            - type: string
+            - type: integer
+            - type: number
+          type: object
+          title: Defaults
+        changed:
+          items:
+            type: string
+          type: array
+          title: Changed
+        keys:
+          additionalProperties:
+            type: boolean
+          type: object
+          title: Keys
+        keys_editable:
+          type: boolean
+          title: Keys Editable
+        keys_resettable:
+          type: boolean
+          title: Keys Resettable
+      type: object
+      required:
+      - values
+      - defaults
+      - changed
+      - keys
+      - keys_editable
+      - keys_resettable
+      title: AdminSettings
+    Alerts:
+      properties:
+        available:
+          type: boolean
+          title: Available
+        paused:
+          type: boolean
+          title: Paused
+          default: false
+      type: object
+      required:
+      - available
+      title: Alerts
+    CandidateOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        exploration_id:
+          type: string
+          format: uuid
+          title: Exploration Id
+        version_id:
+          type: string
+          format: uuid
+          title: Version Id
+        gap_id:
+          type: string
+          title: Gap Id
+        title:
+          type: string
+          title: Title
+        gap:
+          type: string
+          title: Gap
+        domain:
+          type: string
+          title: Domain
+        theme:
+          type: string
+          title: Theme
+        status:
+          type: string
+          enum:
+          - saved
+          - lead
+          title: Status
+        added_at:
+          type: string
+          format: date-time
+          title: Added At
+        papers:
+          items:
+            $ref: '#/components/schemas/PaperRef'
+          type: array
+          title: Papers
+      type: object
+      required:
+      - id
+      - exploration_id
+      - version_id
+      - gap_id
+      - title
+      - gap
+      - domain
+      - theme
+      - status
+      - added_at
+      - papers
+      title: CandidateOut
+    CandidateRequest:
+      properties:
+        version_id:
+          type: string
+          format: uuid
+          title: Version Id
+        gap_id:
+          type: string
+          maxLength: 16
+          title: Gap Id
+      type: object
+      required:
+      - version_id
+      - gap_id
+      title: CandidateRequest
+    ClusterOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        label:
+          type: string
+          title: Label
+        summary:
+          type: string
+          title: Summary
+        topics:
+          items:
+            type: string
+          type: array
+          title: Topics
+        pair:
+          items:
+            type: string
+          type: array
+          title: Pair
+        gap:
+          anyOf:
+          - $ref: '#/components/schemas/GapOut'
+          - type: 'null'
+        note:
+          type: string
+          title: Note
+      type: object
+      required:
+      - id
+      - label
+      - summary
+      - topics
+      - pair
+      - gap
+      - note
+      title: ClusterOut
+    ExplorationOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        title:
+          type: string
+          title: Title
+        terms:
+          items:
+            type: string
+          type: array
+          title: Terms
+        saved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Saved At
+          description: Empty for a draft.
+        version_id:
+          type: string
+          format: uuid
+          title: Version Id
+        map:
+          $ref: '#/components/schemas/MapOut'
+        candidates:
+          items:
+            $ref: '#/components/schemas/CandidateOut'
+          type: array
+          title: Candidates
+      type: object
+      required:
+      - id
+      - title
+      - terms
+      - saved_at
+      - version_id
+      - map
+      - candidates
+      title: ExplorationOut
     ExplorationRequest:
       properties:
         interests:
@@ -116,3 +791,368 @@ components:
       required:
       - interests
       title: ExplorationRequest
+    GapOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        title:
+          type: string
+          title: Title
+        text:
+          type: string
+          title: Text
+        work_ids:
+          items:
+            type: string
+          type: array
+          title: Work Ids
+        topics:
+          items:
+            type: string
+          type: array
+          title: Topics
+        domain:
+          type: string
+          title: Domain
+        one_sided:
+          type: boolean
+          title: One Sided
+      type: object
+      required:
+      - id
+      - title
+      - text
+      - work_ids
+      - topics
+      - domain
+      - one_sided
+      title: GapOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    MapOut:
+      properties:
+        terms:
+          items:
+            type: string
+          type: array
+          title: Terms
+        works:
+          items:
+            $ref: '#/components/schemas/PaperRef'
+          type: array
+          title: Works
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+        hub:
+          type: string
+          title: Hub
+        notice:
+          type: string
+          title: Notice
+        clusters:
+          items:
+            $ref: '#/components/schemas/ClusterOut'
+          type: array
+          title: Clusters
+      type: object
+      required:
+      - terms
+      - works
+      - warnings
+      - hub
+      - notice
+      - clusters
+      title: MapOut
+    Me:
+      properties:
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        has_place:
+          type: boolean
+          title: Has Place
+          default: true
+        admin:
+          type: boolean
+          title: Admin
+          default: false
+        places:
+          type: integer
+          title: Places
+          default: 0
+        people:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/Person'
+            type: array
+          - type: 'null'
+          title: People
+      type: object
+      title: Me
+    PaperRef:
+      properties:
+        id:
+          type: string
+          title: Id
+        title:
+          type: string
+          title: Title
+        authors:
+          items:
+            type: string
+          type: array
+          title: Authors
+        year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Year
+        doi:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Doi
+        url:
+          type: string
+          title: Url
+      type: object
+      required:
+      - id
+      - title
+      - authors
+      - year
+      - doi
+      - url
+      title: PaperRef
+    Pause:
+      properties:
+        paused:
+          type: boolean
+          title: Paused
+      additionalProperties: false
+      type: object
+      required:
+      - paused
+      title: Pause
+    Person:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        allowed:
+          type: boolean
+          title: Allowed
+      type: object
+      required:
+      - id
+      - name
+      - allowed
+      title: Person
+    RegenerateRequest:
+      properties:
+        interests:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Interests
+          description: 'Left out: the exploration''s own interests.'
+      type: object
+      title: RegenerateRequest
+    SaveRequest:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Title
+      type: object
+      title: SaveRequest
+    StatusChange:
+      properties:
+        status:
+          type: string
+          enum:
+          - saved
+          - lead
+          title: Status
+      type: object
+      required:
+      - status
+      title: StatusChange
+    TitleChange:
+      properties:
+        title:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Title
+      type: object
+      required:
+      - title
+      title: TitleChange
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    Values:
+      properties:
+        llm_base_url:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Llm Base Url
+        llm_model:
+          anyOf:
+          - type: string
+            maxLength: 100
+            minLength: 1
+          - type: 'null'
+          title: Llm Model
+        llm_reasoning_effort:
+          anyOf:
+          - type: string
+            enum:
+            - ''
+            - none
+            - minimal
+            - low
+            - medium
+            - high
+            - xhigh
+          - type: 'null'
+          title: Llm Reasoning Effort
+        llm_context_tokens:
+          anyOf:
+          - type: integer
+            maximum: 1000000.0
+            minimum: 4000.0
+          - type: 'null'
+          title: Llm Context Tokens
+        llm_max_parallel:
+          anyOf:
+          - type: integer
+            maximum: 16.0
+            minimum: 1.0
+          - type: 'null'
+          title: Llm Max Parallel
+        llm_input_usd_per_mtok:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Llm Input Usd Per Mtok
+        llm_output_usd_per_mtok:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Llm Output Usd Per Mtok
+        daily_spend_cap_usd:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Daily Spend Cap Usd
+        retrieval_min_year:
+          anyOf:
+          - type: integer
+            maximum: 2100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Retrieval Min Year
+        max_users:
+          anyOf:
+          - type: integer
+            maximum: 10.0
+            minimum: 1.0
+          - type: 'null'
+          title: Max Users
+      additionalProperties: false
+      type: object
+      title: Values
+      description: 'The settings the Admin page may change, apart from the keys, and their limits.
+
+
+        Where explorations are stored and how people sign in are not here: a wrong value there
+
+        would lock everyone out, or let everyone in.'
+    app__routes__admin__Change:
+      properties:
+        values:
+          $ref: '#/components/schemas/Values'
+          default: {}
+        keys:
+          additionalProperties:
+            type: string
+            format: password
+            writeOnly: true
+          propertyNames:
+            enum:
+            - llm_api_key
+            - openalex_api_key
+          type: object
+          title: Keys
+          default: {}
+        reset:
+          items:
+            type: string
+          type: array
+          title: Reset
+          default: []
+      additionalProperties: false
+      type: object
+      title: Change
+    app__routes__me__Change:
+      properties:
+        allowed:
+          type: boolean
+          title: Allowed
+      type: object
+      required:
+      - allowed
+      title: Change

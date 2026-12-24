@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     llm_input_usd_per_mtok: float = 0.10  # gpt-6-luna list price; change with the model
     llm_output_usd_per_mtok: float = 0.50  # both 0 for a local model: nothing to cap
 
+    # Where the Admin page keeps a new API key on Azure, for example
+    # https://my-vault.vault.azure.net. Empty on this machine.
+    key_vault_url: str = ""
+
+    # The resource ID of the Azure Monitor alert rule, which the Admin page can pause.
+    alert_rule_id: str = ""
+
     openalex_api_key: str = ""
     openalex_base_url: str = "https://api.openalex.org"
     retrieval_cache_dir: Path = REPO_ROOT / ".cache" / "retrieval"
