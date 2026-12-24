@@ -9,3 +9,5 @@ __pycache__/
 .pytest_cache/
 build/
 .cache/
+# Downloaded Google OAuth client files hold the client secret
+client_secret*.json
