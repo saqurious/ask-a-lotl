@@ -483,6 +483,8 @@ Estimates from published list prices, which vary by source and region. Confirm t
 - Reviewer rating of gap usefulness (1–5)
 - Run-to-run stability for the same input
 
+**Built (24 December 2026):** `eval/run.py` measures these on the sets in `eval/topics.yaml`, with an AI judge as a second rater next to the owner's review ticks (`eval/README.md`). Not yet: 20 sets, expected clusters and gaps.
+
 **Latency test (before build):** time the two-stage generation with realistic inputs and compare candidate models.
 
 **Load test:** a small k6 scenario (for example, 20 concurrent users) against staging, to check latency percentiles and the rate-limit behavior.

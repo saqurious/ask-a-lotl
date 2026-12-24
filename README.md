@@ -106,6 +106,14 @@ cd web; npm test; npm run typecheck
 
 The model and the literature search are replaced by stand-ins, so tests cost nothing. The storage tests run on SQLite, not SQL Server.
 
+## Measure the output
+
+```powershell
+uv run --project api --group eval python eval/run.py --limit 2
+```
+
+This makes maps for the interest sets in `eval/topics.yaml`, checks them and has a model rate each gap. It writes a scorecard to `eval/reports/`, and can compare it with an earlier one. See [eval/README.md](eval/README.md).
+
 ## Deploy to Azure
 
 You need the Azure CLI, signed in with `az login`, and a Microsoft Entra group for the database administrators with yourself in it.
@@ -122,7 +130,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@ex
 ## Not built yet
 
 - Automated delivery. The files in `.github/workflows` are placeholders.
-- An automated measure of how good the themes and gaps are.
+- Expected themes and gaps for each test topic, so the evaluation can say what was missed.
 - Export of a prospectus draft, which is in the [requirements](docs/02-ask-a-lotl-functional-requirements.md).
 
 ## Documents
