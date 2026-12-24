@@ -10,7 +10,7 @@ Run `az webapp log tail --resource-group rg-ask-a-lotl-staging --name <app>`, th
 |---|---|---|
 | Error 40613, then it works | The database was paused and was waking | Nothing. The app retries for about 100 seconds |
 | A message about the monthly free allowance; the database shows **Paused** | The month's 100,000 vCore-seconds are used up | Wait for the 1st, or switch the database to paid use in the portal (it then charges) |
-| "Login failed for user '<token-identified principal>'" | The app's identity is not the server's Entra administrator | Server **Microsoft Entra ID** in the portal: set the administrator to the web app. A new web app has a new identity |
+| "Login failed for user '<token-identified principal>'" | The app's identity is not an administrator of the server | Server **Microsoft Entra ID** in the portal: the administrator is the group `sec-grp-ask-a-lotl-admins`. Check the web app is a member of the group. A new web app has a new identity; a full run of the deploy script adds it |
 | "Client with IP address ... is not allowed" | The app's outgoing addresses changed, for example after a change of plan | Run `.\scripts\deploy.ps1 -AlertEmail you@example.com` again |
 | "Can't open lib 'ODBC Driver 18 for SQL Server'" | The App Service image has no driver | Report it; PostgreSQL (`-Database postgresql -Sku B1`) does not need it |
 

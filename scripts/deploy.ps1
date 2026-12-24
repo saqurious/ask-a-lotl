@@ -32,6 +32,11 @@
 .PARAMETER DatabaseSku
   PostgreSQL only: its size, for example Standard_B1ms or Standard_B2ats_v2. Default: the size
   the server already has, or the cheapest of those two that the region lists.
+.PARAMETER SqlAdminGroup
+  Azure SQL only: the Microsoft Entra group that administers the SQL server. The web app is
+  added to it if it is not already a member. Default: sec-grp-ask-a-lotl-admins.
+.PARAMETER NoAdminGroup
+  Makes the web app itself the SQL server's administrator, with no group.
 .PARAMETER Budget
   Monthly budget in your billing currency. A budget warns; it does not stop anything.
 .PARAMETER UpdateSecrets
@@ -60,6 +65,8 @@ param(
     [string]$Database = 'azuresql',
     [string]$SqlLocation,
     [string]$DatabaseSku,
+    [string]$SqlAdminGroup = 'sec-grp-ask-a-lotl-admins',
+    [switch]$NoAdminGroup,
     [int]$Budget = 10,
     [switch]$UpdateSecrets,
     [switch]$CodeOnly,
@@ -397,6 +404,19 @@ if (-not $CodeOnly) {
         Write-Warning 'Could not read whether alerts are paused. This run switches them on.'
     }
 
+    # The group that administers the SQL server. The app reaches the database as a member of it.
+    $adminGroupId = ''
+    if ($Database -eq 'azuresql' -and -not $NoAdminGroup) {
+        try {
+            $adminGroupId = "$(Invoke-Az @('ad', 'group', 'show', '--group', $SqlAdminGroup, '--query', 'id', '-o', 'tsv'))".Trim()
+        } catch {
+            throw ("Could not find the group '$SqlAdminGroup' in Microsoft Entra ID. Create it and add yourself, " +
+                   'name another with -SqlAdminGroup, or pass -NoAdminGroup to make the web app the administrator.')
+        }
+        $env:LOTL_SQL_ADMIN_GROUP = $SqlAdminGroup
+        $env:LOTL_SQL_ADMIN_GROUP_ID = $adminGroupId
+    }
+
     $env:LOTL_SKU = $Sku
     $env:LOTL_ALERTS_ENABLED = $alertsEnabled
     $env:LOTL_DATABASE = $Database
@@ -504,6 +524,21 @@ if (-not $CodeOnly) {
     Invoke-Az @('deployment', 'group', 'create', '--resource-group', $ResourceGroup, '--name', 'lotl-secret-write',
                 '--template-file', (Join-Path $root 'infra\modules\secret-write.bicep'), '--parameters',
                 "keyVaultName=$vault", "principalId=$principal", '-o', 'none')
+
+    # A new web app has a new identity, which is not in the group yet.
+    if ($adminGroupId) {
+        try {
+            $member = "$(Invoke-Az @('ad', 'group', 'member', 'check', '--group', $adminGroupId,
+                                    '--member-id', $principal, '--query', 'value', '-o', 'tsv'))".Trim()
+            if ($member -ne 'true') {
+                Invoke-Az @('ad', 'group', 'member', 'add', '--group', $adminGroupId, '--member-id', $principal)
+                Write-Warning "Added the web app to '$SqlAdminGroup'. Azure can take up to a day to see a new member."
+            }
+        } catch {
+            Write-Warning "Could not make sure the web app is in '$SqlAdminGroup'. Without that it cannot use the"
+            Write-Warning "database. In the portal: Microsoft Entra ID, Groups, $SqlAdminGroup, Members: add $app."
+        }
+    }
 }
 
 if ($signInClientId) {

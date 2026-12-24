@@ -528,7 +528,7 @@ Estimates from published list prices, which vary by source and region. Confirm t
 - **Server and database:** General Purpose serverless, up to 2 vCores, 32 GB. It pauses when idle. When the month's free allowance is used up it stays paused until the next month; it never charges.
 - **Region:** Belgium Central refused the free database (23 December), so the server is in a nearby EU region; `deploy.ps1` picks one that offers it, and keeps it on later runs. The app stays in Belgium Central.
 - **Network:** public address with firewall rules for the web app's outgoing addresses.
-- **Sign-in:** Microsoft Entra only, so there is no database password. The web app's managed identity is the server's administrator, identified by its client ID, and requests a token for each new connection. The developer's laptop cannot connect.
+- **Sign-in:** Microsoft Entra only, so there is no database password. The server's administrator is an Entra group that the deploy script sets (D56), holding the web app's managed identity and the owner. The web app requests a token for each new connection. The developer's laptop cannot connect.
 - **Driver:** ODBC Driver 18, which the App Service Python image includes, through `aioodbc` (`app/db/azure_sql.py`).
 - **Pausing:** the API keeps no connections open, because one would stop the database pausing. It does not open the database when it starts. A connection to a waking database is retried for about 100 seconds.
 - **Differences from the other databases:** text columns are Unicode types; candidates are removed only through their map version, since SQL Server allows one cascade route to a table; the daily-spend total uses an update followed by an insert, not an upsert.

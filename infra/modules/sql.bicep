@@ -1,7 +1,8 @@
 // Azure SQL on the free offer, for saved explorations and daily spend: 100,000 vCore
 // seconds and 32 GB a month at no cost. It pauses when idle, and if the month's allowance
 // runs out it stays paused until the next month instead of charging.
-// No passwords: only Microsoft Entra sign-in, and only the API's identity.
+// No passwords: only Microsoft Entra sign-in. The administrator is an Entra group that holds
+// the API's identity, or else that identity itself.
 param location string
 param serverName string
 param databaseName string
@@ -10,6 +11,10 @@ param appName string
 param appClientId string
 @description('The addresses the app calls from. The Free plan has no private network.')
 param appAddresses array
+@description('Entra group that administers the server. The app must be a member. Empty: the app itself is the administrator.')
+param adminGroupName string = ''
+@description('Object ID of that group.')
+param adminGroupId string = ''
 param tags object
 
 resource server 'Microsoft.Sql/servers@2023-08-01' = {
@@ -19,13 +24,14 @@ resource server 'Microsoft.Sql/servers@2023-08-01' = {
   properties: {
     minimalTlsVersion: '1.2'
     publicNetworkAccess: 'Enabled' // closed to everyone but the addresses below
-    // The app creates and changes its own tables, so it administers this one-app server.
+    // The app creates and changes its own tables, so it administers this one-app server,
+    // itself or through the group. Every deployment writes this again.
     administrators: {
       administratorType: 'ActiveDirectory'
       azureADOnlyAuthentication: true
-      principalType: 'Application'
-      login: appName
-      sid: appClientId
+      principalType: empty(adminGroupId) ? 'Application' : 'Group'
+      login: empty(adminGroupId) ? appName : adminGroupName
+      sid: empty(adminGroupId) ? appClientId : adminGroupId
       tenantId: subscription().tenantId
     }
   }

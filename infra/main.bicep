@@ -32,6 +32,9 @@ param signInClientId string = ''
 param googleClientId string = ''
 @description('With sign-in, the first accounts to sign in get a place, up to this many.')
 param maxUsers int = 3
+@description('Azure SQL only: the Entra group that administers the server. Empty: the web app does.')
+param sqlAdminGroup string = ''
+param sqlAdminGroupId string = ''
 @description('Email a warning when the model uses more tokens than this in a day.')
 param tokenAlertPerDay int = 1000000
 @description('False keeps the alert rule paused, as the owner left it on the Admin page.')
@@ -162,6 +165,8 @@ module sql 'modules/sql.bicep' = if (!usePostgres) {
     databaseName: databaseName
     appName: appName
     appClientId: api.outputs.clientId
+    adminGroupName: sqlAdminGroup
+    adminGroupId: sqlAdminGroupId
     appAddresses: split(api.outputs.outboundAddresses, ',')
     tags: tags
   }
