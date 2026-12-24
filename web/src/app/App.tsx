@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, ApiError, type Candidate, type Me, type Stored } from "../api/client";
 import { Axolotl } from "../components/Axolotl";
+import { Logo, TAGLINE } from "../components/Logo";
 import { PaperLinks } from "../components/PaperLinks";
 import { Stepper } from "../components/Stepper";
 import { Account, NoPlace, SignIn } from "../features/account/Account";
@@ -31,6 +32,7 @@ export function App() {
   const online = useHealth();
   const [me, setMe] = useState<Me | null>(null);
   const [signedOut, setSignedOut] = useState(false);
+  const [round, setRound] = useState(0); // counts new explorations, so each gets new suggestions
   const saved = useSaved();
   const input = useRef<HTMLInputElement>(null);
   const map = useRef<HTMLElement>(null);
@@ -151,6 +153,7 @@ export function App() {
       clear();
       reset();
       setInterests("");
+      setRound((n) => n + 1);
       setView("map");
       setTimeout(() => input.current?.focus());
     });
@@ -215,8 +218,9 @@ export function App() {
     <div className={view === "map" ? "shell" : "shell is-wide"}>
       <nav className="sidebar" aria-label="Main">
         <a className="brand" href="/">
-          <Axolotl size={40} />
-          <span>Ask-a-Lotl</span>
+          <Logo />
+          <span className="brand-name">Ask-a-Lotl</span>{" "}
+          <span className="tagline">{TAGLINE}</span>
         </a>
         <button type="button" className="primary" onClick={newExploration}>
           + New exploration
@@ -269,6 +273,7 @@ export function App() {
         </header>
 
         <InterestInput
+          round={round}
           value={interests}
           busy={busy}
           inputRef={input}

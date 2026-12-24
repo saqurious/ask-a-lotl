@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { explore, parseBlock, type ExplorationEvent } from "../src/api/client";
 import { App } from "../src/app/App";
 import { arrange } from "../src/features/cluster-map/layout";
+import { EXAMPLES } from "../src/features/interest-input/suggestions";
 import { fakeApi, RUN, sse, stream } from "./fake-api";
 
 async function run(text: string) {
@@ -122,9 +123,13 @@ describe("the screen", () => {
   it("adds seed chips to the input once", () => {
     fakeApi();
     render(<App />);
-    click("+ Artificial reefs");
-    click("+ Artificial reefs");
-    expect((screen.getByLabelText("Your interests") as HTMLInputElement).value).toBe("Artificial reefs");
+    const offered = within(screen.getByRole("group", { name: /suggestions/ })).getAllByRole("button");
+    const names = offered.map((button) => button.textContent!.replace("+ ", ""));
+    expect(new Set(names).size).toBe(4);
+    for (const name of names) expect(EXAMPLES).toContain(name);
+    fireEvent.click(offered[0]);
+    fireEvent.click(offered[0]);
+    expect((screen.getByLabelText("Your interests") as HTMLInputElement).value).toBe(names[0]);
   });
 });
 

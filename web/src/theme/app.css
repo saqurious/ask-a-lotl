@@ -36,10 +36,14 @@ a { color: var(--teal-deep); }
   position: sticky; top: 0; height: 100vh;
   display: flex; flex-direction: column; gap: 14px;
   padding: 20px 16px;
+  overflow-y: auto;
   background: var(--teal-deep); color: #fff;
 }
 .sidebar :focus-visible { outline-color: #fff; }
-.brand { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 1.3rem; font-weight: 700; text-decoration: none; margin-bottom: 8px; }
+.brand { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; flex: none; color: #fff; text-decoration: none; margin: 0 -4px 8px; }
+.brand .logo { grid-row: span 2; align-self: center; width: 60px; height: 60px; }
+.brand-name { align-self: end; font-size: 1.3rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.tagline { align-self: start; font-size: 0.8rem; line-height: 1.35; color: #cfe7f3; text-wrap: balance; }
 .nav-item { white-space: nowrap; background: none; border: 0; text-align: left; color: #fff; padding: 8px 12px; border-radius: 8px; }
 .nav-item[aria-current] { background: var(--teal); font-weight: 600; }
 .status { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
@@ -57,6 +61,7 @@ a { color: var(--teal-deep); }
 .account li .link { color: #fff; }
 .no-place { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 34rem; margin: 0 auto; padding: 15vh 20px; text-align: center; }
 
+.tagline-large { font-size: 1.15rem; font-weight: 600; color: var(--teal-deep); margin-bottom: 8px; }
 .sign-in { width: min(100%, 17rem); margin-top: 10px; padding: 10px 20px; border: 2px solid var(--teal-deep); border-radius: 999px; font-weight: 600; text-decoration: none; }
 .sign-in:hover { background: var(--water); }
 .sign-in ~ a.small { margin-top: 12px; }
@@ -82,6 +87,7 @@ header { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 .interest { display: flex; flex-direction: column; gap: 8px; }
 .search { display: flex; gap: 10px; }
 .search input { flex: 1; min-width: 0; border: 2px solid var(--teal); border-radius: 999px; padding: 10px 20px; font-size: 1.05rem; }
+.chips-label { margin-top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { background: var(--water); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
 .chip:hover { border-color: var(--teal); }

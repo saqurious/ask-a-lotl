@@ -1,16 +1,19 @@
-import type { FormEvent, RefObject } from "react";
-
-const SEEDS = ["Marine ecosystems", "Material science", "Artificial reefs", "Circular economy"];
+import { useMemo, type FormEvent, type RefObject } from "react";
+import { suggestions } from "./suggestions";
 
 interface Props {
   value: string;
+  round: number;
   busy: boolean;
   inputRef: RefObject<HTMLInputElement | null>;
   onChange: (value: string) => void;
   onSubmit: () => void;
 }
 
-export function InterestInput({ value, busy, inputRef, onChange, onSubmit }: Props) {
+export function InterestInput({ value, round, busy, inputRef, onChange, onSubmit }: Props) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new round means a new pick
+  const seeds = useMemo(() => suggestions(4), [round]);
+
   function submit(event: FormEvent) {
     event.preventDefault();
     if (value.trim()) onSubmit();
@@ -41,8 +44,9 @@ export function InterestInput({ value, busy, inputRef, onChange, onSubmit }: Pro
         </button>
       </form>
       <p id="interest-help" className="quiet small">Separate interests with commas. The first four are used.</p>
-      <div className="chips">
-        {SEEDS.map((seed) => (
+      <p id="suggestions-label" className="quiet small chips-label">Not sure where to start? Here are a few suggestions.</p>
+      <div className="chips" role="group" aria-labelledby="suggestions-label">
+        {seeds.map((seed) => (
           <button key={seed} type="button" className="chip" onClick={() => append(seed)}>
             + {seed}
           </button>

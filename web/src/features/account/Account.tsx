@@ -1,6 +1,6 @@
 import type { Me } from "../../api/client";
 import { forgetStored } from "../../app/storage";
-import { Axolotl } from "../../components/Axolotl";
+import { Logo, TAGLINE } from "../../components/Logo";
 
 /** Who is signed in. The owner also sees who else has a place. */
 export function Account({ me, onChange }: { me: Me; onChange: (id: string, allowed: boolean) => void }) {
@@ -37,8 +37,9 @@ export function Account({ me, onChange }: { me: Me; onChange: (id: string, allow
 export function SignIn() {
   return (
     <main className="no-place">
-      <Axolotl size={96} />
+      <Logo size={168} />
       <h1>Ask-a-Lotl</h1>
+      <p className="tagline-large">{TAGLINE}</p>
       <p>Find a research topic worth your curiosity. Sign in to start.</p>
       <a className="sign-in" href="/.auth/login/google?post_login_redirect_uri=/">Continue with Google</a>
       <a className="sign-in" href="/.auth/login/aad?post_login_redirect_uri=/">Continue with Microsoft</a>
@@ -51,7 +52,7 @@ export function SignIn() {
 export function NoPlace({ name }: { name: string | null }) {
   return (
     <main className="no-place">
-      <Axolotl size={96} />
+      <Logo size={120} />
       <h1>No place is free</h1>
       <p>All places in this app are taken, or yours was removed. Ask the person who shared the link.</p>
       <p className="quiet">Signed in as {name}</p>
