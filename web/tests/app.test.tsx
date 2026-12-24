@@ -76,6 +76,18 @@ describe("sign-in", () => {
   });
 });
 
+describe("a database that fails", () => {
+  it("is said on screen, and can be tried again", async () => {
+    const server = fakeApi();
+    server.down = "The database could not be opened.";
+    render(<App />);
+    expect((await screen.findByRole("alert")).textContent).toContain("The database could not be opened.");
+    server.down = "";
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+});
+
 describe("places", () => {
   it("tells someone without a place, and offers another account", async () => {
     const server = fakeApi();

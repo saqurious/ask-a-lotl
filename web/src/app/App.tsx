@@ -28,6 +28,7 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [view, setView] = useState<"map" | "saved" | "admin">("map");
   const [toast, setToast] = useState("");
+  const [fault, setFault] = useState("");
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const online = useHealth();
   const [me, setMe] = useState<Me | null>(null);
@@ -73,9 +74,22 @@ export function App() {
 
   useEffect(() => {
     if (!online) return;
-    // The screen works without it, unless it says nobody is signed in.
-    api.me().then(setMe, (error: ApiError) => error.status === 401 && setSignedOut(true));
-  }, [online]);
+    loadMe();
+  }, [online]); // eslint-disable-line -- only when the connection changes
+
+  /** Who is signed in. The first request after opening, so it is where a server fault shows. */
+  function loadMe() {
+    api.me().then(
+      (found) => {
+        setMe(found);
+        setFault("");
+      },
+      (error: ApiError) => {
+        if (error.status === 401) setSignedOut(true);
+        else if (error.status >= 500) setFault(error.message);
+      },
+    );
+  }
 
   useEffect(() => {
     if (!toast) return;
@@ -245,6 +259,14 @@ export function App() {
       </nav>
 
       <main>
+        {fault && (
+          <div className="problem" role="alert">
+            <p>{fault}</p>
+            <button type="button" className="secondary" onClick={() => { loadMe(); void saved.refresh(); }}>
+              Try again
+            </button>
+          </div>
+        )}
         {view === "admin" ? (
           <AdminConsole onSaved={() => void api.me().then(setMe, () => {})} />
         ) : view === "saved" ? (

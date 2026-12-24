@@ -16,10 +16,11 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import InterfaceError, OperationalError, ProgrammingError
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
-from app.auth.current_user import signed_in
+from app.auth.current_user import DATABASE_DOWN, signed_in
 from app.clients.alerts import AlertRule
 from app.clients.openalex import OpenAlexClient
 from app.config import Settings, get_settings
@@ -116,6 +117,21 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         first = exc.errors()[0]
         where = ".".join(str(part) for part in first["loc"][1:]) or "body"
         return _problem(422, f"{where}: {first['msg']}")
+
+    # A database can also fail after it was opened, for example when the app's sign-in to it
+    # is taken away. The 503 is what the "database unavailable" alert counts.
+    async def database_failed(request: Request, exc: Exception) -> JSONResponse:
+        log.error("database request failed", exc_info=exc)
+        return _problem(503, DATABASE_DOWN)
+
+    for error in (OperationalError, InterfaceError, ProgrammingError):
+        app.add_exception_handler(error, database_failed)
+
+    # Anything else still gets an answer the page can show, instead of looking like no API at
+    # all. The server logs the error after this.
+    @app.exception_handler(Exception)
+    async def unexpected(request: Request, exc: Exception) -> JSONResponse:
+        return _problem(500, "Something went wrong in the API. The API log has the reason.")
 
     signed_in_only = [Depends(signed_in)]
 

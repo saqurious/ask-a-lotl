@@ -26,12 +26,13 @@ LOCAL_SUBJECT = "local-developer"
 PROVIDERS = {"aad": "entra", "google": "google"}
 NO_PLACE = ("All places in this app are taken, or yours was removed. "
             "Ask the person who shared the link.")
+DATABASE_DOWN = "The database could not be opened. Try again in a minute; the API log has the reason."
 
 
 async def database(request: Request) -> Database:
     db = await request.app.state.databases.get()
     if db is None:
-        raise HTTPException(503, "The database could not be opened. The API log has the reason.")
+        raise HTTPException(503, DATABASE_DOWN)
     return db
 
 

@@ -33,7 +33,7 @@ export function stream(text: string) {
 
 export function fakeApi(options: { run?: () => string } = {}) {
   const server = { items: new Map<string, Stored>(), posts: [] as string[], failSave: false, name: null as string | null,
-    hasPlace: true, signedOut: false, admin: false, changes: [] as unknown[], refuse: "", alerts: { available: true, paused: false }, people: null as { id: string; name: string; allowed: boolean }[] | null };
+    hasPlace: true, signedOut: false, admin: false, changes: [] as unknown[], refuse: "", down: "", alerts: { available: true, paused: false }, people: null as { id: string; name: string; allowed: boolean }[] | null };
   let made = 0;
   let versions = 0;
 
@@ -61,6 +61,7 @@ export function fakeApi(options: { run?: () => string } = {}) {
     const body = init?.body ? JSON.parse(init.body as string) : {};
     const [, , kind, id, action] = url.split("/");
     if (url === "/healthz") return json({ status: "ok" });
+    if (url === "/v1/me" && server.down) return problem(503, server.down);
     if (url === "/v1/me" && server.signedOut) return problem(401, "Sign in to use the app.");
     if (url === "/v1/me") return json({ name: server.name, has_place: server.hasPlace, admin: server.admin, places: 3, people: server.people });
     if (url === "/v1/admin/alerts") {
