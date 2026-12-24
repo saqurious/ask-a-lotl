@@ -28,7 +28,22 @@ export function Account({ me, onChange }: { me: Me; onChange: (id: string, allow
           </ul>
         </details>
       )}
+      <a href="/privacy.html">Privacy notice</a>
     </div>
+  );
+}
+
+/** Shown in place of the app to someone who has not signed in. App Service does the signing in. */
+export function SignIn() {
+  return (
+    <main className="no-place">
+      <Axolotl size={96} />
+      <h1>Ask-a-Lotl</h1>
+      <p>Find a research topic worth your curiosity. Sign in to start.</p>
+      <a className="sign-in" href="/.auth/login/google?post_login_redirect_uri=/">Continue with Google</a>
+      <a className="sign-in" href="/.auth/login/aad?post_login_redirect_uri=/">Continue with Microsoft</a>
+      <a className="small" href="/privacy.html">Privacy notice</a>
+    </main>
   );
 }
 

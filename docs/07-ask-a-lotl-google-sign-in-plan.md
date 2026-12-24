@@ -1,6 +1,6 @@
 # Plan: sign in with Google
 
-Status: proposed, 23 December 2026. Nothing in this plan is built yet.
+Status: built, 24 December 2026 (D55). Tested on a laptop, not yet on Azure. Setup steps are in `docs/runbooks/sign-in.md`.
 
 ## Goal
 
@@ -63,9 +63,9 @@ The app has to be deployed first, so that you know its address.
 - **Privacy notice.** `docs/privacy-notice.md` is empty, and the app stores sign-in email addresses. Write it before you share the link.
 - **Order.** Get Microsoft sign-in working on Azure before adding Google, so a failure has one possible cause.
 
-## To decide
+## Decided
 
-Google **as well as** Microsoft (this plan), or Google **instead of** Microsoft? Google only is simpler: no sign-in screen, no anonymous access, and no Microsoft application or yearly secret. The cost is that people without a Google account would need to create one.
+Google **as well as** Microsoft. Google only would be simpler, but the owner already signs in with a Microsoft account and would lose that account's place and saved topics.
 
 ## Sources
 

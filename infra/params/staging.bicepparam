@@ -19,6 +19,7 @@ param budgetAmount = int(readEnvironmentVariable('LOTL_BUDGET', '10')) // billin
 
 param allowedIp = readEnvironmentVariable('LOTL_ALLOWED_IP')
 param signInClientId = readEnvironmentVariable('LOTL_SIGNIN_CLIENT_ID', '') // empty: no sign-in
+param googleClientId = readEnvironmentVariable('LOTL_GOOGLE_CLIENT_ID', '') // empty: no Google
 
 param deployerObjectId = readEnvironmentVariable('LOTL_DEPLOYER_ID')
 param alertEmail = readEnvironmentVariable('LOTL_ALERT_EMAIL')

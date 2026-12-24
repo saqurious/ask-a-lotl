@@ -13,6 +13,11 @@
   Turn Microsoft sign-in on. Anyone with the link can sign in with their own Microsoft account;
   the first three accounts to do so get a place (maxUsers in infra/params). Only needed the
   first time: sign-in stays on in later runs.
+.PARAMETER GoogleClientId
+  Offer Google sign-in as well as Microsoft, with this OAuth client ID from Google Cloud. The
+  script asks for the client secret. Only needed the first time, and needs sign-in on.
+.PARAMETER NoGoogle
+  Turn Google sign-in off again. Microsoft sign-in stays.
 .PARAMETER AllowedIp
   The only address that gets in without sign-in, and while a deployment runs with it.
   Default: this machine's public address.
@@ -46,6 +51,8 @@
 param(
     [string]$AlertEmail,
     [switch]$SignIn,
+    [string]$GoogleClientId,
+    [switch]$NoGoogle,
     [string]$AllowedIp,
     [string]$ResourceGroup = 'rg-ask-a-lotl-staging',
     [string]$Sku,
@@ -78,10 +85,11 @@ function Get-AzJson([string[]]$Arguments) {
 }
 
 # The HTTP status of an anonymous request, without following redirects. 0: no answer.
-function Get-Status([string]$Address) {
+function Get-Status([string]$Address, [hashtable]$Headers = @{}) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $request = [System.Net.WebRequest]::Create($Address)
     $request.AllowAutoRedirect = $false
+    foreach ($name in $Headers.Keys) { $request.Headers.Add($name, $Headers[$name]) }
     $request.Timeout = 60000
     try { $response = $request.GetResponse() }
     catch {
@@ -91,6 +99,27 @@ function Get-Status([string]$Address) {
         $response = $failure.Response
     }
     try { return [int]$response.StatusCode } finally { $response.Close() }
+}
+
+function Get-Deployments([string]$Site) {
+    @((Get-AzJson @('rest', '--method', 'get', '--url', "$Site/deployments?api-version=2023-12-01")).value)
+}
+
+# Follows a deployment whose reply got lost. True once one that was not in $Before has succeeded.
+function Wait-Deployment([string]$Site, [string[]]$Before) {
+    for ($try = 1; $try -le 80; $try++) {
+        try {
+            $new = @(Get-Deployments $Site | Where-Object { $Before -notcontains $_.name })
+            $states = @($new | ForEach-Object { [int]$_.properties.status })
+            if ($states -contains 4) { return $true }
+            # 3 is failed. Nothing new after two minutes means it never started.
+            if ($states.Count -gt 0 -and @($states | Where-Object { $_ -ne 3 }).Count -eq 0) { return $false }
+            if ($states.Count -eq 0 -and $try -ge 8) { return $false }
+        } catch { Write-Host 'Azure did not answer. Asking again...' }
+        Write-Host "  still building ($([int]($try / 4)) min)"
+        Start-Sleep -Seconds 15
+    }
+    return $false
 }
 
 # Entra can take a minute to see something it has just made.
@@ -165,6 +194,13 @@ foreach ($tool in 'az', 'uv', 'npm') {
 }
 if (-not $CodeOnly -and -not $AlertEmail) { throw 'Pass -AlertEmail so alerts and budget warnings reach you.' }
 if ($CodeOnly -and $SignIn) { throw '-SignIn changes the setup. Run without -CodeOnly.' }
+if ($CodeOnly -and ($GoogleClientId -or $NoGoogle)) {
+    throw '-GoogleClientId and -NoGoogle change the setup. Run without -CodeOnly.'
+}
+if ($GoogleClientId -and $GoogleClientId -notmatch '^[\w-]+\.apps\.googleusercontent\.com$') {
+    throw 'That is not a Google client ID. It ends in .apps.googleusercontent.com.'
+}
+if ($NoGoogle) { $GoogleClientId = '' }
 $signInClientId = ''
 $signInName = "Ask-a-Lotl $ResourceGroup"
 
@@ -265,12 +301,27 @@ if (-not $CodeOnly) {
     }
     $useSignIn = $SignIn -or $registered.Count -eq 1
 
+    # Google, like Microsoft, stays on in later runs: the web app remembers its client ID.
+    if ($useSignIn -and $exists -and -not $GoogleClientId -and -not $NoGoogle) {
+        $webApp = "$(Invoke-Az @('webapp', 'list', '--resource-group', $ResourceGroup, '--query', '[0].name',
+                                 '-o', 'tsv'))".Trim()
+        if ($webApp) {
+            $settings = Get-AzJson @('webapp', 'config', 'appsettings', 'list', '--resource-group',
+                                     $ResourceGroup, '--name', $webApp)
+            $GoogleClientId = "$(@($settings | Where-Object { $_.name -eq 'GOOGLE_CLIENT_ID' }).value)".Trim()
+        }
+    }
+    if ($GoogleClientId -and -not $useSignIn) { throw 'Google is offered next to Microsoft. Pass -SignIn too.' }
+
     Write-Host "Resource group: $ResourceGroup in $LocationName"
     if ($useSignIn) {
         Write-Host "Microsoft sign-in: anyone with the link can sign in, and the first three accounts that do"
         Write-Host "get a place. Until sign-in is checked, and while deploying, only $AllowedIp gets in."
     } else {
         Write-Host "Only $AllowedIp will get in. To add Microsoft sign-in, pass -SignIn."
+    }
+    if ($GoogleClientId) {
+        Write-Host "Google accounts can sign in too. The same three places are shared."
     }
     Write-Host "This creates or changes:"
     Write-Host "  App Service plan ${Sku}: $planCost."
@@ -354,6 +405,7 @@ if (-not $CodeOnly) {
     $env:LOTL_BUDGET = "$Budget"
     $env:LOTL_ALLOWED_IP = $AllowedIp
     $env:LOTL_SIGNIN_CLIENT_ID = $signInClientId
+    $env:LOTL_GOOGLE_CLIENT_ID = $GoogleClientId
     $env:LOTL_ALERT_EMAIL = $AlertEmail
     $env:LOTL_BUDGET_START = $budgetStart
     $env:LOTL_DEPLOYER_ID = (Invoke-Az @('ad', 'signed-in-user', 'show', '--query', 'id', '-o', 'tsv'))
@@ -400,7 +452,8 @@ if (-not $CodeOnly -or $UpdateSecrets) {
     $names = $null
     for ($try = 1; $null -eq $names; $try++) {
         try {
-            $names = @((Get-AzJson @('keyvault', 'secret', 'list', '--vault-name', $vault)) | ForEach-Object { $_.name })
+            $kept = @(Get-AzJson @('keyvault', 'secret', 'list', '--vault-name', $vault))
+            $names = @($kept | ForEach-Object { $_.name })
         } catch {
             if ($try -ge 10) { throw }
             Write-Host 'Waiting for access to Key Vault...'
@@ -411,6 +464,12 @@ if (-not $CodeOnly -or $UpdateSecrets) {
         @{ Name = 'llm-api-key'; Prompt = 'OpenAI API key' },
         @{ Name = 'openalex-api-key'; Prompt = 'OpenAlex API key' }
     )
+    if ($GoogleClientId) {
+        $wanted += @{ Name = 'google-client-secret'; Prompt = 'Google client secret' }
+        # A secret belongs to one client, so a new client ID needs its own.
+        $old = @($kept | Where-Object { $_.name -eq 'google-client-secret' -and $_.tags.client -ne $GoogleClientId })
+        if ($old.Count -gt 0) { $names = @($names | Where-Object { $_ -ne 'google-client-secret' }) }
+    }
     foreach ($secret in $wanted) {
         if (-not $UpdateSecrets -and $names -contains $secret.Name) { continue }
         $secure = Read-Host $secret.Prompt -AsSecureString
@@ -428,8 +487,10 @@ if (-not $CodeOnly -or $UpdateSecrets) {
         $file = [IO.Path]::GetTempFileName()
         try {
             [IO.File]::WriteAllText($file, $plain)
-            Invoke-Az @('keyvault', 'secret', 'set', '--vault-name', $vault, '--name', $secret.Name,
-                        '--file', $file, '-o', 'none')
+            $set = @('keyvault', 'secret', 'set', '--vault-name', $vault, '--name', $secret.Name,
+                     '--file', $file, '-o', 'none')
+            if ($secret.Name -eq 'google-client-secret') { $set += @('--tags', "client=$GoogleClientId") }
+            Invoke-Az $set
         } finally {
             Remove-Item -LiteralPath $file -Force
         }
@@ -455,16 +516,25 @@ Write-Host 'Packaging...'
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
 
 Write-Host 'Deploying. The first build on Azure takes several minutes, longer on the Free plan.'
+$site = "https://management.azure.com/subscriptions/$($account.id)/resourceGroups/$ResourceGroup/providers/Microsoft.Web/sites/$app"
+$before = $null
+try { $before = @(Get-Deployments $site | ForEach-Object { "$($_.name)" }) } catch {}
 try {
     Invoke-Az @('webapp', 'deploy', '--resource-group', $ResourceGroup, '--name', $app,
                 '--src-path', (Join-Path $root 'build\api.zip'), '--type', 'zip', '-o', 'none')
 } catch {
-    Write-Warning 'On the Free plan a build can run out of time or daily CPU minutes. If so, run again'
-    Write-Warning 'with -Sku B1, then scripts\ramp-down.ps1 to return to F1.'
-    throw
+    # A 502 or 504 means Azure stopped waiting, while the build may well carry on.
+    Write-Warning 'Azure did not confirm the deployment. Checking whether it is still building...'
+    if ($null -eq $before -or -not (Wait-Deployment $site $before)) {
+        Write-Warning 'The deployment did not succeed. See why with:'
+        Write-Warning "az webapp log deployment show --resource-group $ResourceGroup --name $app"
+        Write-Warning 'On the Free plan a build can run out of time or daily CPU minutes. If so, run again'
+        Write-Warning 'with -Sku B1, then scripts\ramp-down.ps1 to return to F1.'
+        throw
+    }
+    Write-Host 'The build succeeded after all.' -ForegroundColor Green
 }
 # Make the app read the current Key Vault values now, not at its next daily check.
-$site = "https://management.azure.com/subscriptions/$($account.id)/resourceGroups/$ResourceGroup/providers/Microsoft.Web/sites/$app"
 Invoke-Az @('rest', '--method', 'post', '--url',
             "$site/config/configreferences/appsettings/refresh?api-version=2022-03-01", '-o', 'none')
 Invoke-Az @('webapp', 'restart', '--resource-group', $ResourceGroup, '--name', $app, '-o', 'none')
@@ -495,13 +565,24 @@ try {
 $status = 0
 for ($try = 1; $try -le 20; $try++) {
     $status = Get-Status "$url/v1/me"
-    if (-not $signInClientId -or $status -in 302, 401) { break }
+    # With Google on, unsigned requests reach the app, which must answer 401 itself.
+    if (-not $signInClientId -or $status -eq 401 -or ($status -eq 302 -and -not $GoogleClientId)) { break }
     Start-Sleep -Seconds 15
 }
 $signedIn = $status -in 302, 401
+if ($GoogleClientId) {
+    $signedIn = $status -eq 401
+    # So made-up identity headers must not get in either.
+    foreach ($provider in 'aad', 'google') {
+        if (-not $signedIn) { break }
+        $status = Get-Status "$url/v1/me" @{ 'X-MS-CLIENT-PRINCIPAL-ID' = 'made-up'
+                                            'X-MS-CLIENT-PRINCIPAL-IDP' = $provider }
+        $signedIn = $status -eq 401
+    }
+}
 
 if ($signInClientId -and -not $signedIn) {
-    Write-Warning "$url answered an anonymous request with $status, so sign-in is not working yet."
+    Write-Warning "$url answered an unsigned request with $status, so sign-in is not working yet."
     Write-Warning "It stays limited to $AllowedIp. Run this script again in a few minutes."
     exit 1
 }
@@ -550,8 +631,12 @@ if (-not $signedIn) {
 
 Write-Host ''
 Write-Host "Running at $url" -ForegroundColor Green
+if (Select-String -LiteralPath (Join-Path $root 'web\public\privacy.html') -SimpleMatch '[YOUR' -Quiet) {
+    Write-Warning 'The privacy notice still has [YOUR NAME] or [YOUR EMAIL]. Fill them in, in'
+    Write-Warning 'web\public\privacy.html, and deploy again before you share the link.'
+}
 if ($signedIn) {
-    Write-Host 'Open it and sign in with Microsoft now, before you share the link: the first account in is'
+    Write-Host 'Open it and sign in now, before you share the link: the first account in is'
     Write-Host 'the owner, who can remove people. Then open Saved topics: if it lists without an error, the'
     Write-Host 'database works. The first time can take a minute or two.'
 } else {

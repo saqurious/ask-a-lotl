@@ -4,7 +4,7 @@ import { api, ApiError, type Candidate, type Me, type Stored } from "../api/clie
 import { Axolotl } from "../components/Axolotl";
 import { PaperLinks } from "../components/PaperLinks";
 import { Stepper } from "../components/Stepper";
-import { Account, NoPlace } from "../features/account/Account";
+import { Account, NoPlace, SignIn } from "../features/account/Account";
 import { AdminConsole } from "../features/admin/AdminConsole";
 import { CandidateRail } from "../features/candidates/CandidateRail";
 import { shortlist } from "../features/candidates/useCandidates";
@@ -30,6 +30,7 @@ export function App() {
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const online = useHealth();
   const [me, setMe] = useState<Me | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
   const saved = useSaved();
   const input = useRef<HTMLInputElement>(null);
   const map = useRef<HTMLElement>(null);
@@ -70,7 +71,8 @@ export function App() {
 
   useEffect(() => {
     if (!online) return;
-    api.me().then(setMe, () => {}); // the screen works without it
+    // The screen works without it, unless it says nobody is signed in.
+    api.me().then(setMe, (error: ApiError) => error.status === 401 && setSignedOut(true));
   }, [online]);
 
   useEffect(() => {
@@ -204,6 +206,7 @@ export function App() {
     }
   }
 
+  if (signedOut) return <SignIn />;
   if (me && !me.has_place) return <NoPlace name={me.name} />;
 
   const status = busy ? "Making your map…" : online ? "Ready to explore" : "Offline";

@@ -49,6 +49,7 @@ a { color: var(--teal-deep); }
 .account { display: flex; flex-direction: column; margin: 0; overflow-wrap: anywhere; color: #cfe7f3; }
 .account p { display: flex; flex-direction: column; margin: 0; }
 .account a { align-self: flex-start; color: #fff; }
+.account > a { margin-top: 8px; }
 .account details { margin-top: 8px; }
 .account summary { cursor: pointer; }
 .account ul { list-style: none; margin: 4px 0 0; padding: 0; }
@@ -56,6 +57,9 @@ a { color: var(--teal-deep); }
 .account li .link { color: #fff; }
 .no-place { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 34rem; margin: 0 auto; padding: 15vh 20px; text-align: center; }
 
+.sign-in { width: min(100%, 17rem); margin-top: 10px; padding: 10px 20px; border: 2px solid var(--teal-deep); border-radius: 999px; font-weight: 600; text-decoration: none; }
+.sign-in:hover { background: var(--water); }
+.sign-in ~ a.small { margin-top: 12px; }
 .sidebar .primary { padding: 10px 8px; }
 .primary { background: var(--coral); border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 700; color: var(--ink); }
 .primary:hover:not(:disabled) { background: #ff7a92; }

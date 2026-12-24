@@ -18,6 +18,8 @@ param databaseUrl string
 param dailySpendCapUsd string
 @description('Client ID of the Entra app registration people sign in to. Empty: no sign-in.')
 param signInClientId string = ''
+@description('OAuth client ID from Google Cloud, to offer Google as well as Microsoft. Not a secret.')
+param googleClientId string = ''
 @description('With sign-in, the first accounts to sign in get a place, up to this many.')
 param maxUsers int
 @description('Resource ID of the alert rule the Admin page can pause.')
@@ -29,6 +31,7 @@ var secretsUser = '4633458b-17de-408a-b874-0445c86b69e6'
 // The Free and Shared plans stop idle apps and have no health check or private network.
 var freePlan = sku == 'F1' || sku == 'D1'
 var signIn = !empty(signInClientId)
+var google = signIn && !empty(googleClientId)
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
@@ -100,13 +103,18 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
       ], signIn ? [
         // The script stores this secret and renews it.
         { name: 'MICROSOFT_PROVIDER_AUTHENTICATION_SECRET', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=sign-in-secret)' }
+      ] : [], google ? [
+        { name: 'GOOGLE_CLIENT_ID', value: googleClientId } // the script reads it on later runs
+        { name: 'GOOGLE_PROVIDER_AUTHENTICATION_SECRET', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=google-client-secret)' }
       ] : [])
     }
   }
 }
 
-// App Service signs people in before a request reaches the app. Any Microsoft account can sign
-// in, work or personal; the API decides who has one of the places.
+// App Service signs people in. Any Microsoft account can, work or personal, and with Google on
+// any Google account; the API decides who has one of the places.
+// With Microsoft alone, nothing unsigned reaches the app. To offer a choice, App Service has to
+// let unsigned requests through to the app's own sign-in screen, and the API refuses them.
 resource signInSettings 'Microsoft.Web/sites/config@2023-12-01' = if (signIn) {
   parent: app
   name: 'authsettingsV2'
@@ -115,13 +123,16 @@ resource signInSettings 'Microsoft.Web/sites/config@2023-12-01' = if (signIn) {
       enabled: true
       runtimeVersion: '~1'
     }
-    globalValidation: {
+    globalValidation: google ? {
+      requireAuthentication: false
+      unauthenticatedClientAction: 'AllowAnonymous'
+    } : {
       requireAuthentication: true
       unauthenticatedClientAction: 'RedirectToLoginPage'
       redirectToProvider: 'azureactivedirectory'
-      excludedPaths: [ '/healthz' ] // answers without a sign-in, and says only that the app runs
+      excludedPaths: [ '/healthz', '/privacy.html' ] // public: says only that the app runs, and the privacy notice
     }
-    identityProviders: {
+    identityProviders: union({
       azureActiveDirectory: {
         enabled: true
         registration: {
@@ -134,7 +145,15 @@ resource signInSettings 'Microsoft.Web/sites/config@2023-12-01' = if (signIn) {
           loginParameters: [ 'prompt=select_account' ] // lets someone switch accounts
         }
       }
-    }
+    }, google ? {
+      google: {
+        enabled: true
+        registration: {
+          clientId: googleClientId
+          clientSecretSettingName: 'GOOGLE_PROVIDER_AUTHENTICATION_SECRET'
+        }
+      }
+    } : {})
     login: {
       tokenStore: {
         enabled: true

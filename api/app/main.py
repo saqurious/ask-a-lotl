@@ -10,15 +10,16 @@ from contextlib import asynccontextmanager
 from http import HTTPStatus
 from pathlib import Path
 
-import fastapi
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.engine import make_url
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
+from app.auth.current_user import signed_in
 from app.clients.alerts import AlertRule
 from app.clients.openalex import OpenAlexClient
 from app.config import Settings, get_settings
@@ -92,7 +93,10 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
 
     tracing.configure((settings or get_settings()).applicationinsights_connection_string)
     # Looked up on the module because configuring replaces the class with a traced one.
-    app = fastapi.FastAPI(title="Ask-a-Lotl API", version="0.1.0", lifespan=lifespan)
+    # The API description is added below, so that it also asks who is there: with Google on,
+    # App Service no longer does.
+    app = FastAPI(title="Ask-a-Lotl API", version="0.1.0", lifespan=lifespan,
+                  docs_url=None, redoc_url=None, openapi_url=None)
     app.include_router(health.router)
     app.include_router(explorations.router)
     app.include_router(candidates.router)
@@ -112,6 +116,16 @@ def create_app(settings: Settings | None = None, openalex: OpenAlexClient | None
         first = exc.errors()[0]
         where = ".".join(str(part) for part in first["loc"][1:]) or "body"
         return _problem(422, f"{where}: {first['msg']}")
+
+    signed_in_only = [Depends(signed_in)]
+
+    @app.get("/openapi.json", include_in_schema=False, dependencies=signed_in_only)
+    async def description() -> JSONResponse:
+        return JSONResponse(app.openapi())
+
+    @app.get("/docs", include_in_schema=False, dependencies=signed_in_only)
+    async def docs() -> HTMLResponse:
+        return get_swagger_ui_html(openapi_url="/openapi.json", title=app.title)
 
     web = (settings or get_settings()).web_dir
     if web.is_dir():  # last, so that the API's own paths come first

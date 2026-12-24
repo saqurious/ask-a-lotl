@@ -7,7 +7,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import event, func, select
+from sqlalchemy import event, func, or_, select
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
@@ -19,7 +19,7 @@ from app.db.models import User
 MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
 log = logging.getLogger(__name__)
 
-SIGNED_IN = "entra:"  # how the stored name of a signed-in person starts
+SIGNED_IN = ("entra:", "google:")  # how the stored name of a signed-in person starts
 REMOVED = "removed:"  # put in front of it when the owner removes them
 
 
@@ -91,13 +91,15 @@ class Database:
             return None if user.external_subject.startswith(REMOVED) else user.id
 
     async def _taken(self, session) -> int:
-        query = select(func.count(User.id)).where(User.external_subject.startswith(SIGNED_IN))
+        signed_in = or_(*(User.external_subject.startswith(start) for start in SIGNED_IN))
+        query = select(func.count(User.id)).where(signed_in)
         return await session.scalar(query)
 
     async def people(self) -> list[User]:
         """Everyone who has had a place, removed ones too. The first is the owner."""
-        query = (select(User).where(User.external_subject.contains(SIGNED_IN))
-                 .order_by(User.created_at, User.id))
+        # "contains", because a removed person's name has a mark in front.
+        signed_in = or_(*(User.external_subject.contains(start) for start in SIGNED_IN))
+        query = select(User).where(signed_in).order_by(User.created_at, User.id)
         async with self.sessions() as session:
             return list(await session.scalars(query))
 

@@ -229,6 +229,17 @@ describe("the admin page", () => {
     expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
   });
 
+  it("offers Google and Microsoft to someone who is not signed in", async () => {
+    const server = fakeApi();
+    server.signedOut = true;
+    render(<App />);
+    const google = await screen.findByRole("link", { name: "Continue with Google" });
+    expect(google.getAttribute("href")).toBe("/.auth/login/google?post_login_redirect_uri=/");
+    expect(screen.getByRole("link", { name: "Continue with Microsoft" }).getAttribute("href")).toContain("/.auth/login/aad");
+    expect(screen.queryByLabelText("Your interests")).toBeNull();
+    expect(screen.getByRole("link", { name: "Privacy notice" }).getAttribute("href")).toBe("/privacy.html");
+  });
+
   it("pauses and resumes the alerts at once", async () => {
     const server = fakeApi();
     await openAdmin(server);

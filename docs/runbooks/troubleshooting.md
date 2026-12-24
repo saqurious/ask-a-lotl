@@ -67,7 +67,7 @@ AppExceptions
 | "The database could not be opened", or "Login failed for user '<token-identified principal>'" | SQL does not accept the web app as its Microsoft Entra admin | SQL server, Microsoft Entra ID, Set admin: the web app. Save, then restart the web app |
 | "Internal Server Error" at `/v1/me`; the page says "The API is not responding" | On 24 December: database sign-in failed after the app had started | Run the error query, then apply the fix above |
 | `403 Ip Forbidden` from the log stream or a deployment | The `.scm` site blocks your IP address | Web app, Networking, Public network access, Advanced tool site. Untick "Use main site rules", add an Allow rule for your IP with `/32` |
-| `HTTP_502` from `az webapp deploy` | The deployment service did not reply; the build may carry on | Check `/api/deployments/latest` before running it again. After status 4, restart the web app |
+| `HTTP_502` or `HTTP_504` from `az webapp deploy` | Azure stopped waiting for the reply; the build may carry on | The script now waits for the build. If it has already stopped, watch `/api/deployments/latest` and don't start another until it shows 4 or 3. Then run the script again, which restarts the app, checks sign-in and lifts the IP limit |
 | "Failed to resolve ... 'exceptions'" | The query ran in the Log Analytics workspace | Use `AppExceptions` |
 | Black cluster map | The computer is in dark mode | Fixed in the code on 24 December; needs a deployment |
 

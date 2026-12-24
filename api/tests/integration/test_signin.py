@@ -1,5 +1,7 @@
 """With App Service sign-in on: who gets in, and that each person sees only their own."""
 import asyncio
+import re
+import uuid
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,6 +18,10 @@ def person(oid: str) -> dict:
 
 
 ANN, BEN = person("ann"), person("ben")
+
+
+def google(sub: str) -> dict:
+    return {**person(sub), "x-ms-client-principal-idp": "google"}
 
 
 @pytest.fixture
@@ -136,3 +142,36 @@ def test_arriving_together_does_not_give_extra_places(api):
     found = api.portal.call(arrive)
     assert len({user for user in found if user}) == 3
     assert found[0] == found[-1]  # the same person twice is one place
+
+
+def test_google_and_microsoft_accounts_share_the_places(api):
+    people = [ANN, google("gil"), google("ann")]  # the same ID at Google is someone else
+    for who in people:
+        assert api.get("/v1/explorations", headers=who).status_code == 200
+    assert api.get("/v1/explorations", headers=google("late")).status_code == 403
+
+    others = api.get("/v1/me", headers=ANN).json()["people"]
+    assert [p["name"] for p in others] == ["gil@example.com", "ann@example.com"]
+    gil = f"/v1/people/{others[0]['id']}"
+    assert api.patch(gil, json={"allowed": False}, headers=ANN).status_code == 204
+    assert api.get("/v1/explorations", headers=google("gil")).status_code == 403
+    assert api.patch(gil, json={"allowed": True}, headers=ANN).status_code == 204
+    assert api.get("/v1/explorations", headers=google("gil")).status_code == 200
+
+
+def test_a_google_account_can_be_the_owner(api):
+    assert api.get("/v1/me", headers=google("gil")).json()["admin"] is True
+    assert api.get("/v1/me", headers=ANN).json()["admin"] is False
+
+
+def test_every_route_but_the_health_check_asks_who_is_there(api):
+    """With Google on, App Service lets unsigned requests through to the app."""
+    asked = [("get", "/docs"), ("get", "/openapi.json")]
+    for path, methods in api.app.openapi()["paths"].items():
+        if path != "/healthz":
+            asked += [(method, re.sub(r"{.*?}", str(uuid.uuid4()), path)) for method in methods]
+    assert len(asked) > 10
+    for method, path in asked:
+        assert api.request(method, path, json={}).status_code == 401, (method, path)
+    assert api.get("/docs", headers=ANN).status_code == 200
+    assert "/v1/me" in api.get("/openapi.json", headers=ANN).json()["paths"]
