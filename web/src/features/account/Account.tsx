@@ -10,7 +10,7 @@ export function Account({ me, onChange }: { me: Me; onChange: (id: string, allow
     <div className="account small">
       <p>
         <span>{me.name}</span>
-        <a href="/.auth/logout" onClick={forgetStored}>Sign out</a>
+        <a href="/.auth/logout?post_logout_redirect_uri=/signed-out.html" onClick={forgetStored}>Sign out</a>
       </p>
       {me.people && (
         <details>

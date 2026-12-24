@@ -69,7 +69,7 @@ describe("sign-in", () => {
     expect(await screen.findByText("ann@example.com")).toBeTruthy();
     localStorage.setItem("lotl.interests", '"reefs"');
     const link = screen.getByRole("link", { name: "Sign out" });
-    expect(link.getAttribute("href")).toBe("/.auth/logout");
+    expect(link.getAttribute("href")).toBe("/.auth/logout?post_logout_redirect_uri=/signed-out.html");
     link.addEventListener("click", (e) => e.preventDefault()); // jsdom cannot leave the page
     fireEvent.click(link);
     expect(localStorage.getItem("lotl.interests")).toBeNull();

@@ -55,6 +55,10 @@ Then, in the Azure portal, open the `lotl` database, then **Query editor**, and 
 
 People read it at `/privacy.html`, without signing in. Its text is in `web/public/privacy.html`. Update it when what the app stores, or the services it sends data to, change (for example, a different model provider).
 
+## After signing out
+
+"Sign out" lands on `/signed-out.html` (`web/public/signed-out.html`), which is open without sign-in. It ends the app's session only; on a shared computer, people also sign out of their Google or Microsoft account.
+
 ## Change the number of places
 
 Sign in as the owner and change **Places** on the Admin page (`admin.md`). The starting value is `maxUsers` in `infra/params/staging.bicepparam`.
