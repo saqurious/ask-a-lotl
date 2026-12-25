@@ -255,6 +255,7 @@ describe("the admin page", () => {
     expect(screen.getByRole("link", { name: "Continue with Microsoft" }).getAttribute("href")).toContain("/.auth/login/aad");
     expect(screen.queryByLabelText("Your interests")).toBeNull();
     expect(screen.getByRole("link", { name: "Privacy notice" }).getAttribute("href")).toBe("/privacy.html");
+    expect(screen.getByRole("link", { name: "How it works" }).getAttribute("href")).toBe("/how-it-works.html");
   });
 
   it("pauses and resumes the alerts at once", async () => {

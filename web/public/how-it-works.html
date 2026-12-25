@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Ask-a-Lotl works</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #fff; color: #1a1a1a; font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 12px; color: #00466b; }
+  h2 { font-size: 1.15rem; line-height: 1.3; margin: 32px 0 8px; color: #00466b; }
+  p, ul, ol { margin: 0 0 12px; }
+  ul { padding-left: 1.2rem; }
+  li { margin-bottom: 6px; }
+  .steps { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: step; }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 20px 52px; margin: 0; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eaf6f8; border: 2px solid #00466b; box-sizing: border-box; color: #00466b; font-weight: 700; }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 4px; width: 2px; background: #cfe2e8; }
+  .steps h2 { margin: 0; padding-top: 6px; }
+  .steps p { margin: 4px 0 0; }
+  a { color: #00466b; overflow-wrap: anywhere; }
+  :focus-visible { outline: 3px solid #0077b6; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">Back to Ask-a-Lotl</a></p>
+  <h1>How Ask-a-Lotl works</h1>
+  <p>You type what you're curious about. The app reads about published research on it and suggests open questions you might explore.</p>
+
+  <ol class="steps">
+    <li>
+      <h2>You type your interests</h2>
+      <p>Separate them with commas. The app uses the first four.</p>
+    </li>
+    <li>
+      <h2>It searches for papers</h2>
+      <p>It searches <a href="https://openalex.org/">OpenAlex</a>, an open catalogue of research, for your interests in pairs and one by one. It keeps up to 60 papers and leaves out retracted papers and records from Zenodo and figshare. A search can be reused for up to 7 days.</p>
+    </li>
+    <li>
+      <h2>It maps the topics</h2>
+      <p>OpenAlex tags each paper with topics. By counting which topics appear together, the app finds groups of related topics and pairs that rarely meet. No AI is used for this step, and it is skipped when there are too few papers.</p>
+    </li>
+    <li>
+      <h2>A language model writes the map</h2>
+      <p>It sorts the topics into up to four themes. For each theme it reads the opening of up to 12 paper summaries and suggests one open question, or says it found none. A suggestion that cites a paper the model wasn't given is thrown away.</p>
+    </li>
+    <li>
+      <h2>You choose what to keep</h2>
+      <p>Open the cited papers, add the questions you like to your candidates, and save the exploration to come back to it.</p>
+    </li>
+  </ol>
+
+  <h2>Read each suggestion with care</h2>
+  <ul>
+    <li>It is a starting point, not a finding. The model can misread a paper.</li>
+    <li>"Open" is judged from the few papers the app looked at, not from all research. Search further before you build on it.</li>
+    <li>When the cited papers cover only one side of a pairing, the map warns you.</li>
+  </ul>
+
+  <h2>Limits</h2>
+  <p>This is a small beta app with a few places. New maps stop when the day's spending limit is reached, and start again after midnight UTC.</p>
+
+  <p><a href="/privacy.html">Privacy notice</a>: what the app keeps and who else handles it.</p>
+</main>
+</body>
+</html>

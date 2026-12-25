@@ -130,9 +130,9 @@ resource signInSettings 'Microsoft.Web/sites/config@2023-12-01' = if (signIn) {
       requireAuthentication: true
       unauthenticatedClientAction: 'RedirectToLoginPage'
       redirectToProvider: 'azureactivedirectory'
-      // Public: says only that the app runs, the privacy notice, and the page shown after
+      // Public: says only that the app runs, the privacy notice, how the app works, and the page shown after
       // signing out, with its pictures, and Google's proof that the site is ours.
-      excludedPaths: [ '/healthz', '/privacy.html', '/signed-out.html', '/logo.png', '/favicon.png', '/googled5143cab1b20fb49.html' ]
+      excludedPaths: [ '/healthz', '/privacy.html', '/how-it-works.html', '/signed-out.html', '/logo.png', '/logout.png', '/favicon.png', '/googled5143cab1b20fb49.html' ]
     }
     identityProviders: union({
       azureActiveDirectory: {

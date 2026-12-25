@@ -28,7 +28,10 @@ export function Account({ me, onChange }: { me: Me; onChange: (id: string, allow
           </ul>
         </details>
       )}
-      <a href="/privacy.html">Privacy notice</a>
+      <div className="account-links">
+        <a href="/how-it-works.html">How it works</a>
+        <a href="/privacy.html">Privacy notice</a>
+      </div>
     </div>
   );
 }
@@ -43,6 +46,7 @@ export function SignIn() {
       <p>Find a research topic worth your curiosity. Sign in to start.</p>
       <a className="sign-in" href="/.auth/login/google?post_login_redirect_uri=/">Continue with Google</a>
       <a className="sign-in" href="/.auth/login/aad?post_login_redirect_uri=/">Continue with Microsoft</a>
+      <a className="small" href="/how-it-works.html">How it works</a>
       <a className="small" href="/privacy.html">Privacy notice</a>
     </main>
   );

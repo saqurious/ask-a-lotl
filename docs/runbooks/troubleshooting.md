@@ -60,6 +60,54 @@ AppExceptions
 | take 5
 ```
 
+## Language model errors
+
+The page says "Language model unavailable". The reason is logged as a trace, so the queries above do not show it. Run this in Application Insights, Logs (entries can take a few minutes to appear):
+
+```kusto
+traces
+| where timestamp > ago(1h)
+| where message startswith "model call failed" or message startswith "gap call"
+| order by timestamp desc
+| project timestamp, message
+| take 5
+```
+
+In the Log Analytics workspace, use `AppTraces`, `TimeGenerated` and `Message`. For the live log, use `az webapp log tail` (above) and repeat the search. When running locally, read the terminal that runs the API.
+
+| In the message | Check |
+|---|---|
+| `HTTP 401` or `403` | The API key is wrong, expired or belongs to another provider |
+| `HTTP 404` | The model name or the base URL |
+| `HTTP 429` | The provider's rate limit or credit |
+| `Cannot reach the LLM endpoint` | The base URL. A `localhost` address does not work from Azure |
+| `LLM_MODEL is not set` | Set the model on the Admin page, or in `.env` locally |
+
+Remove any key before sharing a log line.
+
+## Deployment refused with HTTP_403
+
+`az webapp deploy` fails with `HTTP_403` and a page titled "Web App - Unavailable". The `.scm` site refused the upload, so the previous version keeps running.
+
+1. Check that the app is `Running` and its usage is `Normal`:
+
+   ```powershell
+   az webapp show -n app-lotl-staging-sxxje4oib25uq -g rg-ask-a-lotl-staging --query "{state:state, usage:usageState}" -o table
+   ```
+
+2. Check the access rules against your IP address (`Invoke-RestMethod https://api.ipify.org`). While `scmIpSecurityRestrictionsUseMain` is `true`, the `.scm` rules listed are ignored and the main site's rules apply:
+
+   ```powershell
+   az webapp config access-restriction show -n app-lotl-staging-sxxje4oib25uq -g rg-ask-a-lotl-staging -o jsonc
+   ```
+
+3. Open `https://app-lotl-staging-sxxje4oib25uq.scm.azurewebsites.net/api/deployments/latest` in a browser. If it shows text starting with `{`, deploy again.
+4. If it shows a 403 page, give the `.scm` site its own rules, check that they allow your IP address, wait a minute and deploy again. A full deploy sets this back to the main site's rules.
+
+   ```powershell
+   az webapp config access-restriction set -n app-lotl-staging-sxxje4oib25uq -g rg-ask-a-lotl-staging --use-same-restrictions-for-scm-site false
+   ```
+
 ## Problems seen and their fixes
 
 | What you see | Cause | Fix |
