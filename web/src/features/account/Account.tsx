@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Me } from "../../api/client";
 import { forgetStored } from "../../app/storage";
 import { Logo, TAGLINE } from "../../components/Logo";
@@ -6,12 +7,19 @@ import { Logo, TAGLINE } from "../../components/Logo";
 export function Account({ me, onChange }: { me: Me; onChange: (id: string, allowed: boolean) => void }) {
   const others = me.people ?? [];
   const taken = 1 + others.filter((p) => p.allowed).length;
+  const [open, setOpen] = useState(false); // on a phone; wider screens always show it all
   return (
+    <>
     <div className="account small">
       <p>
         <span>{me.name}</span>
         <a href="/.auth/logout?post_logout_redirect_uri=/signed-out.html" onClick={forgetStored}>Sign out</a>
       </p>
+    </div>
+    <button type="button" className="account-toggle" aria-expanded={open} aria-controls="account-more" onClick={() => setOpen(!open)}>
+      More
+    </button>
+    <div id="account-more" className={open ? "account account-more small is-open" : "account account-more small"}>
       {me.people && (
         <details>
           <summary>People ({taken} of {me.places})</summary>
@@ -33,6 +41,7 @@ export function Account({ me, onChange }: { me: Me; onChange: (id: string, allow
         <a href="/privacy.html">Privacy notice</a>
       </div>
     </div>
+    </>
   );
 }
 

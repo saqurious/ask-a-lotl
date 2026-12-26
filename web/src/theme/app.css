@@ -54,6 +54,8 @@ a { color: var(--teal-deep); }
 .account p { display: flex; flex-direction: column; margin: 0; }
 .account a { align-self: flex-start; color: #fff; }
 .account-links { display: flex; flex-direction: column; margin-top: 8px; }
+.account-toggle { display: none; }
+.account-more { margin-top: -14px; }
 .account details { margin-top: 8px; }
 .account summary { cursor: pointer; }
 .account ul { list-style: none; margin: 4px 0 0; padding: 0; }
@@ -198,13 +200,18 @@ h1 { font-size: 1.6rem; line-height: 1.3; }
   .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; }
   .brand { margin: 0 auto 0 0; }
   .nav-item { font-size: 0.9rem; padding: 4px 10px; }
-  .status { margin: 0; width: 100%; }
+  .status { margin: 0; flex: 1; }
+  .account-toggle { display: flex; align-items: center; gap: 8px; background: none; border: 1px solid rgb(255 255 255 / 45%); border-radius: 999px; padding: 4px 14px; color: #fff; font-size: 0.85rem; }
+  .account-toggle::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .account-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
   .status .quiet { width: auto; }
-  .account { width: 100%; }
+  /* Name and "Sign out" first, then the status with "More", then what "More" opens. */
+  .account { width: 100%; order: 1; }
   .account p { flex-direction: row; justify-content: space-between; gap: 12px; }
-  /* The two links share a line with "People", and drop below it when the list is open. */
-  .account { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
-  .account p, .account details[open] { width: 100%; }
+  .status, .account-toggle { order: 2; }
+  .account-more { display: none; order: 3; margin-top: 0; }
+  .account-more.is-open { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 16px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / 25%); }
+  .account-more details[open] { width: 100%; }
   .account-links { flex-direction: row; gap: 16px; margin-left: auto; }
   main { padding: 16px 14px 40px; }
   header { grid-template-columns: 1fr; }

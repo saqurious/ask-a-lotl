@@ -105,6 +105,10 @@ describe("places", () => {
     server.people = [{ id: "u2", name: "ben@example.com", allowed: true }];
     render(<App />);
     await screen.findByText("People (2 of 3)");
+    const more = screen.getByRole("button", { name: "More" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(more.getAttribute("aria-expanded")).toBe("true");
     click("Remove ben@example.com");
     await screen.findByText("People (1 of 3)");
     click("Let back in ben@example.com");
