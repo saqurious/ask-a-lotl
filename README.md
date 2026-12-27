@@ -34,16 +34,9 @@ flowchart LR
 
 ## Running on Azure
 
-```mermaid
-flowchart LR
-  U[Browser] -->|Google or Microsoft sign-in| W[App Service, Free F1<br>FastAPI and the React app]
-  W -->|managed identity| S[(Azure SQL<br>free offer)]
-  W -->|managed identity| K[Key Vault]
-  W --> L[OpenAI]
-  W --> O[OpenAlex]
-  W --> I[Application Insights<br>and Log Analytics]
-  I --> R[Alert rule, email<br>and workbook]
-```
+![Architecture: sign-in, the App Service pipeline, Azure services and external APIs](docs/images/ask-a-lotl-architecture.png)
+
+Editable source: [ask-a-lotl-architecture.drawio](docs/images/ask-a-lotl-architecture.drawio).
 
 Everything is defined in Bicep (`infra/`) and deployed by one PowerShell script.
 
