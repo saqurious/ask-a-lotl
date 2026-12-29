@@ -120,9 +120,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -AlertEmail you@ex
 - The script asks for the keys it needs and stores them in Key Vault.
 - Fill in your own name and contact address in `web/public/privacy.html`.
 
+## Delivery from GitHub
+
+- **Checks:** every push to `main` and every pull request runs the API lint and tests, the web type check, tests and build, and a Bicep build.
+- **Deploy:** run `deploy-staging` from the Actions tab. It repeats the checks, deploys the code, then confirms that the app answers and still refuses unsigned requests.
+- **Access:** GitHub signs in to Azure with OpenID Connect, so no Azure password is stored. Its identity is limited to the one web app.
+
+Setup is in the [runbook](docs/runbooks/github-deploy.md). Infrastructure changes still use `scripts/deploy.ps1`.
+
 ## Not built yet
 
-- Automated delivery. The files in `.github/workflows` are placeholders.
 - Expected themes and gaps for each test topic, so the evaluation can say what was missed.
 - Export of a prospectus draft, which is in the [requirements](docs/02-ask-a-lotl-functional-requirements.md).
 

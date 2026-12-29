@@ -9,7 +9,7 @@ One-time setup so that a **Run workflow** button on GitHub deploys the code to s
 | Azure sign-in | OpenID Connect. No Azure password is stored on GitHub |
 | Scope | Code only. Infrastructure changes still use `scripts/deploy.ps1` on your laptop |
 
-**Not ready yet:** `.github/workflows/ci.yml` and `deploy-staging.yml` are still placeholders. Steps 1 to 5 can be done now. Step 6 needs the real workflows.
+The workflows are `.github/workflows/ci.yml` (checks) and `deploy-staging.yml` (deploy).
 
 Run the PowerShell blocks in one window, so the variables carry over:
 
@@ -99,7 +99,10 @@ Expect `scmUsesMain` to be `true` and `main` to show `Any`.
 
 1. Merge or push your change to `main`.
 2. **Actions → deploy-staging → Run workflow**, branch `main`.
-3. When it is green, open the app, sign in and run one search.
+3. The run repeats the checks, deploys, then confirms that `/healthz` answers and unsigned requests are refused.
+4. When it is green, open the app, sign in and run one search.
+
+A change under `infra/` is not applied by this button. Run `deploy.ps1` from your laptop for that.
 
 **To go back:** `git revert` the bad commit, push, and run the workflow again. `deploy.ps1 -CodeOnly` from your laptop still works.
 
@@ -116,5 +119,6 @@ az identity federated-credential delete --name github-staging --identity-name $i
 | `AADSTS700213` or "No matching federated identity record" | The subject differs. Copy the subject shown in the error, then run `az identity federated-credential update` with the same settings as step 3 and that subject |
 | "Unable to get ACTIONS_ID_TOKEN_REQUEST_URL" | The job lacks `permissions: id-token: write` |
 | "Branch is not allowed to deploy to staging" | Run the workflow from `main` |
+| "An unsigned request got 200" | Sign-in is off or misconfigured. Run `deploy.ps1 -SignIn` from your laptop |
 | `AuthorizationFailed` | The role from step 2 is missing. A new one can take a few minutes |
 | `HTTP_403`, "Web App - Unavailable" | Repeat step 5. During a full `deploy.ps1` run, access is limited to your address until its sign-in check passes |

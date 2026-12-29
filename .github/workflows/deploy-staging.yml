@@ -1,7 +1,119 @@
+# Deploys the code to staging, by button only. Infrastructure changes still go through
+# scripts/deploy.ps1. Setup: docs/runbooks/github-deploy.md
 name: deploy-staging
-on: workflow_dispatch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a second one waits.
+concurrency:
+  group: deploy-staging
+
 jobs:
-  placeholder:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  # Built in its own job, so packages installed here can never reach the Azure sign-in.
+  package:
+    needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - run: echo "TODO deploy-staging"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: uv run --frozen --project api python scripts/package_api.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: build/api.zip
+          if-no-files-found: error
+          retention-days: 5
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: staging
+      url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    permissions:
+      id-token: write
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      APP: ${{ vars.AZURE_WEBAPP_NAME }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the package
+        run: |
+          set -uo pipefail
+          site="https://management.azure.com/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP"
+          deployments() {
+            az rest --method get --url "$site/deployments?api-version=2023-12-01" \
+              --query "value[].[name, properties.status]" -o tsv
+          }
+          deployments > before.txt || { echo "::error::Could not read the web app."; exit 1; }
+
+          if az webapp deploy --resource-group "$RG" --name "$APP" --src-path api.zip --type zip -o none; then
+            exit 0
+          fi
+
+          # A 502 or 504 means Azure stopped waiting, while the build may well carry on.
+          echo "::warning::Azure did not confirm the deployment. Checking whether it is still building."
+          for try in $(seq 1 80); do
+            # Status of deployments that were not there before: 4 succeeded, 3 failed.
+            if new=$(deployments | awk 'FILENAME != "-" { old[$1]; next } !($1 in old) { print $2 }' before.txt -); then
+              if grep -qx 4 <<< "$new"; then echo "The build succeeded after all."; exit 0; fi
+              if [ -n "$new" ] && ! grep -qvx 3 <<< "$new"; then break; fi
+              if [ -z "$new" ] && [ "$try" -ge 8 ]; then break; fi
+            fi
+            echo "Still building ($((try / 4)) min)"
+            sleep 15
+          done
+          echo "::error::The deployment did not succeed. Run: az webapp log deployment show -g $RG -n $APP"
+          exit 1
+
+      - name: Restart with current Key Vault values
+        run: |
+          site="https://management.azure.com/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP"
+          az rest --method post --url "$site/config/configreferences/appsettings/refresh?api-version=2022-03-01" -o none
+          az webapp restart --resource-group "$RG" --name "$APP" -o none
+
+      - name: Check the app answers and still requires sign-in
+        run: |
+          url="https://$APP.azurewebsites.net"
+          healthy=
+          for try in $(seq 1 30); do
+            if curl -fsS --max-time 20 "$url/healthz" | jq -e '.status == "ok"' > /dev/null; then
+              healthy=yes
+              break
+            fi
+            sleep 10
+          done
+          if [ -z "$healthy" ]; then
+            echo "::error::$url/healthz did not answer."
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url/v1/me")
+          if [ "$status" != 401 ] && [ "$status" != 302 ]; then
+            echo "::error::An unsigned request got $status instead of being refused."
+            exit 1
+          fi
+          echo "Healthy, and unsigned requests are refused ($status)."
