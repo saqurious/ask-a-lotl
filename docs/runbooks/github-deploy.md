@@ -90,10 +90,15 @@ GitHub's build machines have changing IP addresses, so the `.scm` site cannot be
 
 ```powershell
 az webapp config access-restriction set -g $rg -n $app --use-same-restrictions-for-scm-site true
-az webapp config access-restriction show -g $rg -n $app --query "{scmUsesMain:scmIpSecurityRestrictionsUseMain, main:ipSecurityRestrictions[].ipAddress}"
+az webapp config access-restriction set -g $rg -n $app --scm-default-action Allow
+az webapp config access-restriction show -g $rg -n $app -o json
 ```
 
-Expect `scmUsesMain` to be `true` and `main` to show `Any`.
+Expect the main rules to allow `Any`, and `scmIpSecurityRestrictionsDefaultAction` to be `Allow`. If `scmIpSecurityRestrictions` still lists your own address or **Deny all**, remove the address rule. On 30 December 2026 the old rules blocked the deploy although `scmIpSecurityRestrictionsUseMain` was `true`.
+
+```powershell
+az webapp config access-restriction remove -g $rg -n $app --rule-name myip --scm-site true
+```
 
 ## 6. Deploy
 
@@ -121,4 +126,4 @@ az identity federated-credential delete --name github-staging --identity-name $i
 | "Branch is not allowed to deploy to staging" | Run the workflow from `main` |
 | "An unsigned request got 200" | Sign-in is off or misconfigured. Run `deploy.ps1 -SignIn` from your laptop |
 | `AuthorizationFailed` | The role from step 2 is missing. A new one can take a few minutes |
-| `HTTP_403`, "Web App - Unavailable" | Repeat step 5. During a full `deploy.ps1` run, access is limited to your address until its sign-in check passes |
+| `HTTP_403`, "Web App - Unavailable" | Repeat step 5, including removing any old `.scm` rule. During a full `deploy.ps1` run, access is limited to your address until its sign-in check passes |
