@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "when": "2026-12-29 22:48",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1",
+    "judge": "gpt-6-luna",
+    "sets": 1,
+    "reviewed": 3,
+    "sets_run": 1,
+    "spent_usd": 0.00028700000000000004
+  },
+  "summary": {
+    "support": 4,
+    "usefulness": 4,
+    "specificity": 3.5,
+    "answered": 0.0,
+    "gap_rate": 100.0,
+    "invalid_citations": null,
+    "repeated": 0.0,
+    "one_sided": 50.0,
+    "follows_format": 100.0,
+    "distinct_papers": 86.66666666666667,
+    "without_doi": 0.0,
+    "cited_year": 2024.5,
+    "stability": null,
+    "seconds": 9.875759100075811,
+    "usd": null,
+    "your_worth": 66.66666666666667,
+    "your_support": 33.333333333333336,
+    "agree_worth": 100.0,
+    "agree_support": 0.0
+  },
+  "sets": [
+    {
+      "input": "clinical trials, drug development, pharmaceutical research, ai in clinical research",
+      "clusters": 4,
+      "gaps": [
+        {
+          "id": "g1",
+          "title": "Linking Discovery-Stage AI Predictions to Clinical Trial Outcomes",
+          "text": "Reviews describe AI in discovery (ADMET, virtual screening) and separately in trial design and duration prediction. Can discovery-stage computational predictions be linked to trial features, such as duration, so that early model outputs inform downstream clinical planning and attrition?",
+          "work_ids": [
+            "W7131213265",
+            "W7166182194",
+            "W3183046872",
+            "W4391551408"
+          ],
+          "repeats_another": false,
+          "one_sided": true,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 0,
+          "cited_years": [
+            2026,
+            2021,
+            2023
+          ],
+          "cited_found": 3
+        },
+        {
+          "id": "g2",
+          "title": "Linking AI Duration Prediction to Adaptive Trial Design",
+          "text": "Can AI-based trial duration prediction, built on rich protocol features, be combined with adaptive-design statistics so interim modifications are planned and validated against forecast timelines, and how would regulators assess such hybrid designs?",
+          "work_ids": [
+            "W7131213265",
+            "W7225127791",
+            "W7202185853"
+          ],
+          "repeats_another": false,
+          "one_sided": true,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 0,
+          "cited_years": [
+            2026
+          ],
+          "cited_found": 1
+        },
+        {
+          "id": "g3",
+          "title": "Ethical Oversight of AI Across Globalized Trials",
+          "text": "As AI-driven discovery and trial tools spread, and trials move to low-income settings with variable ethical oversight, how can AI-specific validation, bias and accountability standards be harmonized so that globally recruited participants are protected and represented?",
+          "work_ids": [
+            "W2154309667",
+            "W7152134398",
+            "W2112985644",
+            "W4414089821"
+          ],
+          "repeats_another": false,
+          "one_sided": false,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 0,
+          "cited_years": [
+            2005,
+            2025,
+            2014,
+            2025
+          ],
+          "cited_found": 4,
+          "judge": {
+            "support": 4,
+            "usefulness": 4,
+            "specificity": 3,
+            "answered": false,
+            "reason": "The papers establish global oversight gaps and AI bias concerns, but offer little concrete guidance on harmonizing standards across countries or trial settings."
+          }
+        },
+        {
+          "id": "g4",
+          "title": "AI-Driven Trial Design for Alzheimer's Pipelines",
+          "text": "Alzheimer's trials have mostly failed or been discontinued, and AI is proposed for recruitment, stratification and monitoring. Can AI-based cohort stratification and trial design measurably improve success in Alzheimer's trials, across the many mechanisms in the pipeline?",
+          "work_ids": [
+            "W4285132881",
+            "W4401806028",
+            "W7167602870",
+            "W7152134398"
+          ],
+          "repeats_another": false,
+          "one_sided": false,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 0,
+          "cited_years": [
+            2022,
+            2024,
+            2026,
+            2025
+          ],
+          "cited_found": 4,
+          "judge": {
+            "support": 4,
+            "usefulness": 4,
+            "specificity": 4,
+            "answered": false,
+            "reason": "The papers motivate AD trial failures and AI stratification, but provide no Alzheimer\u2019s-specific evidence that AI improves trial success across mechanisms."
+          }
+        }
+      ],
+      "stability": null,
+      "seconds": 9.875759100075811,
+      "usd": null
+    }
+  ]
+}

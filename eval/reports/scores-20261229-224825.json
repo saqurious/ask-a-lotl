@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "when": "2026-12-29 22:48",
+    "model": "gpt-6-luna",
+    "prompt_version": "v1",
+    "judge": "gpt-6-luna",
+    "sets": 1,
+    "reviewed": 4,
+    "sets_run": 1,
+    "spent_usd": 0.0003865
+  },
+  "summary": {
+    "support": 3.6666666666666665,
+    "usefulness": 4,
+    "specificity": 3.3333333333333335,
+    "answered": 0.0,
+    "gap_rate": 100.0,
+    "invalid_citations": null,
+    "repeated": 0.0,
+    "one_sided": 0.0,
+    "follows_format": 100.0,
+    "distinct_papers": 76.92307692307692,
+    "without_doi": 25.0,
+    "cited_year": 2025.5,
+    "stability": null,
+    "seconds": 4.613973699975759,
+    "usd": null,
+    "your_worth": 50.0,
+    "your_support": 50.0,
+    "agree_worth": 66.66666666666667,
+    "agree_support": 66.66666666666667
+  },
+  "sets": [
+    {
+      "input": "agentic ai, fde, enterprise ai",
+      "clusters": 4,
+      "gaps": [
+        {
+          "id": "g1",
+          "title": "Paraconsistent Reasoning for Enterprise Agents",
+          "text": "How can FDE-based reasoning for inconsistent group knowledge be integrated with enterprise agent verification and multi-agent workflows, and does it improve reliability when agents encounter conflicting or incomplete business information?",
+          "work_ids": [
+            "W7203745083",
+            "W7204148264",
+            "W3187314221"
+          ],
+          "repeats_another": false,
+          "one_sided": false,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 1,
+          "cited_years": [
+            2026,
+            2026,
+            2021
+          ],
+          "cited_found": 3,
+          "judge": {
+            "support": 4,
+            "usefulness": 4,
+            "specificity": 4,
+            "answered": false,
+            "reason": "The papers separately motivate FDE for inconsistent group knowledge and enterprise agent verification, but do not connect or evaluate them in workflows."
+          }
+        },
+        {
+          "id": "g2",
+          "title": "Governance for Agentic Enterprise AI",
+          "text": "How can enterprises govern agentic AI\u2019s autonomous decisions when organizational knowledge is inconsistent or incomplete, while preserving accountability and managing business risks such as bias and data security?",
+          "work_ids": [
+            "W3187314221",
+            "W4414426443",
+            "W7225232123",
+            "W4410197190"
+          ],
+          "repeats_another": false,
+          "one_sided": false,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 1,
+          "cited_years": [
+            2021,
+            2025,
+            2026,
+            2025
+          ],
+          "cited_found": 4,
+          "judge": {
+            "support": 3,
+            "usefulness": 4,
+            "specificity": 3,
+            "answered": false,
+            "reason": "The papers cover inconsistent knowledge, enterprise AI risks, and agent autonomy separately, but provide little direct evidence on governance or accountability."
+          }
+        },
+        {
+          "id": "g3",
+          "title": "Evaluating Forward-Deployed Agent Architectures",
+          "text": "How can forward-deployed engineering practices and service-oriented integration be combined and evaluated to move enterprise agents from prototypes into reliable, governed production workflows? The papers describe FDE reliability practices and enterprise integration architectures, but do not establish how these approaches work together in deployment.",
+          "work_ids": [
+            "W7203745083",
+            "W7204148264",
+            "W7196937185"
+          ],
+          "repeats_another": false,
+          "one_sided": false,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 0,
+          "cited_years": [
+            2026,
+            2026,
+            2026
+          ],
+          "cited_found": 3,
+          "judge": {
+            "support": 4,
+            "usefulness": 4,
+            "specificity": 3,
+            "answered": false,
+            "reason": "The papers motivate both FDE reliability and enterprise integration, but the proposed combination and its evaluation lack concrete measures or a defined deployment setting."
+          }
+        },
+        {
+          "id": "g4",
+          "title": "Data Quality in Enterprise Agent Adoption",
+          "text": "How do enterprise data quality and management practices shape the breadth and depth of post-adoption use of agentic AI, and how does that use translate into business value during digital transformation?",
+          "work_ids": [
+            "W3087906258",
+            "W7242131080",
+            "W7213484271"
+          ],
+          "repeats_another": false,
+          "one_sided": false,
+          "follows_format": true,
+          "invalid_citations": null,
+          "without_doi": 1,
+          "cited_years": [
+            2020,
+            2024
+          ],
+          "cited_found": 2
+        }
+      ],
+      "stability": null,
+      "seconds": 4.613973699975759,
+      "usd": null
+    }
+  ]
+}
